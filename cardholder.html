@@ -3,716 +3,1086 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DARE — Cardholder Access</title>
+<title>DARE — Cardholder</title>
 <meta name="robots" content="noindex, nofollow">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@200;300;400;500&family=Anton&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
 <style>
-:root {
-  --bg:       #09090A;
-  --panel:    #0C0C0E;
-  --lift:     #111113;
-  --rule:     #1A1A1D;
-  --rule-hi:  #242428;
-  --head:     #F0EBE2;
-  --body:     #807870;
-  --sub:      #48443C;
-  --ghost:    #1E1C1A;
-  --amber:    #C87820;
-  --amber-hi: #E89A30;
-  --amber-dim:#6A3E08;
-  --pad:      clamp(1.4rem, 5vw, 4rem);
-  --max:      1200px;
+/* ─── TOKENS ─── */
+:root{
+  --black:#000000;--panel:#0C0C0A;--lift:#161410;--rule:#1E1C18;--rule-hi:#2E2A24;
+  --head:#F0EBE2;--body:#807870;--sub:#48443C;--ghost:#1A1814;
+  --amber:#C87820;--amber-hi:#E89A30;--amber-dim:#6A3E08;--amber-mid:#A06018;
+  --pad:clamp(1.8rem,5vw,5.5rem);--max:1300px;--hh:64px;
 }
-*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 80px; }
-body {
-  background: var(--bg);
-  color: var(--head);
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 300;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-}
-body::after {
-  content: '';
-  position: fixed; inset: 0;
-  pointer-events: none; z-index: 9000;
-  opacity: .03;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  background-size: 256px;
-}
-::selection { background: var(--amber); color: #000; }
-::-webkit-scrollbar { width: 1px; }
-::-webkit-scrollbar-thumb { background: var(--amber-dim); }
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;scroll-padding-top:var(--hh);}
+body{background:var(--black);color:var(--head);font-family:'Montserrat',sans-serif;font-weight:300;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+/* grain */
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9490;opacity:.04;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size:256px;}
+::selection{background:var(--amber);color:var(--black);}
+::-webkit-scrollbar{width:1px;}::-webkit-scrollbar-thumb{background:var(--amber-dim);}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad);}
 
-/* ── HEADER ── */
-.ch-header {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 800;
-  height: 60px;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 var(--pad);
-  background: rgba(9,9,10,.92);
-  border-bottom: 1px solid var(--rule);
-  backdrop-filter: blur(20px);
-}
-.ch-logo {
-  font-family: 'Anton', sans-serif;
-  font-size: 1.3rem; letter-spacing: .12em; color: var(--head);
-}
-.ch-access-badge {
-  display: flex; align-items: center; gap: .8rem;
-}
-.ch-access-dot {
-  width: 6px; height: 6px; border-radius: 50%;
-  background: var(--amber);
-  box-shadow: 0 0 8px rgba(200,120,32,.6);
-  animation: pulse 2.5s ease-in-out infinite;
-}
-@keyframes pulse {
-  0%, 100% { opacity: .5; transform: scale(1); }
-  50%       { opacity: 1; transform: scale(1.3); }
-}
-.ch-access-label {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 200; font-size: .48rem;
-  letter-spacing: .5em; text-transform: uppercase;
-  color: var(--amber-dim);
-}
+/* ─── TYPE ─── */
+.cg{font-family:'Cormorant Garamond',serif;font-weight:300;line-height:1.08;letter-spacing:-.015em;}
+.cg em{font-style:italic;}
+.cg-xl{font-size:clamp(3rem,6.5vw,6rem);}
+.cg-lg{font-size:clamp(2rem,4vw,3.6rem);}
+.ms-body{font-size:.88rem;line-height:1.95;color:var(--body);letter-spacing:.01em;}
 
-/* ── HERO ── */
-.ch-hero {
-  min-height: 100vh;
-  display: flex; flex-direction: column; justify-content: flex-end;
-  padding: calc(60px + 4rem) var(--pad) clamp(3rem, 6vw, 6rem);
-  position: relative; overflow: hidden;
-}
-.ch-hero::before {
-  content: '';
-  position: absolute; inset: 0;
-  background: radial-gradient(ellipse 60% 50% at 50% 100%, rgba(200,120,32,.07) 0%, transparent 70%);
-  pointer-events: none;
-}
-.ch-hero-wm {
-  font-family: 'Anton', sans-serif;
-  font-size: clamp(6rem, 20vw, 16rem);
-  line-height: .92; letter-spacing: .04em;
-  color: var(--head);
-  position: absolute; bottom: -1rem; right: var(--pad);
-  opacity: .04; pointer-events: none; user-select: none;
-}
-.ch-eyebrow {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 200; font-size: .48rem;
-  letter-spacing: .55em; text-transform: uppercase;
-  color: var(--amber-dim);
-  display: flex; align-items: center; gap: 1rem;
-  margin-bottom: 2rem;
-}
-.ch-eyebrow::before {
-  content: ''; display: block;
-  width: 18px; height: 1px; background: var(--amber-dim);
-}
-.ch-welcome-title {
-  font-family: 'Cormorant Garamond', serif;
-  font-weight: 300;
-  font-size: clamp(3rem, 7vw, 6rem);
-  line-height: 1; color: var(--head);
-  margin-bottom: 1.5rem;
-}
-.ch-welcome-title em { font-style: italic; color: var(--body); }
-.ch-welcome-sub {
-  font-family: 'Cormorant Garamond', serif;
-  font-weight: 300; font-style: italic;
-  font-size: clamp(1rem, 1.8vw, 1.3rem);
-  color: var(--body); line-height: 1.7;
-  max-width: 500px; margin-bottom: 3rem;
-}
-.ch-welcome-sub strong { font-style: normal; font-weight: 300; color: var(--head); }
-.ch-nav-pills {
-  display: flex; gap: .6rem; flex-wrap: wrap;
-}
-.ch-pill {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 300; font-size: .5rem;
-  letter-spacing: .32em; text-transform: uppercase;
-  color: var(--sub);
-  border: 1px solid var(--rule-hi);
-  padding: .6rem 1.4rem;
-  cursor: pointer; background: none; text-decoration: none;
-  display: inline-flex; align-items: center;
-  transition: all .22s;
-}
-.ch-pill:hover { color: var(--head); border-color: var(--amber-dim); }
+/* ─── COMPONENTS ─── */
+.opener{display:flex;align-items:center;gap:1.4rem;margin-bottom:clamp(2.5rem,4vw,4rem);}
+.opener-line{flex:1;height:1px;background:var(--rule);}
+.opener-label{font-family:'Montserrat',sans-serif;font-weight:300;font-size:.5rem;letter-spacing:.5em;text-transform:uppercase;color:var(--sub);white-space:nowrap;}
+.opener-dot{width:4px;height:4px;background:var(--amber-dim);transform:rotate(45deg);flex-shrink:0;}
+.btn{display:inline-flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;font-weight:400;font-size:.6rem;letter-spacing:.4em;text-transform:uppercase;padding:1.05rem 2.8rem;cursor:pointer;border:none;transition:all .28s;white-space:nowrap;text-decoration:none;}
+.btn:active{transform:scale(.97);}
+.btn-gold{background:var(--amber);color:var(--black);box-shadow:0 6px 28px rgba(200,120,32,.28);}
+.btn-gold:hover{background:var(--amber-hi);transform:translateY(-2px);}
+.btn-ghost{background:transparent;color:var(--body);border:1px solid var(--rule-hi);}
+.btn-ghost:hover{border-color:var(--amber-dim);color:var(--head);transform:translateY(-2px);}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform .8s ease;}
+.reveal.in{opacity:1;transform:translateY(0);}
+.reveal.d1{transition-delay:80ms;}.reveal.d2{transition-delay:160ms;}.reveal.d3{transition-delay:240ms;}
 
-/* ── SECTION ── */
-.ch-sec {
-  padding: clamp(5rem, 9vw, 10rem) var(--pad);
-  border-top: 1px solid var(--rule);
+/* ─── ENTRANCE ─── */
+#entrance{
+  position:fixed;inset:0;z-index:8000;background:var(--black);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;overflow:hidden;
+  transition:opacity 1.4s cubic-bezier(.4,0,.2,1);
 }
-.ch-sec-inner { max-width: var(--max); margin: 0 auto; }
-.ch-sec-head {
-  display: grid; grid-template-columns: 1fr 1fr;
-  gap: 4rem; align-items: end;
-  margin-bottom: clamp(3rem, 5vw, 5rem);
-  padding-bottom: clamp(2rem, 4vw, 4rem);
-  border-bottom: 1px solid var(--rule);
+#entrance.out{opacity:0;pointer-events:none;}
+#entrance::before{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:60%;
+  background:radial-gradient(ellipse 80% 100% at 50% 100%,rgba(200,120,32,.08) 0%,transparent 70%);
+  pointer-events:none;
 }
-.ch-sec-num {
-  font-family: 'Cormorant Garamond', serif;
-  font-weight: 300;
-  font-size: clamp(5rem, 12vw, 9rem);
-  color: transparent;
-  -webkit-text-stroke: 1px var(--rule-hi);
-  line-height: 1; display: block;
-  margin-bottom: .3rem; user-select: none;
+.ent-corners{
+  position:absolute;top:1.8rem;left:0;right:0;
+  display:flex;justify-content:space-between;padding:0 var(--pad);
+  font-family:'Montserrat',sans-serif;font-weight:200;font-size:.5rem;
+  letter-spacing:.45em;text-transform:uppercase;color:var(--sub);
+  opacity:0;animation:aFade .6s ease 1.4s forwards;
 }
-.ch-sec-title {
-  font-family: 'Cormorant Garamond', serif;
-  font-weight: 300;
-  font-size: clamp(2.2rem, 4.5vw, 3.8rem);
-  line-height: 1.05; color: var(--head);
+.ent-access-dot{
+  width:5px;height:5px;border-radius:50%;background:var(--amber);
+  display:inline-block;margin-right:.6rem;
+  animation:pulseDot 2s ease-in-out infinite;
 }
-.ch-sec-title em { font-style: italic; }
-.ch-sec-label {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 200; font-size: .44rem;
-  letter-spacing: .5em; text-transform: uppercase;
-  color: var(--amber-dim);
-  display: flex; align-items: center; gap: .8rem;
-  margin-bottom: 1rem;
+@keyframes pulseDot{0%,100%{opacity:.4;transform:scale(1);}50%{opacity:1;transform:scale(1.4);}}
+.ent-wm{
+  font-family:'Anton',sans-serif;font-size:clamp(7rem,22vw,17rem);
+  letter-spacing:.06em;line-height:1;color:var(--head);
+  opacity:0;transform:translateY(16px);
+  animation:aRise 1s cubic-bezier(.16,1,.3,1) .15s forwards;
+  position:relative;z-index:1;
 }
-.ch-sec-label::before {
-  content: ''; display: block;
-  width: 12px; height: 1px; background: var(--amber-dim);
+.ent-sep{
+  display:flex;align-items:center;gap:1.8rem;
+  width:min(160px,42vw);margin:2.8rem auto;
+  opacity:0;animation:aFade .5s ease 1.1s forwards;
 }
-.ch-sec-desc {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 300; font-size: .82rem;
-  line-height: 1.9; color: var(--body);
+.ent-sep-l{flex:1;height:1px;background:var(--rule-hi);}
+.ent-sep-d{width:4px;height:4px;background:var(--amber-dim);transform:rotate(45deg);}
+.ent-name{
+  font-family:'Montserrat',sans-serif;font-weight:200;
+  font-size:clamp(.52rem,1.3vw,.68rem);letter-spacing:.62em;text-transform:uppercase;
+  color:var(--sub);opacity:0;animation:aFade .5s ease .95s forwards;margin-top:1.4rem;
+}
+.ent-tag{
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;
+  font-size:clamp(.95rem,2vw,1.2rem);color:var(--body);
+  opacity:0;animation:aFade .5s ease 1.3s forwards;
+}
+.ent-cta{margin-top:3rem;opacity:0;animation:aRise .5s ease 1.65s forwards;}
+@keyframes aRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes aFade{to{opacity:1}}
+
+/* ─── HEADER ─── */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:700;height:var(--hh);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 var(--pad);border-bottom:1px solid transparent;
+  transition:background .35s,border-color .35s;
+}
+header.pinned{background:rgba(0,0,0,.94);border-color:var(--rule);backdrop-filter:blur(20px);}
+.h-logo{font-family:'Anton',sans-serif;font-size:1.5rem;letter-spacing:.1em;color:var(--head);}
+.h-right{display:flex;align-items:center;gap:2.2rem;}
+nav{display:flex;align-items:center;gap:2.2rem;}
+nav a{
+  font-family:'Montserrat',sans-serif;font-weight:300;font-size:.54rem;
+  letter-spacing:.38em;text-transform:uppercase;color:var(--sub);
+  text-decoration:none;padding-bottom:2px;border-bottom:1px solid transparent;
+  transition:color .22s,border-color .22s;
+}
+nav a:hover{color:var(--head);border-color:var(--amber-dim);}
+.h-status{
+  display:flex;align-items:center;gap:.7rem;
+  font-family:'Montserrat',sans-serif;font-weight:200;font-size:.44rem;
+  letter-spacing:.44em;text-transform:uppercase;color:var(--amber-dim);
+}
+.h-status-dot{width:5px;height:5px;border-radius:50%;background:var(--amber);flex-shrink:0;animation:pulseDot 2s ease-in-out infinite;}
+
+/* ─── HERO ─── */
+.hero{min-height:100vh;display:flex;flex-direction:column;padding-top:var(--hh);position:relative;overflow:hidden;}
+.hero::before{
+  content:'';position:absolute;bottom:0;left:0;width:55%;height:65%;
+  background:radial-gradient(ellipse at 0% 100%,rgba(200,120,32,.06) 0%,transparent 60%);
+  pointer-events:none;
+}
+.hero-meta{
+  padding:2rem var(--pad) 0;display:flex;justify-content:space-between;align-items:center;
+  position:relative;z-index:2;
+}
+.hero-meta-l,.hero-meta-r{
+  font-family:'Montserrat',sans-serif;font-weight:200;font-size:.5rem;
+  letter-spacing:.45em;text-transform:uppercase;color:var(--sub);
+}
+.hero-wm{
+  font-family:'Anton',sans-serif;font-size:clamp(5.5rem,20vw,18rem);line-height:.92;
+  letter-spacing:.04em;color:var(--head);
+  padding:clamp(2rem,5vw,5rem) var(--pad) 0;
+  position:relative;z-index:2;will-change:transform;
+}
+.hero-floor{
+  flex:1;display:grid;grid-template-columns:1fr 1fr;
+  border-top:1px solid var(--rule);margin-top:clamp(2rem,4vw,4rem);
+  position:relative;z-index:2;
+}
+.hero-floor-l{
+  padding:clamp(2.5rem,4vh,4rem) var(--pad);border-right:1px solid var(--rule);
+  display:flex;flex-direction:column;justify-content:space-between;gap:2rem;
+}
+.hero-floor-r{
+  padding:clamp(2.5rem,4vh,4rem) var(--pad);
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.hero-tagline{
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;
+  font-size:clamp(1.1rem,2.5vw,1.7rem);color:var(--head);line-height:1.45;max-width:400px;
+}
+.hero-sub{
+  font-family:'Montserrat',sans-serif;font-weight:200;font-size:.54rem;
+  letter-spacing:.48em;text-transform:uppercase;color:var(--sub);
+}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;}
+.hero-pillars{list-style:none;display:flex;flex-direction:column;border-top:1px solid var(--rule);}
+.hero-pillars li{
+  padding:.9rem 0;border-bottom:1px solid var(--rule);
+  font-family:'Montserrat',sans-serif;font-weight:300;font-size:.74rem;
+  color:var(--sub);display:flex;align-items:center;gap:1.2rem;
+  transition:color .22s;
+}
+.hero-pillars li:hover{color:var(--head);}
+.hero-pillars li::before{
+  content:'';width:4px;height:4px;background:var(--amber-dim);
+  border-radius:50%;flex-shrink:0;
 }
 
-/* ── CONTENT GRID ── */
-.ch-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1px; background: var(--rule);
-  border: 1px solid var(--rule);
-}
-.ch-item {
-  background: var(--panel);
-  padding: 2.2rem;
-  display: flex; flex-direction: column; gap: 1rem;
-  position: relative; overflow: hidden;
-  transition: background .22s;
-}
-.ch-item:hover { background: var(--lift); }
-.ch-item::before {
-  content: '';
-  position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
-  background: var(--amber);
-  transform: scaleY(0); transform-origin: bottom;
-  transition: transform .32s cubic-bezier(.77,0,.18,1);
-}
-.ch-item:hover::before { transform: scaleY(1); }
-.ch-item-label {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 200; font-size: .44rem;
-  letter-spacing: .48em; text-transform: uppercase;
-  color: var(--amber-dim);
-}
-.ch-item-title {
-  font-family: 'Cormorant Garamond', serif;
-  font-weight: 300;
-  font-size: clamp(1.3rem, 2.5vw, 1.8rem);
-  color: var(--head); line-height: 1.1;
-}
-.ch-item-title em { font-style: italic; }
-.ch-item-desc {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 300; font-size: .78rem;
-  line-height: 1.8; color: var(--body);
-}
-.ch-item-action {
-  display: inline-flex; align-items: center; gap: .8rem;
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 300; font-size: .48rem;
-  letter-spacing: .38em; text-transform: uppercase;
-  color: var(--sub); text-decoration: none;
-  margin-top: auto;
-  transition: color .2s;
-}
-.ch-item-action:hover { color: var(--amber); }
-.ch-item-action::after { content: '→'; font-size: .9rem; }
+/* ─── SECTIONS ─── */
+.sec{padding:clamp(6rem,10vw,12rem) 0;}
+.s-black{background:var(--black);}
+.s-panel{background:var(--panel);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);}
+.s-lift{background:var(--lift);}
 
-/* music card — with art square */
-.ch-music-item { gap: 1.4rem; }
-.ch-music-art {
-  aspect-ratio: 1;
-  background: var(--ghost);
-  border: 1px solid var(--rule-hi);
-  display: flex; align-items: center; justify-content: center;
+/* ─── VAULT SCREEN TRIGGER GRID ─── */
+.vault-intro{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:end;padding-bottom:clamp(3rem,5vw,5rem);border-bottom:1px solid var(--rule);}
+.vault-n{
+  font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(5rem,12vw,10rem);
+  color:transparent;-webkit-text-stroke:1px rgba(200,120,32,.14);line-height:1;
+  display:block;margin-bottom:.4rem;user-select:none;
 }
-.ch-music-art-wm {
-  font-family: 'Anton', sans-serif;
-  font-size: 2.5rem; letter-spacing: .1em;
-  color: var(--rule-hi);
+.vault-trigger{
+  display:inline-flex;align-items:center;gap:1.6rem;margin-top:3rem;
+  cursor:pointer;background:none;border:none;padding:0;transition:gap .3s;
 }
+.vault-trigger:hover{gap:2.4rem;}
+.vt-n{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(2.5rem,5vw,4rem);color:var(--amber);line-height:1;}
+.vt-line{width:36px;height:1px;background:var(--sub);position:relative;transition:width .3s,background .3s;}
+.vt-line::after{content:'';position:absolute;right:0;top:50%;transform:translateY(-50%) rotate(45deg);width:6px;height:6px;border-right:1px solid var(--sub);border-top:1px solid var(--sub);transition:border-color .3s;}
+.vault-trigger:hover .vt-line{width:52px;background:var(--amber-dim);}
+.vault-trigger:hover .vt-line::after{border-color:var(--amber-dim);}
+.vt-label{font-family:'Montserrat',sans-serif;font-weight:300;font-size:.52rem;letter-spacing:.48em;text-transform:uppercase;color:var(--sub);}
 
-/* photo grid */
-.ch-photo-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1px; background: var(--rule);
-  border: 1px solid var(--rule);
+/* ─── VAULT SCREEN ─── */
+#vs{
+  position:fixed;inset:0;z-index:6000;background:var(--black);
+  display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transition:opacity .45s cubic-bezier(.4,0,.2,1),visibility .45s;
 }
-.ch-photo-cell {
-  aspect-ratio: 1;
-  background: var(--ghost);
-  display: flex; align-items: center; justify-content: center;
-  overflow: hidden;
+#vs.open{opacity:1;visibility:visible;}
+.vs-hdr{
+  height:var(--hh);display:flex;align-items:center;justify-content:space-between;
+  padding:0 var(--pad);border-bottom:1px solid var(--rule);flex-shrink:0;
 }
-.ch-photo-cell:first-child { grid-column: span 2; aspect-ratio: 2 / 1; }
-.ch-photo-placeholder {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 200; font-size: .44rem;
-  letter-spacing: .48em; text-transform: uppercase;
-  color: var(--rule-hi); text-align: center; padding: 1rem;
+.vs-logo{font-family:'Anton',sans-serif;font-size:1.4rem;letter-spacing:.1em;color:var(--head);}
+.vs-close{
+  display:flex;align-items:center;gap:.9rem;background:none;border:none;cursor:pointer;
+  font-family:'Montserrat',sans-serif;font-weight:300;font-size:.5rem;letter-spacing:.42em;text-transform:uppercase;color:var(--sub);
 }
+.vs-x{position:relative;width:18px;height:18px;}
+.vs-x::before,.vs-x::after{content:'';position:absolute;top:50%;left:50%;width:13px;height:1px;background:currentColor;}
+.vs-x::before{transform:translate(-50%,-50%) rotate(45deg);}
+.vs-x::after{transform:translate(-50%,-50%) rotate(-45deg);}
+.vs-body{flex:1;display:grid;grid-template-columns:36% 1fr;overflow:hidden;}
+.vs-list{border-right:1px solid var(--rule);overflow-y:auto;}
+.vs-row{
+  display:flex;align-items:center;gap:1.8rem;padding:1.7rem var(--pad);
+  border-bottom:1px solid var(--rule);cursor:pointer;position:relative;
+  transition:background .22s;overflow:hidden;
+}
+.vs-row::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--amber);
+  transform:scaleY(0);transform-origin:bottom;transition:transform .32s cubic-bezier(.77,0,.18,1);
+}
+.vs-row.act,.vs-row:hover{background:rgba(255,255,255,.02);}
+.vs-row.act::before,.vs-row:hover::before{transform:scaleY(1);}
+.vs-row-num{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:.78rem;color:var(--sub);flex-shrink:0;width:22px;}
+.vs-row-name{font-family:'Montserrat',sans-serif;font-weight:500;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--head);flex:1;}
+.vs-row-badge{font-family:'Montserrat',sans-serif;font-weight:200;font-size:.44rem;letter-spacing:.4em;text-transform:uppercase;color:var(--amber-dim);flex-shrink:0;}
+.vs-detail{overflow-y:auto;padding:clamp(3rem,6vw,6rem) var(--pad);}
+.vs-panel{display:none;opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s;}
+.vs-panel.show{display:block;opacity:1;transform:translateY(0);}
+.vs-pn{
+  font-family:'Cormorant Garamond',serif;font-weight:300;
+  font-size:clamp(6rem,14vw,12rem);color:transparent;
+  -webkit-text-stroke:1px var(--rule-hi);line-height:1;margin-bottom:-.55em;
+  display:block;user-select:none;
+}
+.vs-ptitle{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(2.5rem,5vw,4.5rem);color:var(--head);line-height:1.05;margin-bottom:2rem;}
+.vs-ptitle em{font-style:italic;}
+.vs-paccess{
+  font-family:'Montserrat',sans-serif;font-weight:200;font-size:.48rem;
+  letter-spacing:.48em;text-transform:uppercase;color:var(--amber-dim);
+  margin-bottom:1.8rem;display:flex;align-items:center;gap:.9rem;
+}
+.vs-paccess::before{content:'';display:block;width:14px;height:1px;background:var(--amber-dim);}
+.vs-pdesc{font-family:'Montserrat',sans-serif;font-weight:300;font-size:.84rem;line-height:1.95;color:var(--body);max-width:520px;margin-bottom:2.5rem;}
+.vs-pitems{list-style:none;display:flex;flex-direction:column;border-top:1px solid var(--rule);margin-bottom:3rem;}
+.vs-pitems li{
+  font-family:'Montserrat',sans-serif;font-weight:300;font-size:.76rem;color:var(--sub);
+  line-height:1.6;padding:.95rem 0;border-bottom:1px solid var(--rule);
+  display:flex;align-items:baseline;gap:1.2rem;
+}
+.vs-pitems li::before{content:'';width:2px;height:2px;background:var(--amber-dim);border-radius:50%;flex-shrink:0;position:relative;top:-1px;}
 
-/* card render */
-.ch-card-row {
-  padding: clamp(4rem, 7vw, 8rem) var(--pad);
-  border-top: 1px solid var(--rule);
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 3rem; flex-wrap: wrap;
+/* ─── MUSIC ─── */
+.albums{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);}
+.alb{aspect-ratio:3/4;position:relative;overflow:hidden;cursor:pointer;}
+.alb-1{background:linear-gradient(165deg,#100A04,#1E1006,#100A04);}
+.alb-2{background:linear-gradient(165deg,#0C0C08,#181606,#0C0C08);}
+.alb-3{background:linear-gradient(165deg,#0A0A0A,#161616,#0A0A0A);}
+.alb-4{background:linear-gradient(165deg,#0E0A04,#180E04,#0E0A04);}
+.alb-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(0,0,0,.93) 0%,rgba(0,0,0,.05) 55%,transparent 100%);transition:opacity .5s;}
+.alb:hover .alb-shade{opacity:.6;}
+.alb-art{position:absolute;inset:0;z-index:0;transition:transform .6s ease;}
+.alb:hover .alb-art{transform:scale(1.06);}
+.alb-info{position:absolute;bottom:0;left:0;right:0;padding:1.5rem 1.3rem;z-index:2;}
+.alb-exclusive{
+  display:inline-block;font-family:'Montserrat',sans-serif;font-weight:400;
+  font-size:.38rem;letter-spacing:.38em;text-transform:uppercase;
+  color:var(--black);background:var(--amber);padding:.25rem .7rem;
+  margin-bottom:.7rem;
 }
-.ch-card-copy { flex: 1; min-width: 200px; }
-.ch-card-access-label {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 200; font-size: .44rem;
-  letter-spacing: .5em; text-transform: uppercase;
-  color: var(--sub); margin-bottom: .6rem;
+.alb-title{font-family:'Montserrat',sans-serif;font-weight:400;font-size:.65rem;color:var(--head);text-transform:uppercase;letter-spacing:.2em;}
+.alb-meta{font-family:'Montserrat',sans-serif;font-weight:200;font-size:.5rem;letter-spacing:.38em;text-transform:uppercase;color:var(--sub);margin-top:.3rem;transition:color .28s;}
+.alb:hover .alb-meta{color:var(--amber);}
+.alb-line{position:absolute;bottom:0;left:0;right:0;height:1px;background:var(--amber);z-index:3;transform:scaleX(0);transform-origin:left;transition:transform .38s cubic-bezier(.77,0,.18,1);}
+.alb:hover .alb-line{transform:scaleX(1);}
+.music-note{
+  margin-top:2rem;padding:1.5rem 2rem;border-left:2px solid var(--amber-dim);
+  background:rgba(200,120,32,.04);
 }
-.ch-card-access-name {
-  font-family: 'Cormorant Garamond', serif;
-  font-weight: 300; font-size: clamp(1.5rem, 3vw, 2.2rem);
-  color: var(--amber); letter-spacing: .04em;
-  margin-bottom: .4rem;
-}
-.ch-card-access-note {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 200; font-size: .48rem;
-  letter-spacing: .32em; text-transform: uppercase;
-  color: var(--sub);
-}
-.ch-card-visual {
-  width: min(240px, 42vw);
-  aspect-ratio: 85.6 / 54;
-  border-radius: 10px;
-  position: relative; overflow: hidden; flex-shrink: 0;
-}
-.ch-card-body {
-  position: absolute; inset: 0; border-radius: 10px;
-  background: linear-gradient(
-    108deg,
-    #060606 0%, #0d0d0d 15%, #151515 28%, #1c1c1c 36%,
-    #171717 42%, #0e0e0e 52%, #090909 64%, #0c0c0c 76%,
-    #111111 85%, #080808 100%
-  );
-  overflow: hidden;
-}
-.ch-card-brush {
-  position: absolute; inset: 0;
-  background: repeating-linear-gradient(
-    90deg,
-    transparent 0, transparent 2px,
-    rgba(255,255,255,.018) 2px, rgba(255,255,255,.018) 3px
-  );
-  mix-blend-mode: screen;
-}
-.ch-card-sweep {
-  position: absolute; inset: 0;
-  background: linear-gradient(
-    125deg,
-    rgba(255,255,255,0) 0%, rgba(255,255,255,.04) 30%,
-    rgba(255,255,255,.07) 45%, rgba(255,255,255,.03) 55%,
-    rgba(255,255,255,0) 70%
-  );
-}
-.ch-card-edge-top {
-  position: absolute; left: 10px; right: 10px; top: 0; height: 1px;
-  background: linear-gradient(90deg,
-    rgba(255,255,255,.04) 0%, rgba(255,255,255,.18) 35%,
-    rgba(255,255,255,.24) 52%, rgba(255,255,255,.08) 78%,
-    rgba(255,255,255,.02) 100%
-  );
-}
-.ch-card-edge-left {
-  position: absolute; top: 10px; bottom: 10px; left: 0; width: 1px;
-  background: linear-gradient(180deg,
-    rgba(255,255,255,.08) 0%, rgba(255,255,255,.03) 50%, transparent 100%
-  );
-}
-.ch-card-content {
-  position: absolute; inset: 0;
-  padding: 1.1rem 1.3rem;
-  display: flex; flex-direction: column; justify-content: space-between;
-  z-index: 2;
-}
-.ch-card-wm {
-  font-family: 'Anton', sans-serif;
-  font-size: 1.3rem; letter-spacing: .12em;
-  color: rgba(255,255,255,.12); line-height: 1;
-}
-.ch-card-tier-line {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 200; font-size: .28rem;
-  letter-spacing: .4em; text-transform: uppercase;
-  color: rgba(255,255,255,.18); margin-top: .2rem;
-}
-.ch-card-mid {
-  font-family: 'Cormorant Garamond', serif;
-  font-weight: 300; font-style: italic;
-  font-size: .36rem;
-  color: rgba(255,255,255,.08); text-align: center;
-}
-.ch-card-bot {
-  display: flex; align-items: flex-end; justify-content: space-between;
-}
-.ch-card-serial-line {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 200; font-size: .28rem;
-  letter-spacing: .3em; text-transform: uppercase;
-  color: rgba(255,255,255,.14);
-}
-.ch-nfc-bars { display: flex; align-items: flex-end; gap: 2px; }
-.ch-nfc-bar { width: 1.5px; border-radius: 2px; background: rgba(255,255,255,.18); }
-.ch-nfc-bar:nth-child(1) { height: 4px; }
-.ch-nfc-bar:nth-child(2) { height: 7px; }
-.ch-nfc-bar:nth-child(3) { height: 10px; }
+.music-note p{font-family:'Montserrat',sans-serif;font-weight:300;font-size:.78rem;line-height:1.9;color:var(--body);}
+.music-note strong{color:var(--head);font-weight:400;}
 
-/* footer */
-.ch-footer {
-  padding: 2.5rem var(--pad);
-  border-top: 1px solid var(--rule);
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 2rem; flex-wrap: wrap;
+/* ─── LIVING CONTENT ─── */
+.living-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);}
+.living-cell{
+  background:var(--panel);padding:2.4rem;
+  display:flex;flex-direction:column;gap:1rem;
+  position:relative;overflow:hidden;transition:background .22s;
 }
-.ch-footer-logo {
-  font-family: 'Anton', sans-serif;
-  font-size: 1.1rem; letter-spacing: .12em;
-  color: var(--amber-dim);
+.living-cell:hover{background:var(--lift);}
+.living-cell::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--amber);transform:scaleY(0);transform-origin:bottom;transition:transform .32s cubic-bezier(.77,0,.18,1);}
+.living-cell:hover::before{transform:scaleY(1);}
+.lc-label{font-family:'Montserrat',sans-serif;font-weight:200;font-size:.44rem;letter-spacing:.48em;text-transform:uppercase;color:var(--amber-dim);}
+.lc-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(1.4rem,2.5vw,2rem);color:var(--head);line-height:1.1;}
+.lc-title em{font-style:italic;}
+.lc-desc{font-family:'Montserrat',sans-serif;font-weight:300;font-size:.78rem;line-height:1.9;color:var(--body);}
+
+/* ─── DROPS / 48-HOUR WINDOW ─── */
+.drops-layout{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center;}
+.drops-visual{
+  aspect-ratio:4/3;background:var(--ghost);border:1px solid var(--rule);
+  position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;
 }
-.ch-footer-copy {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 200; font-size: .44rem;
-  letter-spacing: .32em; text-transform: uppercase;
-  color: var(--ghost);
+.drops-visual::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(200,120,32,.12) 0%,transparent 70%);
+}
+.drops-clock{position:relative;z-index:1;text-align:center;}
+.drops-clock-n{
+  font-family:'Anton',sans-serif;font-size:clamp(5rem,10vw,9rem);
+  letter-spacing:.04em;color:var(--head);line-height:1;
+}
+.drops-clock-label{
+  font-family:'Montserrat',sans-serif;font-weight:200;font-size:.52rem;
+  letter-spacing:.5em;text-transform:uppercase;color:var(--amber-dim);margin-top:.5rem;
+}
+.drops-sep{width:40px;height:1px;background:var(--rule-hi);margin:1rem auto;}
+.drops-sub{
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;
+  font-size:1.1rem;color:var(--body);
+}
+.drops-features{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--rule);}
+.drops-feat{
+  padding:1.5rem 0;border-bottom:1px solid var(--rule);
+  display:flex;align-items:flex-start;gap:1.6rem;
+}
+.drops-feat-n{
+  font-family:'Cormorant Garamond',serif;font-weight:300;font-size:1.3rem;
+  color:var(--amber-dim);flex-shrink:0;width:28px;line-height:1;
+}
+.drops-feat-body{}
+.drops-feat-title{font-family:'Montserrat',sans-serif;font-weight:400;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--head);margin-bottom:.4rem;}
+.drops-feat-desc{font-family:'Montserrat',sans-serif;font-weight:300;font-size:.76rem;line-height:1.85;color:var(--body);}
+
+/* ─── MERCH / DISCOUNT ─── */
+.merch-layout{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:start;}
+.merch-forever{
+  margin-top:2.5rem;padding:2rem 2.4rem;
+  background:var(--ghost);border:1px solid var(--rule-hi);
+  position:relative;overflow:hidden;
+}
+.merch-forever::before{
+  content:'LIFETIME';
+  font-family:'Anton',sans-serif;font-size:4rem;letter-spacing:.1em;
+  position:absolute;right:-1rem;top:50%;transform:translateY(-50%);
+  color:var(--rule);pointer-events:none;user-select:none;white-space:nowrap;
+}
+.merch-forever-label{
+  font-family:'Montserrat',sans-serif;font-weight:200;font-size:.44rem;
+  letter-spacing:.5em;text-transform:uppercase;color:var(--amber-dim);margin-bottom:1rem;
+}
+.merch-forever-line{
+  font-family:'Cormorant Garamond',serif;font-weight:300;
+  font-size:clamp(1.5rem,3vw,2.2rem);color:var(--head);line-height:1.25;
+}
+.merch-forever-line em{font-style:italic;color:var(--body);}
+.merch-forever-sub{
+  margin-top:1rem;font-family:'Montserrat',sans-serif;font-weight:300;
+  font-size:.76rem;line-height:1.9;color:var(--sub);
+}
+.merch-catalog{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--rule);}
+.merch-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.2rem 0;border-bottom:1px solid var(--rule);
+  transition:background .2s;cursor:default;
+}
+.merch-item-name{font-family:'Montserrat',sans-serif;font-weight:300;font-size:.74rem;color:var(--sub);}
+.merch-item-tag{
+  font-family:'Montserrat',sans-serif;font-weight:200;font-size:.44rem;
+  letter-spacing:.4em;text-transform:uppercase;color:var(--amber-dim);
 }
 
-/* fade in */
-.fade-up {
-  opacity: 0; transform: translateY(16px);
-  transition: opacity .7s ease, transform .7s ease;
+/* ─── CARD SECTION ─── */
+.card-layout{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center;}
+.card-stage{perspective:1200px;display:flex;flex-direction:column;align-items:center;gap:1.5rem;position:sticky;top:calc(var(--hh) + 3rem);}
+.d-card{width:100%;max-width:360px;aspect-ratio:85.6/54;position:relative;cursor:pointer;border-radius:10px;transition:transform .6s cubic-bezier(.16,1,.3,1);transform-style:preserve-3d;}
+.d-face{
+  position:absolute;inset:0;border-radius:10px;padding:1.7rem 1.9rem;
+  display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
 }
-.fade-up.in { opacity: 1; transform: translateY(0); }
-.fade-up.d1 { transition-delay: 80ms; }
-.fade-up.d2 { transition-delay: 160ms; }
-.fade-up.d3 { transition-delay: 240ms; }
+.d-face::before{
+  content:'';position:absolute;inset:0;border-radius:10px;
+  background-image:repeating-linear-gradient(-55deg,transparent 0,transparent 14px,rgba(255,255,255,.01) 14px,rgba(255,255,255,.01) 15px);
+  pointer-events:none;
+}
+.card-sheen{
+  position:absolute;inset:0;border-radius:10px;pointer-events:none;z-index:10;opacity:0;
+  transition:opacity .28s;
+  background:radial-gradient(circle at var(--sx,50%) var(--sy,30%),rgba(255,255,255,.18) 0%,transparent 55%);
+}
+.d-card:hover .card-sheen{opacity:1;}
+.f-card{
+  background:linear-gradient(108deg,#060606 0%,#0d0d0d 15%,#151515 28%,#1c1c1c 36%,#171717 42%,#0e0e0e 52%,#090909 64%,#0c0c0c 76%,#111111 85%,#080808 100%);
+  border:1px solid #1E1E1E;
+  box-shadow:0 28px 70px rgba(0,0,0,.95),0 0 30px rgba(200,120,32,.08),inset 0 0 0 1px rgba(200,120,32,.06);
+}
+.f-card::after{content:'';position:absolute;inset:0;border-radius:10px;background:linear-gradient(125deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.04) 30%,rgba(255,255,255,.07) 45%,rgba(255,255,255,.03) 55%,rgba(255,255,255,0) 70%);pointer-events:none;}
+.card-edge-top{position:absolute;left:10px;right:10px;top:0;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.04) 0%,rgba(255,255,255,.18) 35%,rgba(255,255,255,.24) 52%,rgba(255,255,255,.08) 78%,rgba(255,255,255,.02) 100%);z-index:5;}
+.card-edge-left{position:absolute;top:10px;bottom:10px;left:0;width:1px;background:linear-gradient(180deg,rgba(255,255,255,.08) 0%,rgba(255,255,255,.03) 50%,transparent 100%);z-index:5;}
+.d-wm{font-family:'Anton',sans-serif;font-size:1.8rem;letter-spacing:.14em;line-height:1;position:relative;z-index:1;color:rgba(255,255,255,.12);}
+.d-ed{font-family:'Montserrat',sans-serif;font-weight:200;font-size:.36rem;letter-spacing:.42em;text-transform:uppercase;margin-top:.25rem;position:relative;z-index:1;color:rgba(255,255,255,.18);}
+.d-mid{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;font-size:.48rem;text-align:center;position:relative;z-index:1;color:rgba(255,255,255,.08);}
+.d-bot{display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:1;}
+.d-serial{font-family:'Montserrat',sans-serif;font-weight:200;font-size:.36rem;letter-spacing:.32em;text-transform:uppercase;color:rgba(255,255,255,.14);}
+.d-nfc{display:flex;align-items:flex-end;gap:2px;}
+.nfc-b{width:2px;border-radius:2px;background:rgba(255,255,255,.18);}
+.nfc-b:nth-child(1){height:5px;}.nfc-b:nth-child(2){height:9px;}.nfc-b:nth-child(3){height:13px;}
+.card-facts{width:100%;max-width:360px;border-top:1px solid var(--rule);}
+.card-fact{padding:1rem 0;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:baseline;}
+.card-fact-label{font-family:'Montserrat',sans-serif;font-weight:200;font-size:.46rem;letter-spacing:.42em;text-transform:uppercase;color:var(--sub);}
+.card-fact-val{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:1rem;color:var(--amber);}
 
-/* responsive */
-@media (max-width: 860px) {
-  .ch-sec-head { grid-template-columns: 1fr; gap: 2rem; }
-  .ch-photo-grid { grid-template-columns: repeat(2,1fr); }
-  .ch-photo-cell:first-child { grid-column: span 2; }
-  .ch-card-row { flex-direction: column; align-items: flex-start; }
+/* ─── HIDDEN VAULT ─── */
+.hv{
+  min-height:80vh;display:flex;flex-direction:column;justify-content:flex-end;
+  position:relative;overflow:hidden;border-top:1px solid var(--rule-hi);
+  background:linear-gradient(180deg,var(--black) 0%,#0E0A06 50%,#100C04 100%);
 }
-@media (max-width: 600px) {
-  .ch-grid { grid-template-columns: 1fr; }
-  .ch-photo-grid { grid-template-columns: 1fr; }
-  .ch-photo-cell:first-child { grid-column: span 1; aspect-ratio: 1; }
+.hv::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 70% at 50% 60%,rgba(200,120,32,.1) 0%,transparent 70%);pointer-events:none;}
+.hv-ghost{
+  position:absolute;top:clamp(2rem,5vw,5rem);right:var(--pad);
+  font-family:'Cormorant Garamond',serif;font-weight:300;
+  font-size:clamp(12rem,22vw,20rem);color:transparent;
+  -webkit-text-stroke:1px rgba(200,120,32,.12);line-height:1;
+  pointer-events:none;user-select:none;
 }
+.hv-inner{padding:clamp(4rem,8vw,8rem) var(--pad);display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:end;position:relative;z-index:1;}
+.hv-label{
+  font-family:'Montserrat',sans-serif;font-weight:200;font-size:.5rem;
+  letter-spacing:.52em;text-transform:uppercase;color:var(--amber-dim);
+  margin-bottom:2rem;display:flex;align-items:center;gap:1rem;
+}
+.hv-label::before{content:'';display:block;width:18px;height:1px;background:var(--amber-dim);}
+.hv-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(3.5rem,10vw,8rem);line-height:1;color:#EDEDEA;}
+.hv-title em{font-style:italic;color:var(--body);}
+.hv-right{display:flex;flex-direction:column;justify-content:flex-end;gap:2.5rem;}
+.hv-desc{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(1.2rem,2.5vw,1.8rem);color:var(--body);line-height:1.6;max-width:360px;}
+.hv-desc em{font-style:italic;color:var(--sub);}
+.hv-items{list-style:none;display:flex;flex-direction:column;border-top:1px solid var(--rule);}
+.hv-items li{
+  font-family:'Montserrat',sans-serif;font-weight:300;font-size:.76rem;color:var(--sub);
+  line-height:1.6;padding:.85rem 0;border-bottom:1px solid var(--rule);
+  display:flex;align-items:baseline;gap:1.2rem;
+}
+.hv-items li::before{content:'';width:2px;height:2px;background:var(--amber-dim);border-radius:50%;flex-shrink:0;position:relative;top:-1px;}
+
+/* ─── STATEMENT ─── */
+.stmt{padding:clamp(8rem,14vw,16rem) var(--pad);position:relative;overflow:hidden;}
+.stmt-q{
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;
+  font-size:clamp(2rem,5.5vw,5rem);line-height:1.25;color:var(--head);
+  max-width:1000px;padding-left:var(--pad);border-left:2px solid var(--amber-dim);margin-left:var(--pad);
+}
+.stmt-attr{
+  font-family:'Montserrat',sans-serif;font-weight:200;font-size:.5rem;
+  letter-spacing:.48em;text-transform:uppercase;color:var(--sub);
+  margin-top:3rem;padding-left:calc(var(--pad) + var(--pad));
+  display:flex;align-items:center;gap:1rem;
+}
+.stmt-attr::before{content:'';display:block;width:18px;height:1px;background:var(--sub);}
+
+/* ─── FOOTER ─── */
+footer{
+  background:var(--panel);border-top:1px solid var(--rule);padding:3rem var(--pad);
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2rem;
+}
+.f-logo{font-family:'Anton',sans-serif;font-size:1.4rem;letter-spacing:.1em;color:var(--amber-dim);}
+.f-copy{font-family:'Montserrat',sans-serif;font-weight:200;font-size:.5rem;letter-spacing:.32em;text-transform:uppercase;color:var(--ghost);text-align:center;}
+.f-links{display:flex;gap:2rem;justify-content:flex-end;}
+.f-links a{font-family:'Montserrat',sans-serif;font-weight:300;font-size:.5rem;letter-spacing:.35em;text-transform:uppercase;color:var(--sub);text-decoration:none;transition:color .22s;}
+.f-links a:hover{color:var(--amber-dim);}
+
+/* ─── AUDIO TOGGLE ─── */
+.audio-btn{
+  position:fixed;bottom:2rem;right:2rem;z-index:600;
+  width:38px;height:38px;background:var(--panel);border:1px solid var(--rule-hi);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .28s;
+  opacity:0;animation:aFade .5s ease 3s forwards;
+}
+.audio-btn svg{width:13px;height:13px;stroke:var(--sub);fill:none;stroke-width:1.5;stroke-linecap:round;}
+.audio-btn.muted .bar2,.audio-btn.muted .bar3{opacity:.18;}
+
+/* ─── MOBILE ─── */
+@media(max-width:860px){
+  nav{display:none;}
+  .hero-floor{grid-template-columns:1fr;}
+  .hero-floor-l{border-right:none;border-bottom:1px solid var(--rule);}
+  .hero-floor-r{display:none;}
+  .drops-layout{grid-template-columns:1fr;}
+  .merch-layout{grid-template-columns:1fr;}
+  .card-layout{grid-template-columns:1fr;}
+  .card-stage{position:static;}
+  .hv-inner{grid-template-columns:1fr;}
+}
+@media(max-width:700px){
+  .vault-intro{grid-template-columns:1fr;gap:2rem;}
+  .living-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:640px){
+  .albums{grid-template-columns:repeat(2,1fr);}
+  .living-grid{grid-template-columns:1fr;}
+  .stmt-q{padding-left:0;margin-left:0;border-left:none;border-top:1px solid var(--amber-dim);padding-top:2rem;}
+  .stmt-attr{padding-left:0;}
+}
+@media(max-width:680px){footer{grid-template-columns:1fr;gap:1.5rem;}}
+@media(max-width:680px){
+  .vs-body{grid-template-columns:1fr;}
+  .vs-detail{position:absolute;inset:var(--hh) 0 0;background:var(--black);z-index:1;transform:translateX(100%);transition:transform .4s cubic-bezier(.16,1,.3,1);}
+  .vs-detail.mob-open{transform:translateX(0);}
+  .vs-back{display:flex;align-items:center;gap:.9rem;background:none;border:none;cursor:pointer;padding:0 var(--pad) 2rem;font-family:'Montserrat',sans-serif;font-weight:300;font-size:.5rem;letter-spacing:.42em;text-transform:uppercase;color:var(--sub);}
+}
+@media(min-width:681px){.vs-back{display:none;}}
 </style>
 </head>
 <body>
 
-<!-- HEADER -->
-<header class="ch-header">
-  <div class="ch-logo">DARE</div>
-  <div class="ch-access-badge">
-    <div class="ch-access-dot"></div>
-    <span class="ch-access-label">Cardholder Access</span>
+<!-- ══════════════════════════════════
+     ENTRANCE SCREEN
+     Only reachable via NFC card URL
+═══════════════════════════════════ -->
+<div id="entrance">
+  <div class="ent-corners">
+    <span><span class="ent-access-dot"></span>Cardholder Access</span>
+    <span>DARE — Private</span>
   </div>
-</header>
+  <div class="ent-wm">DARE</div>
+  <div class="ent-name">Dontae Amare Rare Experience</div>
+  <div class="ent-sep"><div class="ent-sep-l"></div><div class="ent-sep-d"></div><div class="ent-sep-l"></div></div>
+  <div class="ent-tag">"The Experience Chooses You."</div>
+  <div class="ent-cta"><button class="btn btn-gold" id="enterBtn">Enter</button></div>
+</div>
 
-<!-- HERO -->
-<section class="ch-hero">
-  <div class="ch-hero-wm" aria-hidden="true">DARE</div>
-  <div class="ch-eyebrow fade-up">Private Cardholder Access</div>
-  <h1 class="ch-welcome-title fade-up d1">You're <em>inside.</em></h1>
-  <p class="ch-welcome-sub fade-up d2">
-    This page exists because you hold the card.<br>
-    <strong>Everything here was built for you.</strong>
-  </p>
-  <nav class="ch-nav-pills fade-up d3">
-    <a href="#music"  class="ch-pill">Music</a>
-    <a href="#games"  class="ch-pill">Games</a>
-    <a href="#art"    class="ch-pill">Art</a>
-    <a href="#photo"  class="ch-pill">Photography</a>
-    <a href="#merch"  class="ch-pill">Merch</a>
-    <a href="#drops"  class="ch-pill">First on Drops</a>
-  </nav>
-</section>
+<!-- ══════════════════════════════════
+     PORTAL (hidden until Enter)
+═══════════════════════════════════ -->
+<div id="portal" style="opacity:0;transition:opacity 1.2s ease;">
 
-<!-- MUSIC -->
-<section class="ch-sec" id="music">
-  <div class="ch-sec-inner">
-    <div class="ch-sec-head">
-      <div>
-        <span class="ch-sec-num">01</span>
-        <h2 class="ch-sec-title">Music <em>Vault</em></h2>
-      </div>
-      <div>
-        <div class="ch-sec-label">Exclusive Access</div>
-        <p class="ch-sec-desc">Full released catalog — both albums, The Last Don EP, complete lyrics, production credits, and exclusive studio recordings that exist nowhere else.</p>
-      </div>
+  <header id="hdr">
+    <div class="h-logo">DARE</div>
+    <div class="h-right">
+      <nav>
+        <a href="#music">Music</a>
+        <a href="#drops">Drops</a>
+        <a href="#merch">Merch</a>
+        <a href="#card">Your Card</a>
+        <a href="#hidden">Hidden</a>
+      </nav>
+      <div class="h-status"><div class="h-status-dot"></div>Cardholder</div>
     </div>
-    <div class="ch-grid">
-      <div class="ch-item ch-music-item fade-up">
-        <div class="ch-music-art"><div class="ch-music-art-wm">I</div></div>
-        <div class="ch-item-label">Full Album</div>
-        <div class="ch-item-title">Album <em>I</em></div>
-        <div class="ch-item-desc">Complete album with production credits and artwork.</div>
-        <a href="#" class="ch-item-action">Stream</a>
-      </div>
-      <div class="ch-item ch-music-item fade-up d1">
-        <div class="ch-music-art"><div class="ch-music-art-wm">II</div></div>
-        <div class="ch-item-label">Full Album</div>
-        <div class="ch-item-title">Album <em>II</em></div>
-        <div class="ch-item-desc">Complete album with production credits and artwork.</div>
-        <a href="#" class="ch-item-action">Stream</a>
-      </div>
-      <div class="ch-item ch-music-item fade-up d2">
-        <div class="ch-music-art"><div class="ch-music-art-wm">EP</div></div>
-        <div class="ch-item-label">7 Tracks · Inspiration Notes</div>
-        <div class="ch-item-title">The Last <em>Don EP</em></div>
-        <div class="ch-item-desc">The full EP with behind-the-track notes.</div>
-        <a href="#" class="ch-item-action">Stream</a>
-      </div>
-      <div class="ch-item ch-music-item fade-up d3">
-        <div class="ch-music-art"><div class="ch-music-art-wm">+</div></div>
-        <div class="ch-item-label">Exclusive · Never Released</div>
-        <div class="ch-item-title">Studio <em>Recordings</em></div>
-        <div class="ch-item-desc">Voice memos, unreleased tracks, and raw sessions — only here.</div>
-        <a href="#" class="ch-item-action">Listen</a>
-      </div>
-    </div>
-  </div>
-</section>
+  </header>
 
-<!-- GAMES -->
-<section class="ch-sec" id="games" style="background: var(--panel);">
-  <div class="ch-sec-inner">
-    <div class="ch-sec-head">
-      <div>
-        <span class="ch-sec-num">02</span>
-        <h2 class="ch-sec-title">Game <em>Vault</em></h2>
+  <!-- ── HERO ── -->
+  <section class="hero">
+    <div class="hero-meta">
+      <span class="hero-meta-l">Private — Cardholder Access</span>
+      <span class="hero-meta-r">Rare Experience Card</span>
+    </div>
+    <h1 class="hero-wm" id="heroWm">DARE</h1>
+    <div class="hero-floor">
+      <div class="hero-floor-l">
+        <div>
+          <div class="hero-tagline">"You're inside.<br>Everything here was<br>built for you."</div>
+          <div class="hero-sub" style="margin-top:.9rem;">Five Pillars · All Active · Lifetime</div>
+        </div>
+        <div class="hero-btns">
+          <button class="btn btn-gold" onclick="openVaultScreen()">Enter the Vaults</button>
+          <button class="btn btn-ghost" onclick="document.getElementById('music').scrollIntoView({behavior:'smooth'})">Music Vault</button>
+        </div>
       </div>
-      <div>
-        <div class="ch-sec-label">All Games · Concept Art · Dev Notes</div>
-        <p class="ch-sec-desc">Every original game — download links, concept art, dev notes, and trailers. Card holders get access before anyone else.</p>
+      <div class="hero-floor-r">
+        <ul class="hero-pillars">
+          <li>Exclusive music — never on streaming platforms</li>
+          <li>Living content — always growing, never static</li>
+          <li>First on every drop — 48 hours before anyone</li>
+          <li>Lifetime merch discount — every release, forever</li>
+          <li>Hidden vault — the experience beneath the experience</li>
+        </ul>
       </div>
     </div>
-    <div class="ch-grid">
-      <div class="ch-item fade-up">
-        <div class="ch-item-label">Available Now</div>
-        <div class="ch-item-title">DARE Racing <em>Experience</em></div>
-        <div class="ch-item-desc">Mobile racing game. Screenshots and original concept art included.</div>
-        <a href="#" class="ch-item-action">Download</a>
-      </div>
-      <div class="ch-item fade-up d1">
-        <div class="ch-item-label">Available Now</div>
-        <div class="ch-item-title">Cosmic <em>Encounter</em></div>
-        <div class="ch-item-desc">Dev notes and trailer alongside direct download.</div>
-        <a href="#" class="ch-item-action">Download</a>
-      </div>
-      <div class="ch-item fade-up d2">
-        <div class="ch-item-label">Available Now</div>
-        <div class="ch-item-title">Crowd <em>Run</em></div>
-        <div class="ch-item-desc">Concept art, game updates, and download.</div>
-        <a href="#" class="ch-item-action">Download</a>
-      </div>
-      <div class="ch-item fade-up d3">
-        <div class="ch-item-label">Available Now</div>
-        <div class="ch-item-title">Blended <em>× Jami</em></div>
-        <div class="ch-item-desc">Mobile game with development notes.</div>
-        <a href="#" class="ch-item-action">Download</a>
-      </div>
-    </div>
-  </div>
-</section>
+  </section>
 
-<!-- ART -->
-<section class="ch-sec" id="art">
-  <div class="ch-sec-inner">
-    <div class="ch-sec-head">
-      <div>
-        <span class="ch-sec-num">03</span>
-        <h2 class="ch-sec-title">Art <em>Vault</em></h2>
-      </div>
-      <div>
-        <div class="ch-sec-label">Published &amp; Exclusive Works</div>
-        <p class="ch-sec-desc">Traditional sketches, digital pieces, promotional and campaign artwork — plus exclusive works never shown publicly.</p>
-      </div>
-    </div>
-    <div class="ch-grid">
-      <div class="ch-item fade-up">
-        <div class="ch-item-label">Published Works</div>
-        <div class="ch-item-title">Traditional <em>Sketches</em></div>
-        <div class="ch-item-desc">Notebook pages and original hand-drawn work.</div>
-        <a href="#" class="ch-item-action">View</a>
-      </div>
-      <div class="ch-item fade-up d1">
-        <div class="ch-item-label">Published Works</div>
-        <div class="ch-item-title">Digital <em>Pieces</em></div>
-        <div class="ch-item-desc">Finished digital art — wallpapers, promotional, and release artwork.</div>
-        <a href="#" class="ch-item-action">View</a>
-      </div>
-      <div class="ch-item fade-up d2">
-        <div class="ch-item-label">Exclusive · Never Posted</div>
-        <div class="ch-item-title">Living <em>Content</em></div>
-        <div class="ch-item-desc">Artwork that grows — new pieces added as they're created. Card holders see it first, every time.</div>
-        <a href="#" class="ch-item-action">View</a>
+  <!-- ── VAULT OVERVIEW ── -->
+  <section class="sec s-black" id="vaults">
+    <div class="wrap">
+      <div class="vault-intro reveal">
+        <div>
+          <span class="vault-n">5</span>
+          <h2 class="cg cg-xl">Five Pillars.<br><em>All Yours.</em></h2>
+        </div>
+        <div>
+          <p class="ms-body" style="max-width:380px;">Your card opens five permanent pillars of access — music that doesn't exist online, content that grows every time you tap, first access to every drop, lifetime pricing, and a vault that goes deeper than all of it.</p>
+          <button class="vault-trigger" onclick="openVaultScreen()">
+            <span class="vt-n">01—05</span>
+            <span class="vt-line"></span>
+            <span class="vt-label">Explore All Pillars</span>
+          </button>
+        </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- PHOTOGRAPHY -->
-<section class="ch-sec" id="photo" style="background: var(--panel);">
-  <div class="ch-sec-inner">
-    <div class="ch-sec-head">
-      <div>
-        <span class="ch-sec-num">04</span>
-        <h2 class="ch-sec-title">Photography <em>Vault</em></h2>
-      </div>
-      <div>
-        <div class="ch-sec-label">Exclusive Access</div>
-        <p class="ch-sec-desc">Portrait, Nature, and Urban collections — plus personal and experimental photography never shared publicly.</p>
-      </div>
+  <!-- ══════════════════════════════════
+       VAULT SCREEN OVERLAY
+  ═══════════════════════════════════ -->
+  <div id="vs">
+    <div class="vs-hdr">
+      <div class="vs-logo">DARE</div>
+      <button class="vs-close" onclick="closeVaultScreen()"><span>Close</span><span class="vs-x"></span></button>
     </div>
-    <div class="ch-photo-grid fade-up">
-      <div class="ch-photo-cell"><div class="ch-photo-placeholder">Portrait Collection<br>Coming Soon</div></div>
-      <div class="ch-photo-cell"><div class="ch-photo-placeholder">Nature</div></div>
-      <div class="ch-photo-cell"><div class="ch-photo-placeholder">Urban</div></div>
-      <div class="ch-photo-cell"><div class="ch-photo-placeholder">Personal &amp; Experimental</div></div>
-    </div>
-  </div>
-</section>
+    <div class="vs-body">
+      <div class="vs-list" id="vsList">
+        <div class="vs-row act" onclick="selectVault(0,true)">
+          <span class="vs-row-num">01</span>
+          <div style="flex:1"><div class="vs-row-name">Private Access</div><div class="vs-row-badge">NFC Card Only</div></div>
+        </div>
+        <div class="vs-row" onclick="selectVault(1,true)">
+          <span class="vs-row-num">02</span>
+          <div style="flex:1"><div class="vs-row-name">Exclusive Music</div><div class="vs-row-badge">Never on Streaming</div></div>
+        </div>
+        <div class="vs-row" onclick="selectVault(2,true)">
+          <span class="vs-row-num">03</span>
+          <div style="flex:1"><div class="vs-row-name">Living Content</div><div class="vs-row-badge">Always Growing</div></div>
+        </div>
+        <div class="vs-row" onclick="selectVault(3,true)">
+          <span class="vs-row-num">04</span>
+          <div style="flex:1"><div class="vs-row-name">First on Every Drop</div><div class="vs-row-badge">48-Hour Window</div></div>
+        </div>
+        <div class="vs-row" onclick="selectVault(4,true)">
+          <span class="vs-row-num">05</span>
+          <div style="flex:1"><div class="vs-row-name">Lifetime Discount</div><div class="vs-row-badge">Every Release Forever</div></div>
+        </div>
+      </div>
+      <div class="vs-detail" id="vsDetail">
+        <button class="vs-back" onclick="closeMobileDetail()">← Back</button>
 
-<!-- MERCH -->
-<section class="ch-sec" id="merch">
-  <div class="ch-sec-inner">
-    <div class="ch-sec-head">
-      <div>
-        <span class="ch-sec-num">05</span>
-        <h2 class="ch-sec-title">Merch <em>Access</em></h2>
-      </div>
-      <div>
-        <div class="ch-sec-label">Cardholder Pricing · Lifetime</div>
-        <p class="ch-sec-desc">Cardholder pricing on the full DARE and Golden Child catalog — pricing the public never sees.</p>
-      </div>
-    </div>
-    <div class="ch-grid">
-      <div class="ch-item fade-up">
-        <div class="ch-item-label">Cardholder Pricing</div>
-        <div class="ch-item-title">DARE <em>Catalog</em></div>
-        <div class="ch-item-desc">Full DARE clothing and accessories at card-exclusive pricing.</div>
-        <a href="#" class="ch-item-action">Shop</a>
-      </div>
-      <div class="ch-item fade-up d1">
-        <div class="ch-item-label">Cardholder Pricing</div>
-        <div class="ch-item-title">Golden Child <em>Apparel</em></div>
-        <div class="ch-item-desc">Current and upcoming Golden Child drops at cardholder access.</div>
-        <a href="#" class="ch-item-action">Shop</a>
-      </div>
-    </div>
-  </div>
-</section>
+        <!-- Panel 01 -->
+        <div class="vs-panel show" id="vp0">
+          <span class="vs-pn">01</span>
+          <div class="vs-ptitle">Private <em>Access</em></div>
+          <div class="vs-paccess">NFC Card Only — No Public Link, No Password</div>
+          <div class="vs-pdesc">Tap the card. That's your only way in. This page doesn't exist to anyone who doesn't have a card in their hand. No URL to find, no password to guess, no public link. The card is the credential.</div>
+          <ul class="vs-pitems">
+            <li>Secret URL — encoded in your NFC card's chip</li>
+            <li>No login screen, no password, no verification</li>
+            <li>Not indexed — invisible to search engines</li>
+            <li>Not linkable — tapping is the only way in</li>
+            <li>Your card is the only key</li>
+          </ul>
+        </div>
 
-<!-- FIRST ON DROPS -->
-<section class="ch-sec" id="drops" style="background: var(--panel);">
-  <div class="ch-sec-inner">
-    <div class="ch-sec-head">
-      <div>
-        <span class="ch-sec-num">06</span>
-        <h2 class="ch-sec-title">First on <em>Every Drop</em></h2>
-      </div>
-      <div>
-        <div class="ch-sec-label">Card Holders · Always First</div>
-        <p class="ch-sec-desc">New music. New merch. New games. New content. Card holders know before the public announcement — every single time.</p>
-      </div>
-    </div>
-    <div class="ch-grid">
-      <div class="ch-item fade-up">
-        <div class="ch-item-label">Coming Soon</div>
-        <div class="ch-item-title">Next <em>Drop</em></div>
-        <div class="ch-item-desc">Nothing announced yet. When something drops, card holders are the first to know — before anyone else.</div>
-      </div>
-    </div>
-  </div>
-</section>
+        <!-- Panel 02 -->
+        <div class="vs-panel" id="vp1">
+          <span class="vs-pn">02</span>
+          <div class="vs-ptitle">Exclusive <em>Music</em></div>
+          <div class="vs-paccess">Never Released on Any Streaming Platform</div>
+          <div class="vs-pdesc">Records that never touched a streaming platform. Made for cardholders only. These don't get released anywhere else — not on Apple Music, not on Spotify, not anywhere. If you don't have a card, you don't hear it.</div>
+          <ul class="vs-pitems">
+            <li>Both full albums — artwork, credits, production notes</li>
+            <li>The Last Don EP — 7 tracks, never on streaming</li>
+            <li>Cardholder-only tracks — made exclusively for this portal</li>
+            <li>Unreleased recordings — raw sessions, voice memos, alternates</li>
+            <li>Behind-the-scenes studio footage</li>
+            <li>New exclusive music added as it's created</li>
+          </ul>
+          <button class="btn btn-gold" onclick="closeVaultScreen();document.getElementById('music').scrollIntoView({behavior:'smooth'})">Go to Music</button>
+        </div>
 
-<!-- CARD -->
-<div class="ch-card-row">
-  <div class="ch-card-copy">
-    <div class="ch-card-access-label">Your Card</div>
-    <div class="ch-card-access-name">Rare Experience Card</div>
-    <div class="ch-card-access-note">Lifetime Access · Black Metal · NFC</div>
-  </div>
-  <div class="ch-card-visual">
-    <div class="ch-card-body">
-      <div class="ch-card-brush"></div>
-      <div class="ch-card-sweep"></div>
-      <div class="ch-card-edge-top"></div>
-      <div class="ch-card-edge-left"></div>
-    </div>
-    <div class="ch-card-content">
-      <div>
-        <div class="ch-card-wm">DARE</div>
-        <div class="ch-card-tier-line">Dontae Amare Rare Experience</div>
-      </div>
-      <div class="ch-card-mid">"The Experience Chooses You."</div>
-      <div class="ch-card-bot">
-        <div class="ch-card-serial-line">Lifetime Access</div>
-        <div class="ch-nfc-bars">
-          <div class="ch-nfc-bar"></div>
-          <div class="ch-nfc-bar"></div>
-          <div class="ch-nfc-bar"></div>
+        <!-- Panel 03 -->
+        <div class="vs-panel" id="vp2">
+          <span class="vs-pn">03</span>
+          <div class="vs-ptitle">Living <em>Content</em></div>
+          <div class="vs-paccess">Always Growing — Never the Same Twice</div>
+          <div class="vs-pdesc">The page doesn't sit still. Tap it in January, tap it in March — March is different. New music, new messages, new drops. Your card always opens something worth opening. This isn't a static archive — it's a living experience.</div>
+          <ul class="vs-pitems">
+            <li>New music added as it's created — not on a schedule</li>
+            <li>New photography and art added regularly</li>
+            <li>Messages from Dontae Amare — direct to cardholders</li>
+            <li>Game updates, new builds, development previews</li>
+            <li>Cardholder-only announcements before anything goes public</li>
+          </ul>
+          <button class="btn btn-gold" onclick="closeVaultScreen()">View All Content</button>
+        </div>
+
+        <!-- Panel 04 -->
+        <div class="vs-panel" id="vp3">
+          <span class="vs-pn">04</span>
+          <div class="vs-ptitle">First on Every <em>Drop</em></div>
+          <div class="vs-paccess">48-Hour Window Before Anyone Else Sees It</div>
+          <div class="vs-pdesc">Every future DARE release — music, merch, product — cardholders find out first and get a 48-hour window to move before anyone else sees it. Not a newsletter. Not a notification. The page tells you first.</div>
+          <ul class="vs-pitems">
+            <li>New music releases — hear it 48 hours before the world</li>
+            <li>New merch drops — buy before public announcement</li>
+            <li>New product releases — first access, every time</li>
+            <li>Event announcements — cardholders always know first</li>
+            <li>No sign-up required — your card is the subscription</li>
+          </ul>
+          <button class="btn btn-gold" onclick="closeVaultScreen();document.getElementById('drops').scrollIntoView({behavior:'smooth'})">View Drops</button>
+        </div>
+
+        <!-- Panel 05 -->
+        <div class="vs-panel" id="vp4">
+          <span class="vs-pn">05</span>
+          <div class="vs-ptitle">Lifetime <em>Discount</em></div>
+          <div class="vs-paccess">Every Drop, Every Release, Every Piece — Forever</div>
+          <div class="vs-pdesc">Every DARE drop, every release, every piece — cardholders pay less. Not a one-time code. Not a seasonal sale. For as long as DARE puts product out, your card discounts it. The discount is yours for life.</div>
+          <ul class="vs-pitems">
+            <li>DARE catalog — hoodies, shirts, hats, jackets at card-holder pricing</li>
+            <li>Golden Child Apparel — cardholder pricing on all drops</li>
+            <li>Not a code — just tap and shop, pricing applies</li>
+            <li>Not seasonal — every drop, all year, every year</li>
+            <li>Not a one-time offer — it's permanent</li>
+          </ul>
+          <button class="btn btn-gold" onclick="closeVaultScreen();document.getElementById('merch').scrollIntoView({behavior:'smooth'})">View Merch</button>
         </div>
       </div>
     </div>
   </div>
-</div>
 
-<!-- FOOTER -->
-<footer class="ch-footer">
-  <div class="ch-footer-logo">DARE</div>
-  <div class="ch-footer-copy">Dontae Amare Rare Experience · Private Access · All Rights Reserved</div>
-</footer>
+  <!-- ── MUSIC (Pillar 02) ── -->
+  <section class="sec s-panel" id="music">
+    <div class="wrap">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:end;margin-bottom:clamp(3rem,5vw,5rem);" class="reveal">
+        <div>
+          <div class="opener"><span class="opener-label">Pillar 02 — Exclusive Music</span><div class="opener-line"></div><div class="opener-dot"></div></div>
+          <h2 class="cg cg-lg">Records that<br><em>don't exist online.</em></h2>
+        </div>
+        <p class="ms-body" style="max-width:360px;padding-bottom:.4rem;">These never touched a streaming platform. Made for cardholders only. If you don't have a card, you don't hear it. Everything here exists on this page, and nowhere else.</p>
+      </div>
+      <div class="albums reveal">
+        <div class="alb alb-1"><div class="alb-art"></div><div class="alb-shade"></div><div class="alb-info"><div class="alb-exclusive">Cardholder Only</div><div class="alb-title">Album I</div><div class="alb-meta">Full Album · Not on Streaming</div></div><div class="alb-line"></div></div>
+        <div class="alb alb-2"><div class="alb-art"></div><div class="alb-shade"></div><div class="alb-info"><div class="alb-exclusive">Cardholder Only</div><div class="alb-title">Album II</div><div class="alb-meta">Full Album · Not on Streaming</div></div><div class="alb-line"></div></div>
+        <div class="alb alb-3"><div class="alb-art"></div><div class="alb-shade"></div><div class="alb-info"><div class="alb-exclusive">Cardholder Only</div><div class="alb-title">The Last Don EP</div><div class="alb-meta">7 Tracks · Never Released</div></div><div class="alb-line"></div></div>
+        <div class="alb alb-4"><div class="alb-art"></div><div class="alb-shade"></div><div class="alb-info"><div class="alb-exclusive">Raw Sessions</div><div class="alb-title">Studio Archives</div><div class="alb-meta">Unreleased · Voice Memos</div></div><div class="alb-line"></div></div>
+      </div>
+      <div class="music-note reveal">
+        <p><strong>These records don't exist on Apple Music, Spotify, or anywhere else.</strong> They were made for cardholders only, and they will stay that way. No public release planned. No streaming deal. The card is the only way to hear them.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── LIVING CONTENT (Pillar 03) ── -->
+  <section class="sec s-black" id="living">
+    <div class="wrap">
+      <div class="reveal" style="margin-bottom:clamp(3rem,5vw,5rem);">
+        <div class="opener"><span class="opener-label">Pillar 03 — Living Content</span><div class="opener-line"></div><div class="opener-dot"></div></div>
+        <h2 class="cg cg-lg">Tap it in January.<br><em>March is different.</em></h2>
+        <p class="ms-body" style="max-width:580px;margin-top:1.2rem;">This page doesn't sit still. New music. New messages. New drops. Your card always opens something worth opening. It's not an archive — it's an experience that keeps building.</p>
+      </div>
+      <div class="living-grid">
+        <div class="living-cell reveal">
+          <div class="lc-label">Music · Always Growing</div>
+          <div class="lc-title">New Music<br><em>as it's created</em></div>
+          <div class="lc-desc">Not on a schedule. When new music gets made, it shows up here before it goes anywhere else — if it goes anywhere else at all.</div>
+        </div>
+        <div class="living-cell reveal d1">
+          <div class="lc-label">Photography &amp; Art · Growing</div>
+          <div class="lc-title">New Visual<br><em>Work</em></div>
+          <div class="lc-desc">Photography, digital art, sketches — posted here as it's created. Some of it will never be posted anywhere else.</div>
+        </div>
+        <div class="living-cell reveal d2">
+          <div class="lc-label">Games · Updates &amp; New Builds</div>
+          <div class="lc-title">Game<br><em>Vault</em></div>
+          <div class="lc-desc">Every original game — downloads, dev notes, early builds, and updates. New games get added here first.</div>
+        </div>
+        <div class="living-cell reveal">
+          <div class="lc-label">The Library · Exclusive Excerpts</div>
+          <div class="lc-title">Three<br><em>Unpublished Books</em></div>
+          <div class="lc-desc">Exclusive excerpts from The Red Book, The Blue Book, and The Black Book — unpublished writing, available here only.</div>
+        </div>
+        <div class="living-cell reveal d1">
+          <div class="lc-label">Messages · Direct</div>
+          <div class="lc-title">From<br><em>Dontae Amare</em></div>
+          <div class="lc-desc">Direct messages to cardholders — announcements, context, things that don't go on social media. Only people with a card see this.</div>
+        </div>
+        <div class="living-cell reveal d2">
+          <div class="lc-label">Hidden Vault · Always Expanding</div>
+          <div class="lc-title">The Deepest<br><em>Layer</em></div>
+          <div class="lc-desc">Content that wasn't meant to exist publicly. Added without announcement. Yours to find when you tap.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FIRST ON DROPS (Pillar 04) ── -->
+  <section class="sec s-panel" id="drops">
+    <div class="wrap">
+      <div class="opener reveal"><span class="opener-label">Pillar 04 — First on Every Drop</span><div class="opener-line"></div><div class="opener-dot"></div></div>
+      <div class="drops-layout">
+        <div class="reveal">
+          <h2 class="cg cg-lg" style="margin-bottom:1.5rem;">48 hours before<br><em>anyone else sees it.</em></h2>
+          <p class="ms-body" style="margin-bottom:3rem;">Every future DARE release — music, merch, product — cardholders find out first. Not a newsletter. Not a notification you signed up for. The page tells you, your card opens it, and you have 48 hours before anyone else knows it exists.</p>
+          <div class="drops-features">
+            <div class="drops-feat">
+              <div class="drops-feat-n">—</div>
+              <div class="drops-feat-body">
+                <div class="drops-feat-title">New Music Releases</div>
+                <div class="drops-feat-desc">Hear new music 48 hours before the world. No prior announcement — it just appears on your page.</div>
+              </div>
+            </div>
+            <div class="drops-feat">
+              <div class="drops-feat-n">—</div>
+              <div class="drops-feat-body">
+                <div class="drops-feat-title">New Merch Drops</div>
+                <div class="drops-feat-desc">Buy before the public announcement. By the time anyone else knows it dropped, you've already had two days.</div>
+              </div>
+            </div>
+            <div class="drops-feat">
+              <div class="drops-feat-n">—</div>
+              <div class="drops-feat-body">
+                <div class="drops-feat-title">New Products &amp; Events</div>
+                <div class="drops-feat-desc">Every future release, every event announcement — first to your card, then to the world.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="drops-visual reveal d1">
+          <div class="drops-clock">
+            <div class="drops-clock-n">48</div>
+            <div class="drops-clock-label">Hours Before Anyone Else</div>
+            <div class="drops-sep"></div>
+            <div class="drops-sub">"Your card knows first.<br>Always."</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── LIFETIME MERCH DISCOUNT (Pillar 05) ── -->
+  <section class="sec s-black" id="merch">
+    <div class="wrap">
+      <div class="opener reveal"><span class="opener-label">Pillar 05 — Lifetime Merch Discount</span><div class="opener-line"></div><div class="opener-dot"></div></div>
+      <div class="merch-layout">
+        <div class="reveal">
+          <h2 class="cg cg-lg" style="margin-bottom:1.5rem;">Not a code.<br><em>Not a sale.<br>Yours forever.</em></h2>
+          <p class="ms-body" style="margin-bottom:2rem;">Every DARE drop, every release, every piece — cardholders pay less. Not a one-time code. Not a seasonal sale. For as long as DARE puts product out, your card discounts it. No expiration. No conditions.</p>
+          <div class="merch-forever">
+            <div class="merch-forever-label">Cardholder Pricing</div>
+            <div class="merch-forever-line">Every drop.<br>Every year.<br><em>For as long as DARE exists.</em></div>
+            <div class="merch-forever-sub">Pricing the public never sees — applied automatically when you shop through this portal.</div>
+          </div>
+        </div>
+        <div class="reveal d1">
+          <div style="margin-bottom:2rem;">
+            <div class="opener-label" style="margin-bottom:1rem;">What's discounted</div>
+          </div>
+          <div class="merch-catalog">
+            <div class="merch-item"><span class="merch-item-name">DARE Hoodies</span><span class="merch-item-tag">Cardholder Pricing</span></div>
+            <div class="merch-item"><span class="merch-item-name">DARE Shirts</span><span class="merch-item-tag">Cardholder Pricing</span></div>
+            <div class="merch-item"><span class="merch-item-name">DARE Hats</span><span class="merch-item-tag">Cardholder Pricing</span></div>
+            <div class="merch-item"><span class="merch-item-name">DARE Jackets</span><span class="merch-item-tag">Cardholder Pricing</span></div>
+            <div class="merch-item"><span class="merch-item-name">Golden Child Apparel</span><span class="merch-item-tag">Cardholder Pricing</span></div>
+            <div class="merch-item"><span class="merch-item-name">Future Drops</span><span class="merch-item-tag">Every Release, Forever</span></div>
+          </div>
+          <div style="margin-top:2rem;">
+            <button class="btn btn-gold" style="width:100%;">Shop Merch</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── YOUR CARD ── -->
+  <section class="sec s-panel" id="card">
+    <div class="wrap">
+      <div class="card-layout">
+        <div class="reveal">
+          <div class="opener" style="margin-bottom:2rem;"><span class="opener-label">The Card</span><div class="opener-line"></div><div class="opener-dot"></div></div>
+          <h2 class="cg cg-lg" style="margin-bottom:1.5rem;">The Rare<br><em>Experience Card.</em></h2>
+          <p class="ms-body" style="margin-bottom:2rem;">A black metal NFC-enabled card — your permanent gateway. Tap it, the experience opens. It never expires. The five pillars are yours for life. This card opens everything.</p>
+          <div class="card-facts">
+            <div class="card-fact"><span class="card-fact-label">Card Type</span><span class="card-fact-val">Rare Experience Card</span></div>
+            <div class="card-fact"><span class="card-fact-label">Material</span><span class="card-fact-val">Black Metal · NFC Enabled</span></div>
+            <div class="card-fact"><span class="card-fact-label">Access</span><span class="card-fact-val">All 5 Pillars · Lifetime</span></div>
+            <div class="card-fact"><span class="card-fact-label">Status</span><span class="card-fact-val">Active</span></div>
+            <div class="card-fact"><span class="card-fact-label">Expires</span><span class="card-fact-val">Never</span></div>
+          </div>
+        </div>
+        <div class="card-stage reveal d1">
+          <div class="d-card" id="dCard">
+            <div class="d-face f-card">
+              <div class="card-sheen" id="cardSheen"></div>
+              <div class="card-edge-top"></div>
+              <div class="card-edge-left"></div>
+              <div>
+                <div class="d-wm">DARE</div>
+                <div class="d-ed">Dontae Amare Rare Experience</div>
+              </div>
+              <div class="d-mid">"The Experience Chooses You."</div>
+              <div class="d-bot">
+                <div class="d-serial">Lifetime Access</div>
+                <div class="d-nfc"><div class="nfc-b"></div><div class="nfc-b"></div><div class="nfc-b"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card-facts" style="max-width:360px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── HIDDEN VAULT ── -->
+  <section class="hv" id="hidden">
+    <div class="hv-ghost" aria-hidden="true">HV</div>
+    <div class="hv-inner">
+      <div class="reveal">
+        <div class="hv-label">Hidden Vault · Full Access</div>
+        <h2 class="hv-title">The Experience<br>Beneath the<br><em>Experience.</em></h2>
+      </div>
+      <div class="hv-right reveal d1">
+        <div class="hv-desc">You've seen the music.<br>You've seen the content.<br><em>You haven't seen everything.</em><br>But you will. And you'll see it before anyone else even knows it exists.</div>
+        <ul class="hv-items">
+          <li>Unreleased music and experimental recordings</li>
+          <li>Hidden photography — never shared publicly</li>
+          <li>Journal entries from Dontae Amare</li>
+          <li>Future project previews — before public announcement</li>
+          <li>Content that grows without announcement</li>
+        </ul>
+        <button class="btn btn-gold" onclick="openVaultScreen();setTimeout(function(){selectVault(2,false)},50)">Open Hidden Vault</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── STATEMENT ── -->
+  <div class="stmt s-black reveal">
+    <div class="stmt-q">"The card is not the destination.<br>It is the door. And what's behind it<br>was built for you."</div>
+    <div class="stmt-attr">Dontae Amare</div>
+  </div>
+
+  <footer>
+    <div class="f-logo">DARE</div>
+    <div class="f-copy">The Experience Chooses You · Dontae Amare · Private Cardholder Access · All Rights Reserved</div>
+    <div class="f-links">
+      <a href="#music">Music</a>
+      <a href="#drops">Drops</a>
+      <a href="#merch">Merch</a>
+      <a href="#hidden">Hidden</a>
+    </div>
+  </footer>
+
+  <button class="audio-btn muted" id="audioToggle" onclick="toggleAudio()" title="Toggle ambient sound">
+    <svg viewBox="0 0 24 24">
+      <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+      <path class="bar1" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+      <path class="bar2" d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      <path class="bar3" d="M17.3 6.7a7.5 7.5 0 0 1 0 10.6"/>
+    </svg>
+  </button>
+
+</div><!-- /portal -->
 
 <script>
-(function () {
-  if ('IntersectionObserver' in window) {
-    var obs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add('in'); obs.unobserve(e.target); }
-      });
-    }, { threshold: .1, rootMargin: '0px 0px -40px 0px' });
-    document.querySelectorAll('.fade-up').forEach(function (el) { obs.observe(el); });
-  } else {
-    document.querySelectorAll('.fade-up').forEach(function (el) { el.classList.add('in'); });
+(function(){
+'use strict';
+
+/* ── ENTER ── */
+var entered = false;
+function enter(){
+  if(entered)return;entered=true;
+  var e=document.getElementById('entrance');
+  var p=document.getElementById('portal');
+  if(!e||!p)return;
+  e.classList.add('out');
+  setTimeout(function(){e.style.display='none';},1400);
+  p.style.opacity='1';
+}
+var eb=document.getElementById('enterBtn');
+if(eb){eb.addEventListener('click',enter);eb.addEventListener('touchend',function(ev){ev.preventDefault();enter();});}
+
+/* ── HEADER SCROLL + PARALLAX ── */
+window.addEventListener('scroll',function(){
+  var h=document.getElementById('hdr');
+  if(h)h.classList.toggle('pinned',window.scrollY>60);
+  var wm=document.getElementById('heroWm');
+  if(wm)wm.style.transform='translateY('+(window.scrollY*.16)+'px)';
+},{passive:true});
+
+/* ── SCROLL REVEAL ── */
+if('IntersectionObserver' in window){
+  var obs=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}});
+  },{threshold:.08,rootMargin:'0px 0px -30px 0px'});
+  document.querySelectorAll('.reveal').forEach(function(el){obs.observe(el);});
+}else{
+  document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});
+}
+
+/* ── CARD TILT ── */
+var cardEl=document.getElementById('dCard');
+var sheenEl=document.getElementById('cardSheen');
+if(cardEl){
+  var cRect=null,raf=null,lx=0,ly=0;
+  function tiltCard(x,y){
+    if(!cRect)return;
+    var dx=(x-cRect.left-cRect.width/2)/(cRect.width/2);
+    var dy=(y-cRect.top-cRect.height/2)/(cRect.height/2);
+    cardEl.style.transform='rotateY('+(dx*14)+'deg) rotateX('+(-dy*8)+'deg) scale(1.02)';
+    if(sheenEl){sheenEl.style.setProperty('--sx',((x-cRect.left)/cRect.width*100).toFixed(1)+'%');sheenEl.style.setProperty('--sy',((y-cRect.top)/cRect.height*100).toFixed(1)+'%');}
   }
+  cardEl.addEventListener('mouseenter',function(){cRect=cardEl.getBoundingClientRect();});
+  cardEl.addEventListener('mousemove',function(e){lx=e.clientX;ly=e.clientY;if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){cRect=cardEl.getBoundingClientRect();tiltCard(lx,ly);});});
+  cardEl.addEventListener('mouseleave',function(){if(raf)cancelAnimationFrame(raf);cardEl.style.transform='';});
+}
+
+/* ── VAULT SCREEN ── */
+function openVaultScreen(){
+  var s=document.getElementById('vs');if(!s)return;
+  s.classList.add('open');
+  document.body.style.overflow='hidden';
+  selectVault(0,true);
+  playClick();
+}
+function closeVaultScreen(){
+  var s=document.getElementById('vs');if(!s)return;
+  s.classList.remove('open');
+  document.body.style.overflow='';
+  var d=document.getElementById('vsDetail');if(d)d.classList.remove('mob-open');
+}
+function selectVault(i,skipMob){
+  document.querySelectorAll('.vs-row').forEach(function(el,j){el.classList.toggle('act',j===i);});
+  for(var j=0;j<5;j++){var p=document.getElementById('vp'+j);if(p){p.classList.remove('show');p.style.display='none';}}
+  var t=document.getElementById('vp'+i);
+  if(t){t.style.display='block';t.offsetHeight;t.classList.add('show');var d=document.getElementById('vsDetail');if(d)d.scrollTop=0;}
+  if(!skipMob&&window.innerWidth<=680){var d=document.getElementById('vsDetail');if(d)d.classList.add('mob-open');}
+  playClick();
+}
+function closeMobileDetail(){var d=document.getElementById('vsDetail');if(d)d.classList.remove('mob-open');}
+window.openVaultScreen=openVaultScreen;
+window.closeVaultScreen=closeVaultScreen;
+window.selectVault=selectVault;
+window.closeMobileDetail=closeMobileDetail;
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){var vs=document.getElementById('vs');if(vs&&vs.classList.contains('open'))closeVaultScreen();}});
+
+/* ── AUDIO ── */
+var aCtx=null,gainNode=null,audioOn=false;
+function buildAudio(){
+  if(aCtx)return;
+  try{
+    aCtx=new(window.AudioContext||window.webkitAudioContext)();
+    gainNode=aCtx.createGain();gainNode.gain.setValueAtTime(0,aCtx.currentTime);gainNode.connect(aCtx.destination);
+    [[55,.06],[55.05,.03],[82.5,.015]].forEach(function(c){var o=aCtx.createOscillator();var g=aCtx.createGain();o.type='sine';o.frequency.value=c[0];g.gain.value=c[1];o.connect(g);g.connect(gainNode);o.start();});
+  }catch(err){aCtx=null;}
+}
+function toggleAudio(){
+  buildAudio();if(!aCtx||!gainNode)return;
+  var btn=document.getElementById('audioToggle');
+  audioOn=!audioOn;
+  var now=aCtx.currentTime;
+  gainNode.gain.cancelScheduledValues(now);gainNode.gain.setValueAtTime(gainNode.gain.value,now);
+  if(audioOn){aCtx.resume();gainNode.gain.linearRampToValueAtTime(.04,now+2);if(btn)btn.classList.remove('muted');}
+  else{gainNode.gain.linearRampToValueAtTime(0,now+1.5);if(btn)btn.classList.add('muted');}
+}
+window.toggleAudio=toggleAudio;
+
+/* ── CLICK SOUND ── */
+var _cc=null;
+function playClick(){
+  try{
+    if(!_cc)_cc=new(window.AudioContext||window.webkitAudioContext)();
+    var o=_cc.createOscillator();var g=_cc.createGain();
+    o.frequency.value=880;o.type='sine';
+    g.gain.setValueAtTime(.05,_cc.currentTime);g.gain.exponentialRampToValueAtTime(.0001,_cc.currentTime+.1);
+    o.connect(g);g.connect(_cc.destination);o.start();o.stop(_cc.currentTime+.1);
+  }catch(e){}
+}
+window.playClick=playClick;
+
 })();
 </script>
 </body>
