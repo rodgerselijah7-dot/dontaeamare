@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build with Don — Dontae Amare</title>
+<meta name="description" content="Custom online stores built from scratch by Dontae Amare. No templates, no agencies. One-time fee. You own everything.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='50%25' y='72%25' font-family='sans-serif' font-size='16' font-weight='900' fill='%23D8261B' text-anchor='middle'%3EDA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ground:  #0a0a0a;
+  --bone:    #F0EBE1;
+  --cream:   #D6CEBC;
+  --mist:    #8A8070;
+  --red:     #B8231A;
+  --redlight:#C93228;
+  --rule:    rgba(240,235,225,.1);
+  --rule2:   rgba(240,235,225,.06);
+  --serif:   'Cormorant Garamond','Georgia',serif;
+  --sans:    'Montserrat','Helvetica Neue',sans-serif;
+  --pad:     clamp(20px,5vw,72px);
+  --gap:     clamp(32px,5vw,72px);
+  color-scheme: dark;
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; background:var(--ground); -webkit-text-size-adjust:100%; }
+body {
+  background:var(--ground); color:var(--bone);
+  font-family:var(--sans); font-size:16px; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  padding-left:max(0px,env(safe-area-inset-left,0px));
+  padding-right:max(0px,env(safe-area-inset-right,0px));
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  overflow-x:hidden;
+}
+a { color:inherit; text-decoration:none; }
+img,svg { max-width:100%; display:block; }
+:focus-visible { outline:1px solid var(--red); outline-offset:4px; }
+
+/* ── NAV ── */
+.nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 var(--pad);
+  padding-left:max(var(--pad),env(safe-area-inset-left,0px));
+  padding-right:max(var(--pad),env(safe-area-inset-right,0px));
+  height:64px;
+  transition:background .4s, backdrop-filter .4s;
+  background:rgba(10,10,10,.92);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--rule);
+}
+.nav-logo {
+  font-family:var(--sans); font-weight:700; font-size:13px;
+  letter-spacing:.22em; color:var(--bone); text-transform:uppercase;
+}
+.nav-links { display:flex; gap:36px; align-items:center; }
+.nav-links a {
+  font-family:var(--sans); font-weight:500; font-size:11px;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--mist);
+  transition:color .2s;
+}
+.nav-links a:hover { color:var(--bone); }
+.nav-cta {
+  background:var(--red); color:var(--bone) !important;
+  padding:9px 20px; font-size:10px !important;
+  letter-spacing:.18em !important; transition:background .2s !important;
+}
+.nav-cta:hover { background:var(--redlight) !important; }
+@media (max-width:700px) {
+  .nav-links { display:none; }
+}
+
+/* ── SECTION SHARED ── */
+.eyebrow {
+  font-family:var(--sans); font-size:10px; font-weight:500;
+  letter-spacing:.22em; text-transform:uppercase; color:var(--mist);
+  margin-bottom:16px; display:flex; flex-direction:column; gap:10px;
+}
+.eyebrow::before { content:''; display:block; width:28px; height:1px; background:var(--red); }
+.section-h {
+  font-family:var(--serif); font-weight:300;
+  font-size:clamp(52px,7vw,96px); line-height:.92; letter-spacing:.02em;
+  color:var(--bone);
+}
+.section-h em { font-style:italic; font-weight:300; color:var(--cream); }
+.section-p {
+  font-family:var(--sans); font-weight:300; font-size:13px;
+  color:var(--mist); line-height:1.8; max-width:40ch; letter-spacing:.02em;
+}
+.btn-primary {
+  display:inline-flex; align-items:center; gap:8px;
+  background:var(--red); color:var(--bone);
+  font-family:var(--sans); font-size:10px; font-weight:600;
+  letter-spacing:.18em; text-transform:uppercase;
+  padding:14px 28px; transition:background .2s;
+}
+.btn-primary:hover { background:var(--redlight); }
+
+/* ── BUILD SECTION ── */
+.build-wrap {
+  min-height:100vh;
+  padding-top:64px;
+  background:#0d0d0d;
+}
+.build-inner {
+  max-width:1360px; margin:0 auto;
+  padding:clamp(80px,10vw,140px) var(--pad);
+  padding-left:max(var(--pad),env(safe-area-inset-left,0px));
+  padding-right:max(var(--pad),env(safe-area-inset-right,0px));
+}
+.build-header {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:var(--gap); align-items:end;
+  margin-bottom:clamp(56px,7vw,96px);
+}
+@media (max-width:700px) {
+  .build-header { grid-template-columns:1fr; gap:32px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a href="index.html" class="nav-logo">Dontae Amare</a>
+  <div class="nav-links">
+    <a href="index.html#music">Music</a>
+    <a href="index.html#book">Book</a>
+    <a href="index.html#dare">DARE</a>
+    <a href="index.html#shows">Shows</a>
+    <a href="index.html#contact" class="nav-cta">Book Now</a>
+  </div>
+</nav>
+
+<!-- BUILD WITH DON -->
+<div class="build-wrap">
+  <div class="build-inner">
+
+    <!-- Header -->
+    <div class="build-header">
+      <div>
+        <p class="eyebrow">Web Design</p>
+        <h2 class="section-h">Build<br>with <em>Don.</em></h2>
+      </div>
+      <div>
+        <p class="section-p" style="margin-bottom:28px;">Custom online stores built from scratch — no templates, no agencies. One-time fee. You own everything.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="mailto:dontaeraps@gmail.com?subject=Web%20Design%20Inquiry" class="btn-primary">Book a Free Call</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Packages -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(240,235,225,.1);margin-bottom:1px;">
+
+      <!-- Starter -->
+      <div style="background:#0a0a0a;padding:clamp(32px,4vw,56px);">
+        <p style="font-family:var(--sans);font-size:9px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--red);margin-bottom:16px;">Starter Store</p>
+        <div style="font-family:var(--serif);font-size:clamp(44px,6vw,72px);font-weight:300;color:var(--bone);line-height:.9;margin-bottom:8px;">$2,500</div>
+        <p style="font-family:var(--sans);font-size:10px;letter-spacing:.12em;color:var(--mist);text-transform:uppercase;margin-bottom:32px;">One-time · No monthly platform fee</p>
+        <div style="display:flex;flex-direction:column;gap:0;border-top:1px solid rgba(240,235,225,.06);">
+          <div style="padding:14px 0;border-bottom:1px solid rgba(240,235,225,.06);font-family:var(--sans);font-size:12px;color:rgba(240,235,225,.7);display:flex;gap:12px;align-items:center;"><span style="color:var(--red);">✓</span> Branded store — your logo, colors &amp; fonts</div>
+          <div style="padding:14px 0;border-bottom:1px solid rgba(240,235,225,.06);font-family:var(--sans);font-size:12px;color:rgba(240,235,225,.7);display:flex;gap:12px;align-items:center;"><span style="color:var(--red);">✓</span> Stripe checkout — cards, Apple Pay, Google Pay</div>
+          <div style="padding:14px 0;border-bottom:1px solid rgba(240,235,225,.06);font-family:var(--sans);font-size:12px;color:rgba(240,235,225,.7);display:flex;gap:12px;align-items:center;"><span style="color:var(--red);">✓</span> Your own domain + dashboard</div>
+          <div style="padding:14px 0;border-bottom:1px solid rgba(240,235,225,.06);font-family:var(--sans);font-size:12px;color:rgba(240,235,225,.7);display:flex;gap:12px;align-items:center;"><span style="color:var(--red);">✓</span> Up to 15 products loaded + 2 rounds of revisions</div>
+          <div style="padding:14px 0;border-bottom:1px solid rgba(240,235,225,.06);font-family:var(--sans);font-size:12px;color:rgba(240,235,225,.7);display:flex;gap:12px;align-items:center;"><span style="color:var(--red);">✓</span> Stock tracking, order alerts, shipping emails</div>
+        </div>
+        <div style="margin-top:28px;padding:12px 16px;background:rgba(184,35,26,.08);border:1px solid rgba(184,35,26,.2);">
+          <p style="font-family:var(--sans);font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:4px;">Founding Rate</p>
+          <p style="font-family:var(--sans);font-size:12px;color:var(--mist);">First 2 clients: <strong style="color:var(--bone);">$1,500</strong> — includes a testimonial &amp; portfolio feature.</p>
+        </div>
+      </div>
+
+      <!-- Full Launch -->
+      <div style="background:#0f0f0f;padding:clamp(32px,4vw,56px);position:relative;">
+        <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--red);"></div>
+        <p style="font-family:var(--sans);font-size:9px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--red);margin-bottom:16px;">Full Launch <span style="color:var(--mist);margin-left:8px;">Most Popular</span></p>
+        <div style="font-family:var(--serif);font-size:clamp(44px,6vw,72px);font-weight:300;color:var(--bone);line-height:.9;margin-bottom:8px;">$3,000</div>
+        <p style="font-family:var(--sans);font-size:10px;letter-spacing:.12em;color:var(--mist);text-transform:uppercase;margin-bottom:32px;">One-time · Everything in Starter, plus:</p>
+        <div style="display:flex;flex-direction:column;gap:0;border-top:1px solid rgba(240,235,225,.06);">
+          <div style="padding:14px 0;border-bottom:1px solid rgba(240,235,225,.06);font-family:var(--sans);font-size:12px;color:rgba(240,235,225,.7);display:flex;gap:12px;align-items:center;"><span style="color:var(--red);">✓</span> Email + text sign-up form with welcome discount</div>
+          <div style="padding:14px 0;border-bottom:1px solid rgba(240,235,225,.06);font-family:var(--sans);font-size:12px;color:rgba(240,235,225,.7);display:flex;gap:12px;align-items:center;"><span style="color:var(--red);">✓</span> Traffic analytics + Google Search setup</div>
+          <div style="padding:14px 0;border-bottom:1px solid rgba(240,235,225,.06);font-family:var(--sans);font-size:12px;color:rgba(240,235,225,.7);display:flex;gap:12px;align-items:center;"><span style="color:var(--red);">✓</span> Branded link previews on Instagram &amp; iMessage</div>
+          <div style="padding:14px 0;border-bottom:1px solid rgba(240,235,225,.06);font-family:var(--sans);font-size:12px;color:rgba(240,235,224,.7);display:flex;gap:12px;align-items:center;"><span style="color:var(--red);">✓</span> Full launch test with a real order</div>
+          <div style="padding:14px 0;border-bottom:1px solid rgba(240,235,225,.06);font-family:var(--sans);font-size:12px;color:rgba(240,235,225,.7);display:flex;gap:12px;align-items:center;"><span style="color:var(--red);">✓</span> See it live: darewear.store</div>
+        </div>
+        <div style="margin-top:28px;padding:12px 16px;background:rgba(184,35,26,.08);border:1px solid rgba(184,35,26,.2);">
+          <p style="font-family:var(--sans);font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:4px;">Founding Rate</p>
+          <p style="font-family:var(--sans);font-size:12px;color:var(--mist);">First 2 clients: <strong style="color:var(--bone);">$2,000</strong> — includes a testimonial &amp; portfolio feature.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Running cost note -->
+    <div style="border:1px solid rgba(240,235,225,.06);padding:clamp(20px,3vw,36px) clamp(24px,3vw,40px);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:1px;">
+      <div>
+        <p style="font-family:var(--sans);font-size:9px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--mist);margin-bottom:6px;">Monthly running cost</p>
+        <p style="font-family:var(--serif);font-size:clamp(18px,2.2vw,26px);font-weight:300;color:var(--bone);">~$20/month to run your store vs. $39/month on Shopify Basic.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
