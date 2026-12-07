@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Rare Experience</title>
+<meta name="description" content="The DARE Rare Experience Card. Black metal. Limited to 10. Tap to unlock a private world.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='50%25' y='72%25' font-family='sans-serif' font-size='16' font-weight='900' fill='%23D8261B' text-anchor='middle'%3EDA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ground: #0a0a0a;
+  --bone:   #F0EBE1;
+  --cream:  #D6CEBC;
+  --mist:   #8A8070;
+  --red:    #B8231A;
+  --redlight: #C93228;
+  --rule:   rgba(240,235,225,.1);
+  --rule2:  rgba(240,235,225,.06);
+  --serif:  'Cormorant Garamond','Georgia',serif;
+  --sans:   'Montserrat','Helvetica Neue',sans-serif;
+  --pad:    clamp(20px,5vw,72px);
+  color-scheme: dark;
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; background:var(--ground); -webkit-text-size-adjust:100%; }
+body {
+  background:var(--ground); color:var(--bone);
+  font-family:var(--sans); font-size:16px; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ── GRAIN ── */
+body::after {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:999;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity:.45;
+}
+
+/* ── NAV ── */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  display:flex; align-items:center; justify-content:space-between;
+  padding: env(safe-area-inset-top,0px) max(var(--pad),env(safe-area-inset-right,0px)) 0 max(var(--pad),env(safe-area-inset-left,0px));
+  padding-bottom: 0;
+  height: calc(60px + env(safe-area-inset-top,0px));
+  background: linear-gradient(to bottom, rgba(10,10,10,.95) 0%, rgba(10,10,10,0) 100%);
+}
+.nav-logo {
+  font-family:var(--serif); font-size:18px; font-weight:300;
+  font-style:italic; color:var(--bone); text-decoration:none; letter-spacing:.04em;
+}
+.nav-links { display:flex; gap:clamp(16px,2.5vw,32px); align-items:center; }
+.nav-links a {
+  font-family:var(--sans); font-size:10px; font-weight:500;
+  letter-spacing:.18em; text-transform:uppercase;
+  color:var(--mist); text-decoration:none; transition:color .2s;
+}
+.nav-links a:hover { color:var(--bone); }
+.nav-cta {
+  font-family:var(--sans); font-size:10px; font-weight:600;
+  letter-spacing:.16em; text-transform:uppercase;
+  color:var(--bone); background:var(--red);
+  padding:8px 18px; text-decoration:none;
+  transition:background .2s;
+}
+.nav-cta:hover { background:var(--redlight); }
+
+/* ── HERO ── */
+.re-hero {
+  min-height:100svh;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center;
+  padding: calc(80px + env(safe-area-inset-top,0px)) max(var(--pad),env(safe-area-inset-right,0px)) clamp(60px,8vw,100px) max(var(--pad),env(safe-area-inset-left,0px));
+  position:relative; overflow:hidden;
+}
+.re-hero-bg {
+  position:absolute; inset:0;
+  background: radial-gradient(ellipse 60% 50% at 50% 60%, rgba(184,35,26,.07) 0%, transparent 70%);
+  pointer-events:none;
+}
+.re-eyebrow {
+  font-family:var(--sans); font-size:9px; font-weight:600;
+  letter-spacing:.28em; text-transform:uppercase; color:var(--red);
+  margin-bottom:clamp(20px,3vw,36px);
+  display:flex; align-items:center; gap:12px; justify-content:center;
+}
+.re-eyebrow::before, .re-eyebrow::after {
+  content:''; display:block; width:20px; height:1px; background:var(--red);
+}
+.re-hero h1 {
+  font-family:var(--serif); font-weight:300; font-style:italic;
+  font-size:clamp(64px,10vw,140px); line-height:.88; letter-spacing:.02em;
+  color:var(--bone); margin-bottom:clamp(24px,3vw,40px);
+}
+.re-hero h1 em { font-style:normal; color:var(--cream); }
+.re-hero-sub {
+  font-family:var(--sans); font-size:clamp(11px,1.1vw,13px); font-weight:300;
+  color:var(--mist); letter-spacing:.08em; line-height:1.9;
+  max-width:38ch; margin:0 auto clamp(32px,4vw,56px);
+}
+
+/* Card render */
+.re-card-wrap {
+  margin: clamp(48px,7vw,96px) auto clamp(48px,7vw,96px);
+  width: min(360px, 90vw);
+  perspective: 1000px;
+}
+.re-card {
+  aspect-ratio: 85.6/54;
+  background: linear-gradient(135deg,#1c1c1c 0%,#2e2e2e 35%,#3a3a3a 50%,#282828 65%,#141414 100%);
+  border-radius:12px;
+  box-shadow:
+    0 40px 100px rgba(0,0,0,.8),
+    0 0 0 1px rgba(240,235,225,.07),
+    inset 0 1px 0 rgba(255,255,255,.07),
+    inset 0 -1px 0 rgba(0,0,0,.4);
+  position:relative; overflow:hidden;
+  transform: rotateX(6deg) rotateY(-4deg);
+  transition: transform .4s ease;
+}
+.re-card:hover { transform: rotateX(2deg) rotateY(0deg); }
+.re-card-sheen {
+  position:absolute; inset:0;
+  background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,.05) 48%, transparent 72%);
+  pointer-events:none;
+}
+.re-card-inner {
+  position:absolute; inset:0;
+  padding: clamp(18px,4vw,28px);
+  display:flex; flex-direction:column; justify-content:space-between;
+}
+.re-card-top { display:flex; justify-content:space-between; align-items:flex-start; }
+.re-card-da {
+  font-family:var(--serif); font-size:clamp(28px,5vw,42px);
+  font-weight:300; font-style:italic; color:rgba(240,235,225,.85);
+  letter-spacing:.04em; line-height:1;
+}
+.re-card-dot {
+  width:12px; height:12px; border-radius:50%; background:var(--red);
+  box-shadow:0 0 16px rgba(184,35,26,.7), 0 0 4px rgba(184,35,26,.4);
+  flex-shrink:0; margin-top:4px;
+}
+.re-card-bottom {}
+.re-card-name {
+  font-family:var(--sans); font-size:clamp(6px,1.2vw,8px);
+  font-weight:600; letter-spacing:.22em; text-transform:uppercase;
+  color:rgba(240,235,225,.3); margin-bottom:3px;
+}
+.re-card-num {
+  font-family:var(--sans); font-size:clamp(6px,1vw,8px);
+  font-weight:400; letter-spacing:.14em;
+  color:rgba(240,235,225,.15);
+}
+.re-card-nfc {
+  position:absolute; bottom:clamp(14px,3vw,22px); right:clamp(14px,3vw,22px);
+  opacity:.12;
+}
+
+/* ── SCARCITY BAR ── */
+.scarcity-bar {
+  width:100%; max-width:360px; margin:0 auto;
+  display:flex; flex-direction:column; gap:8px;
+}
+.scarcity-label {
+  display:flex; justify-content:space-between;
+  font-family:var(--sans); font-size:9px; font-weight:600;
+  letter-spacing:.16em; text-transform:uppercase;
+}
+.scarcity-label span:first-child { color:var(--mist); }
+.scarcity-label span:last-child { color:var(--red); }
+.scarcity-track {
+  height:2px; background:rgba(240,235,225,.08); position:relative;
+}
+.scarcity-fill {
+  position:absolute; left:0; top:0; bottom:0;
+  width:0%; background:var(--red);
+  transition: width 1.2s cubic-bezier(.4,0,.2,1);
+}
+
+/* ── ACCESS LIST ── */
+.access-section {
+  background:#070707; border-top:1px solid var(--rule2);
+  padding:clamp(80px,10vw,140px) max(var(--pad),env(safe-area-inset-right,0px)) clamp(80px,10vw,140px) max(var(--pad),env(safe-area-inset-left,0px));
+}
+.access-inner { max-width:1100px; margin:0 auto; }
+.access-heading {
+  font-family:var(--serif); font-weight:300;
+  font-size:clamp(44px,6vw,80px); line-height:.92;
+  color:var(--bone); margin-bottom:clamp(48px,7vw,96px);
+}
+.access-heading em { font-style:italic; color:var(--cream); }
+.access-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:1px;
+  background:rgba(240,235,225,.06);
+}
+.access-item {
+  background:var(--ground); padding:clamp(28px,4vw,52px);
+  display:flex; flex-direction:column; gap:16px;
+}
+.access-num {
+  font-family:var(--sans); font-size:9px; font-weight:600;
+  letter-spacing:.22em; text-transform:uppercase; color:var(--red);
+}
+.access-title {
+  font-family:var(--serif); font-size:clamp(22px,2.5vw,32px);
+  font-weight:300; color:var(--bone); line-height:1.1;
+}
+.access-desc {
+  font-family:var(--sans); font-size:12px; font-weight:300;
+  color:var(--mist); line-height:1.8; max-width:36ch;
+}
+
+/* ── CLAIM ── */
+.claim-section {
+  border-top:1px solid var(--rule2);
+  padding:clamp(80px,10vw,140px) max(var(--pad),env(safe-area-inset-right,0px)) clamp(80px,10vw,140px) max(var(--pad),env(safe-area-inset-left,0px));
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+}
+.claim-price {
+  font-family:var(--serif); font-weight:300;
+  font-size:clamp(80px,12vw,160px); line-height:1; color:var(--bone);
+  margin-bottom:8px;
+}
+.claim-note {
+  font-family:var(--sans); font-size:10px; font-weight:400;
+  letter-spacing:.18em; text-transform:uppercase; color:var(--mist);
+  margin-bottom:clamp(32px,5vw,56px);
+}
+.btn-claim {
+  display:inline-block; font-family:var(--sans); font-size:11px;
+  font-weight:600; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--bone); background:var(--red); padding:18px 48px;
+  text-decoration:none; transition:background .2s, transform .2s;
+}
+.btn-claim:hover { background:var(--redlight); transform:translateY(-2px); }
+.claim-fine {
+  margin-top:20px; font-family:var(--sans); font-size:10px;
+  color:rgba(138,128,112,.5); letter-spacing:.06em;
+}
+
+/* ── FOOTER ── */
+footer {
+  border-top:1px solid var(--rule2);
+  padding:clamp(32px,4vw,48px) max(var(--pad),env(safe-area-inset-right,0px)) clamp(32px,4vw,48px) max(var(--pad),env(safe-area-inset-left,0px));
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
+}
+.footer-left {
+  font-family:var(--sans); font-size:10px; color:var(--mist);
+  letter-spacing:.1em;
+}
+.footer-right a {
+  font-family:var(--sans); font-size:10px; color:var(--mist);
+  text-decoration:none; letter-spacing:.12em;
+  transition:color .2s;
+}
+.footer-right a:hover { color:var(--bone); }
+
+/* ── BUTTONS ── */
+.btn-ghost-sm {
+  display:inline-block; font-family:var(--sans); font-size:10px;
+  font-weight:500; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--mist); border:1px solid rgba(240,235,225,.15);
+  padding:10px 22px; text-decoration:none; transition:color .2s, border-color .2s;
+}
+.btn-ghost-sm:hover { color:var(--bone); border-color:rgba(240,235,225,.4); }
+
+/* ── ANIMATE ── */
+.R { opacity:0; transform:translateY(28px); transition:opacity .7s ease, transform .7s ease; }
+.R.visible { opacity:1; transform:none; }
+[data-d="1"] { transition-delay:.1s; }
+[data-d="2"] { transition-delay:.2s; }
+[data-d="3"] { transition-delay:.3s; }
+[data-d="4"] { transition-delay:.4s; }
+
+@keyframes glow { 0%,100%{box-shadow:0 0 16px rgba(184,35,26,.7),0 0 4px rgba(184,35,26,.4)} 50%{box-shadow:0 0 28px rgba(184,35,26,.9),0 0 8px rgba(184,35,26,.6)} }
+.re-card-dot { animation: glow 2.5s ease-in-out infinite; }
+
+@media(max-width:680px){
+  .access-grid { grid-template-columns:1fr !important; }
+  nav .nav-links { display:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-logo">Dontae Amare</a>
+  <div class="nav-links">
+    <a href="index.html#music">Music</a>
+    <a href="index.html#dare">DARE Arcade</a>
+    <a href="book.html">Book</a>
+    <a href="index.html#shows">Shows</a>
+  </div>
+  <a href="mailto:dontaeraps@gmail.com?subject=DARE%20Rare%20Experience%20Card" class="nav-cta">Claim Card</a>
+</nav>
+
+<!-- HERO -->
+<section class="re-hero">
+  <div class="re-hero-bg"></div>
+
+  <div class="re-eyebrow R">Dontae Amare Rare Experience</div>
+
+  <h1 class="R" data-d="1">Rare<br><em>Experience</em></h1>
+
+  <p class="re-hero-sub R" data-d="2">
+    A black metal NFC card. Tap it once.<br>
+    It opens a private world only 10 people on earth can access.
+  </p>
+
+  <!-- Card visual -->
+  <div class="re-card-wrap R" data-d="3">
+    <div class="re-card">
+      <div class="re-card-sheen"></div>
+      <div class="re-card-inner">
+        <div class="re-card-top">
+          <div class="re-card-da">DA</div>
+          <div class="re-card-dot"></div>
+        </div>
+        <div class="re-card-bottom">
+          <div class="re-card-name">Dontae Amare Rare Experience</div>
+          <div class="re-card-num">1 of 10</div>
+        </div>
+      </div>
+      <div class="re-card-nfc">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="rgba(240,235,225,1)" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scarcity -->
+  <div class="scarcity-bar R" data-d="4">
+    <div class="scarcity-label">
+      <span>Availability</span>
+      <span>10 cards · Never reprinted</span>
+    </div>
+    <div class="scarcity-track">
+      <div class="scarcity-fill" id="fill"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ACCESS -->
+<section class="access-section">
+  <div class="access-inner">
+    <h2 class="access-heading R">What the<br>card <em>unlocks.</em></h2>
+    <div class="access-grid">
+
+      <div class="access-item R" data-d="1">
+        <div class="access-num">01</div>
+        <div class="access-title">Private Cardholder Page</div>
+        <div class="access-desc">Tap the card — that's your only way in. No public link. No password. The page doesn't exist to anyone who doesn't have a card in their hand.</div>
+      </div>
+
+      <div class="access-item R" data-d="2">
+        <div class="access-num">02</div>
+        <div class="access-title">Exclusive Music</div>
+        <div class="access-desc">Records that never touched a streaming platform. Made for the 10. These don't get released anywhere else — ever.</div>
+      </div>
+
+      <div class="access-item R" data-d="1">
+        <div class="access-num">03</div>
+        <div class="access-title">Direct Access</div>
+        <div class="access-desc">A line to Don that the public doesn't have. Not a DM. Not a comment section. A real channel — just the 10 of you.</div>
+      </div>
+
+      <div class="access-item R" data-d="2">
+        <div class="access-num">04</div>
+        <div class="access-title">First on Every Drop</div>
+        <div class="access-desc">Every future DARE release — music, merch, product — cardholders find out first and get a window to move before anyone else sees it.</div>
+      </div>
+
+      <div class="access-item R" data-d="1" style="grid-column:1/-1;border-top:1px solid rgba(240,235,225,.06);">
+        <div class="access-num">05</div>
+        <div class="access-title">Numbered. Yours.</div>
+        <div class="access-desc">Your card is stamped 1 of 10 — or whichever number you hold. There is exactly one like it. When this run is gone, it's gone. No second pressing.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CLAIM -->
+<section class="claim-section">
+  <div class="claim-price R">$50</div>
+  <div class="claim-note R" data-d="1">One-time · Card ships to you · Limited to 10</div>
+  <a href="mailto:dontaeraps@gmail.com?subject=DARE%20Rare%20Experience%20Card%20%E2%80%94%20I%27m%20In&body=Name%3A%0AShipping%20address%3A%0A%0AI%20want%20card%20number%20(1%E2%80%9310)%3A" class="btn-claim R" data-d="2">Claim Your Card</a>
+  <p class="claim-fine R" data-d="3">Reply includes your card number and shipping confirmation.</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">© 2026 Dontae Amare · DARE</div>
+  <div class="footer-right">
+    <a href="index.html">← Back to Site</a>
+  </div>
+</footer>
+
+<script>
+// Scroll reveal
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }});
+}, {threshold:.12});
+document.querySelectorAll('.R').forEach(el => obs.observe(el));
+
+// Scarcity bar animation
+setTimeout(() => {
+  const fill = document.getElementById('fill');
+  if(fill) fill.style.width = '0%'; // 0 of 10 claimed — update manually
+}, 800);
+</script>
+</body>
+</html>
