@@ -931,6 +931,7 @@ body::before {
     <a href="#music">Music</a>
     <a href="book.html">Book</a>
     <a href="#dare">DARE Arcade</a>
+    <a href="#nfc">Cards</a>
     <a href="#shows">Shows</a>
     <a href="build.html">Build</a>
     <a href="#coming-soon">Coming Soon</a>
@@ -947,6 +948,7 @@ body::before {
   <a href="#music" onclick="closeMob()">Music</a>
   <a href="book.html" onclick="closeMob()">Book</a>
   <a href="#dare" onclick="closeMob()">DARE Arcade</a>
+  <a href="#nfc" onclick="closeMob()">Cards</a>
   <a href="#shows" onclick="closeMob()">Shows</a>
   <a href="build.html" onclick="closeMob()">Build</a>
   <a href="#coming-soon" onclick="closeMob()">Coming Soon</a>
@@ -1062,6 +1064,73 @@ body::before {
     </div>
   </div>
 </section>
+
+<!-- NFC CARDS -->
+<section id="nfc" style="background:#080808;border-top:1px solid rgba(240,235,225,.06);">
+  <div style="max-width:1360px;margin:0 auto;padding:clamp(80px,10vw,140px) var(--pad);padding-left:max(var(--pad),env(safe-area-inset-left,0px));padding-right:max(var(--pad),env(safe-area-inset-right,0px));">
+    <p class="eyebrow R">04 — Collector</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:clamp(48px,7vw,112px);align-items:center;" class="nfc-grid">
+
+      <!-- Card visual -->
+      <div class="R" data-d="1" style="position:relative;">
+        <div style="aspect-ratio:85.6/54;background:linear-gradient(135deg,#1a1a1a 0%,#2a2a2a 40%,#3a3a3a 55%,#222 70%,#111 100%);border-radius:12px;box-shadow:0 32px 80px rgba(0,0,0,.7),0 0 0 1px rgba(240,235,225,.08),inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden;position:relative;">
+          <!-- Reflective sheen -->
+          <div style="position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.04) 50%,transparent 70%);pointer-events:none;"></div>
+          <!-- Card content -->
+          <div style="position:absolute;inset:0;padding:clamp(16px,3vw,28px);display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+              <div style="font-family:var(--serif);font-size:clamp(22px,3vw,32px);font-weight:300;font-style:italic;color:rgba(240,235,225,.9);letter-spacing:.04em;">DA</div>
+              <div style="width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 12px rgba(184,35,26,.6);"></div>
+            </div>
+            <div>
+              <div style="font-family:var(--sans);font-size:clamp(6px,1vw,8px);font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:rgba(240,235,225,.35);margin-bottom:4px;">Dontae Amare Rare Experience</div>
+              <div style="font-family:var(--sans);font-size:clamp(7px,1vw,9px);font-weight:500;letter-spacing:.14em;color:rgba(240,235,225,.2);">1 of 10</div>
+            </div>
+          </div>
+          <!-- NFC symbol -->
+          <div style="position:absolute;bottom:clamp(14px,2.5vw,24px);right:clamp(14px,2.5vw,24px);opacity:.15;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" fill="currentColor"/>
+            </svg>
+          </div>
+        </div>
+        <!-- Limited badge -->
+        <div style="margin-top:16px;display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid rgba(184,35,26,.3);background:rgba(184,35,26,.06);">
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--red);"></div>
+          <span style="font-family:var(--sans);font-size:9px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--red);">Limited to 10 — Never Reprinted</span>
+        </div>
+      </div>
+
+      <!-- Text -->
+      <div class="R" data-d="2">
+        <h2 class="section-h" style="margin-bottom:clamp(20px,3vw,36px);">Rare<br>Experience<br><em>Card</em></h2>
+        <p class="section-p" style="max-width:46ch;margin-bottom:clamp(24px,3vw,40px);">A black metal NFC card. Tap it once — it opens a private world only 10 people on earth can access. No link. No password. Just the card.</p>
+
+        <!-- What's inside -->
+        <div style="display:flex;flex-direction:column;gap:0;border-top:1px solid rgba(240,235,225,.08);margin-bottom:clamp(28px,4vw,48px);">
+          <div style="padding:14px 0;border-bottom:1px solid rgba(240,235,225,.06);display:flex;gap:12px;align-items:center;font-family:var(--sans);font-size:12px;color:rgba(240,235,225,.65);"><span style="color:var(--red);font-size:10px;">✦</span> Private cardholder page — tap to enter, no public link</div>
+          <div style="padding:14px 0;border-bottom:1px solid rgba(240,235,225,.06);display:flex;gap:12px;align-items:center;font-family:var(--sans);font-size:12px;color:rgba(240,235,225,.65);"><span style="color:var(--red);font-size:10px;">✦</span> Exclusive music never released on streaming</div>
+          <div style="padding:14px 0;border-bottom:1px solid rgba(240,235,225,.06);display:flex;gap:12px;align-items:center;font-family:var(--sans);font-size:12px;color:rgba(240,235,224,.65);"><span style="color:var(--red);font-size:10px;">✦</span> Direct access — a line to Don that the public doesn't have</div>
+          <div style="padding:14px 0;border-bottom:1px solid rgba(240,235,225,.06);display:flex;gap:12px;align-items:center;font-family:var(--sans);font-size:12px;color:rgba(240,235,225,.65);"><span style="color:var(--red);font-size:10px;">✦</span> First access to every future DARE drop</div>
+          <div style="padding:14px 0;display:flex;gap:12px;align-items:center;font-family:var(--sans);font-size:12px;color:rgba(240,235,225,.65);"><span style="color:var(--red);font-size:10px;">✦</span> Numbered 1 of 10 — yours is the only one like it</div>
+        </div>
+
+        <!-- Price + CTA -->
+        <div style="display:flex;align-items:center;gap:clamp(20px,3vw,40px);flex-wrap:wrap;">
+          <div>
+            <div style="font-family:var(--serif);font-size:clamp(48px,6vw,72px);font-weight:300;color:var(--bone);line-height:1;">$50</div>
+            <div style="font-family:var(--sans);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--mist);margin-top:2px;">One-time · Card ships to you</div>
+          </div>
+          <a href="mailto:dontaeraps@gmail.com?subject=DARE%20NFC%20Card%20%E2%80%94%20I%27m%20In" class="btn-primary">Claim Your Card</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+<style>
+@media(max-width:680px){.nfc-grid{grid-template-columns:1fr !important;}}
+</style>
 
 <!-- BOOK -->
 <section id="book">
