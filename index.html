@@ -377,9 +377,9 @@ img,svg { max-width:100%; display:block; }
   padding:0; max-width:none;
 }
 .book-layout {
-  display:flex; flex-direction:column; align-items:center; text-align:center;
+  display:grid; grid-template-columns:1fr 1fr;
   max-width:1360px; margin:0 auto;
-  gap:clamp(32px,4vw,56px);
+  gap:var(--gap); align-items:center;
   padding:clamp(80px,10vw,140px) var(--pad);
   padding-left:max(var(--pad),env(safe-area-inset-left,0px));
   padding-right:max(var(--pad),env(safe-area-inset-right,0px));
@@ -391,7 +391,7 @@ img,svg { max-width:100%; display:block; }
   position:relative; display:inline-block;
 }
 .book-cover-wrap img {
-  width:clamp(200px,28vw,320px); height:auto;
+  width:clamp(180px,22vw,260px); height:auto;
   display:block;
   box-shadow:0 32px 80px rgba(0,0,0,.7), 0 8px 24px rgba(0,0,0,.5);
 }
@@ -400,23 +400,24 @@ img,svg { max-width:100%; display:block; }
   content:''; position:absolute; top:3px; right:-5px; bottom:-3px; left:5px;
   background:rgba(240,235,225,.04); z-index:-1;
 }
-.book-text { display:flex; flex-direction:column; gap:20px; align-items:center; }
+.book-text { display:flex; flex-direction:column; gap:20px; }
 .book-quote {
   font-family:var(--serif); font-size:clamp(18px,2vw,24px);
   font-style:italic; font-weight:300; color:var(--cream); line-height:1.5;
-  padding:0 20px; border-left:none; border-top:1px solid var(--red);
-  padding-top:20px; max-width:42ch;
-  margin:8px 0; text-align:center;
+  padding-left:20px; border-left:1px solid var(--red); max-width:38ch;
+  margin:8px 0;
 }
 .book-desc {
   font-family:var(--sans); font-weight:300; font-size:13px;
-  color:var(--mist); line-height:1.8; max-width:44ch; letter-spacing:.02em;
-  text-align:center;
+  color:var(--mist); line-height:1.8; max-width:40ch; letter-spacing:.02em;
 }
 .book-byline {
   font-family:var(--sans); font-size:10px; font-weight:500;
   letter-spacing:.18em; text-transform:uppercase; color:var(--mist);
-  text-align:center;
+}
+@media (max-width:680px) {
+  .book-layout { grid-template-columns:1fr; gap:40px; }
+  .book-visual { justify-content:flex-start; }
 }
 
 /* ── DARE SECTION ── */
