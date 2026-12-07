@@ -134,53 +134,96 @@ nav {
 
 /* ── CARD RENDER ── */
 .re-card-wrap {
-  width:100%; max-width:400px; justify-self:center;
-  perspective: 1200px;
+  width:100%; max-width:420px; justify-self:center;
+  perspective: 1400px;
 }
 .re-card {
+  width:100%;
   aspect-ratio: 85.6/54;
-  background: linear-gradient(135deg,#1c1c1c 0%,#2e2e2e 35%,#3a3a3a 50%,#282828 65%,#141414 100%);
-  border-radius:12px;
-  box-shadow:
-    0 48px 120px rgba(0,0,0,.85),
-    0 0 0 1px rgba(240,235,225,.07),
-    inset 0 1px 0 rgba(255,255,255,.07),
-    inset 0 -1px 0 rgba(0,0,0,.4);
-  position:relative; overflow:hidden;
-  transform: rotateX(8deg) rotateY(-6deg);
-  transition: transform .5s cubic-bezier(.25,.46,.45,.94);
+  position:relative;
+  border-radius:14px;
+  transform: rotateX(10deg) rotateY(-14deg) rotateZ(1deg);
+  transform-style: preserve-3d;
+  transition: transform .6s cubic-bezier(.23,1,.32,1);
+  cursor:pointer;
+  will-change:transform;
+  filter: drop-shadow(0 32px 60px rgba(0,0,0,.9)) drop-shadow(0 8px 16px rgba(0,0,0,.6));
 }
-.re-card:hover { transform: rotateX(2deg) rotateY(0deg); }
-.re-card-sheen {
-  position:absolute; inset:0;
-  background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,.06) 48%, transparent 76%);
+.re-card-body {
+  position:absolute; inset:0; border-radius:14px;
+  background: linear-gradient(
+    108deg,
+    #111 0%,#1e1e1e 15%,#2a2a2a 28%,#343434 36%,
+    #2f2f2f 42%,#242424 52%,#1a1a1a 64%,#202020 76%,
+    #272727 85%,#1c1c1c 100%
+  );
+  overflow:hidden;
+}
+.re-card-brush {
+  position:absolute; inset:0; border-radius:14px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0px, transparent 2px,
+    rgba(255,255,255,.012) 2px, rgba(255,255,255,.012) 3px
+  );
+  mix-blend-mode:screen;
+}
+.re-card-sweep {
+  position:absolute; inset:0; border-radius:14px;
+  background: linear-gradient(
+    125deg,
+    transparent 0%,transparent 22%,
+    rgba(255,255,255,.03) 32%,rgba(255,255,255,.09) 42%,
+    rgba(255,255,255,.14) 48%,rgba(255,255,255,.09) 54%,
+    rgba(255,255,255,.02) 62%,transparent 72%
+  );
   pointer-events:none;
+}
+.re-card-edge-top {
+  position:absolute; left:14px; right:14px; top:0; height:1px;
+  background: linear-gradient(90deg,
+    rgba(255,255,255,.06) 0%,rgba(255,255,255,.22) 35%,
+    rgba(255,255,255,.28) 52%,rgba(255,255,255,.10) 78%,
+    rgba(255,255,255,.03) 100%
+  );
+}
+.re-card-edge-left {
+  position:absolute; top:14px; bottom:14px; left:0; width:1px;
+  background: linear-gradient(180deg,
+    rgba(255,255,255,.10) 0%,rgba(255,255,255,.04) 50%,transparent 100%
+  );
+}
+.re-card-edge-bottom {
+  position:absolute; left:0; right:0; bottom:0; height:1px;
+  background: linear-gradient(90deg,
+    rgba(0,0,0,.3) 0%,rgba(0,0,0,.6) 40%,rgba(0,0,0,.5) 100%
+  );
+}
+.re-card-sheen {
+  position:absolute; inset:0; border-radius:14px;
+  background: radial-gradient(ellipse 55% 70% at 30% 30%,
+    rgba(255,255,255,.11) 0%,rgba(255,255,255,.04) 40%,transparent 70%
+  );
+  pointer-events:none;
+  transition:background .15s;
 }
 .re-card-inner {
   position:absolute; inset:0;
   padding: clamp(18px,4vw,28px);
   display:flex; flex-direction:column; justify-content:space-between;
+  border-radius:14px;
 }
 .re-card-top { display:flex; justify-content:space-between; align-items:flex-start; }
 .re-card-da {
-  font-family:var(--serif); font-size:clamp(28px,5vw,42px);
-  font-weight:300; font-style:italic; color:rgba(240,235,225,.85);
-  letter-spacing:.04em; line-height:1;
-}
-.re-card-dot {
-  width:12px; height:12px; border-radius:50%; background:var(--red);
-  box-shadow:0 0 16px rgba(184,35,26,.7), 0 0 4px rgba(184,35,26,.4);
-  flex-shrink:0; margin-top:4px;
-  animation: glow 2.5s ease-in-out infinite;
+  font-family:var(--serif); font-size:clamp(28px,5vw,44px);
+  font-weight:300; font-style:italic; color:rgba(240,235,225,.82);
+  letter-spacing:.03em; line-height:1;
+  text-shadow: 0 1px 0 rgba(255,255,255,.08), 0 -1px 0 rgba(0,0,0,.5);
 }
 .re-card-bottom {
-  font-family:var(--sans); font-size:clamp(6px,1.2vw,8px);
-  font-weight:600; letter-spacing:.22em; text-transform:uppercase;
-  color:rgba(240,235,225,.28);
-}
-.re-card-nfc {
-  position:absolute; bottom:clamp(14px,3vw,20px); right:clamp(14px,3vw,20px);
-  opacity:.1;
+  font-family:var(--sans); font-size:clamp(6px,1.2vw,7px);
+  font-weight:600; letter-spacing:.24em; text-transform:uppercase;
+  color:rgba(240,235,225,.22);
 }
 .re-limited {
   margin-top:16px;
@@ -290,10 +333,6 @@ footer {
 [data-d="3"] { transition-delay:.28s; }
 [data-d="4"] { transition-delay:.38s; }
 
-@keyframes glow {
-  0%,100%{box-shadow:0 0 16px rgba(184,35,26,.7),0 0 4px rgba(184,35,26,.4)}
-  50%{box-shadow:0 0 28px rgba(184,35,26,.9),0 0 8px rgba(184,35,26,.6)}
-}
 
 /* ── RESPONSIVE ── */
 @media(max-width:760px){
@@ -347,20 +386,20 @@ footer {
 
     <!-- Right: Card -->
     <div>
-      <div class="re-card-wrap R" data-d="2">
-        <div class="re-card">
-          <div class="re-card-sheen"></div>
+      <div class="re-card-wrap R" data-d="2" id="cardWrap">
+        <div class="re-card" id="reCard">
+          <div class="re-card-body"></div>
+          <div class="re-card-brush"></div>
+          <div class="re-card-sweep"></div>
+          <div class="re-card-edge-top"></div>
+          <div class="re-card-edge-left"></div>
+          <div class="re-card-edge-bottom"></div>
+          <div class="re-card-sheen" id="reSheen"></div>
           <div class="re-card-inner">
             <div class="re-card-top">
               <div class="re-card-da">DA</div>
-              <div class="re-card-dot"></div>
             </div>
             <div class="re-card-bottom">Dontae Amare Rare Experience</div>
-          </div>
-          <div class="re-card-nfc">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="rgba(240,235,225,1)" xmlns="http://www.w3.org/2000/svg">
-              <path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
-            </svg>
           </div>
         </div>
         <div class="re-limited R" data-d="3">
@@ -438,6 +477,26 @@ const obs = new IntersectionObserver(entries => {
   });
 }, {threshold:.1});
 document.querySelectorAll('.R').forEach(el => obs.observe(el));
+
+// Card mouse tracking
+const cardWrap = document.getElementById('cardWrap');
+const reCard   = document.getElementById('reCard');
+const reSheen  = document.getElementById('reSheen');
+if(cardWrap && reCard && reSheen) {
+  cardWrap.addEventListener('mousemove', e => {
+    const r = cardWrap.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top)  / r.height;
+    const rotX = (y - 0.5) * -22;
+    const rotY = (x - 0.5) *  28;
+    reCard.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(0.5deg)`;
+    reSheen.style.background = `radial-gradient(ellipse 65% 80% at ${x*100}% ${y*100}%,rgba(255,255,255,.13) 0%,rgba(255,255,255,.05) 35%,transparent 65%)`;
+  });
+  cardWrap.addEventListener('mouseleave', () => {
+    reCard.style.transform = 'rotateX(10deg) rotateY(-14deg) rotateZ(1deg)';
+    reSheen.style.background = 'radial-gradient(ellipse 55% 70% at 30% 30%,rgba(255,255,255,.11) 0%,rgba(255,255,255,.04) 40%,transparent 70%)';
+  });
+}
 </script>
 </body>
 </html>
