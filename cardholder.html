@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DARE — Cardholder Access</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Montserrat:wght@200;300;400;500&family=Anton&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #09090A;
+  --panel: #0C0C0E;
+  --lift: #111113;
+  --rule: #1A1A1D;
+  --rule-hi: #242428;
+  --head: #F0EBE2;
+  --body: #807870;
+  --sub: #48443C;
+  --ghost: #1E1C1A;
+  --amber: #C87820;
+  --amber-hi: #E89A30;
+  --amber-dim: #6A3E08;
+  --pad: clamp(1.4rem, 5vw, 4rem);
+  --max: 1200px;
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+body {
+  background: var(--bg);
+  color: var(--head);
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+/* film grain */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 9000;
+  opacity: .03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 256px;
+}
+::selection { background: var(--amber); color: #000; }
+::-webkit-scrollbar { width: 1px; }
+::-webkit-scrollbar-thumb { background: var(--amber-dim); }
+
+/* ── HEADER ── */
+.ch-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 800;
+  height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--pad);
+  background: rgba(9,9,10,.92);
+  border-bottom: 1px solid var(--rule);
+  backdrop-filter: blur(20px);
+}
+.ch-logo {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.3rem; letter-spacing: .12em; color: var(--head);
+}
+.ch-tier-badge {
+  display: flex; align-items: center; gap: .8rem;
+}
+.ch-tier-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 8px rgba(200,120,32,.6);
+  animation: pulse 2.5s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: .5; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+.ch-tier-label {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 200; font-size: .48rem;
+  letter-spacing: .5em; text-transform: uppercase;
+  color: var(--sub);
+}
+.ch-tier-name {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 400; font-size: .52rem;
+  letter-spacing: .3em; text-transform: uppercase;
+  color: var(--amber);
+}
+
+/* ── WELCOME HERO ── */
+.ch-hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: calc(60px + 4rem) var(--pad) clamp(3rem, 6vw, 6rem);
+  position: relative; overflow: hidden;
+}
+.ch-hero::before {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; top: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 100%, rgba(200,120,32,.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+.ch-hero-wm {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(6rem, 20vw, 16rem);
+  line-height: .92; letter-spacing: .04em;
+  color: var(--head);
+  position: absolute; bottom: -1rem; right: var(--pad);
+  opacity: .04; pointer-events: none; user-select: none;
+}
+.ch-eyebrow {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 200; font-size: .48rem;
+  letter-spacing: .55em; text-transform: uppercase;
+  color: var(--amber-dim);
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: 2rem;
+}
+.ch-eyebrow::before {
+  content: ''; display: block;
+  width: 18px; height: 1px; background: var(--amber-dim);
+}
+.ch-welcome-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: clamp(3rem, 7vw, 6rem);
+  line-height: 1; color: var(--head);
+  margin-bottom: 1.5rem;
+}
+.ch-welcome-title em { font-style: italic; color: var(--body); }
+.ch-welcome-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300; font-style: italic;
+  font-size: clamp(1rem, 1.8vw, 1.3rem);
+  color: var(--body); line-height: 1.7;
+  max-width: 500px; margin-bottom: 3rem;
+}
+.ch-welcome-sub strong { font-style: normal; font-weight: 300; color: var(--head); }
+
+/* nav pills */
+.ch-nav-pills {
+  display: flex; gap: .6rem; flex-wrap: wrap;
+}
+.ch-pill {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 300; font-size: .5rem;
+  letter-spacing: .32em; text-transform: uppercase;
+  color: var(--sub);
+  border: 1px solid var(--rule-hi);
+  padding: .6rem 1.4rem;
+  cursor: pointer; background: none; text-decoration: none;
+  display: inline-flex; align-items: center; gap: .6rem;
+  transition: all .22s;
+}
+.ch-pill:hover { color: var(--head); border-color: var(--amber-dim); }
+.ch-pill.locked { opacity: .28; cursor: default; }
+.ch-pill.locked:hover { color: var(--sub); border-color: var(--rule-hi); }
+
+/* ── SECTION CHROME ── */
+.ch-sec {
+  padding: clamp(5rem, 9vw, 10rem) var(--pad);
+  border-top: 1px solid var(--rule);
+}
+.ch-sec-inner { max-width: var(--max); margin: 0 auto; }
+.ch-sec-head {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 4rem; align-items: end;
+  margin-bottom: clamp(3rem, 5vw, 5rem);
+  padding-bottom: clamp(2rem, 4vw, 4rem);
+  border-bottom: 1px solid var(--rule);
+}
+.ch-sec-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: clamp(5rem, 12vw, 9rem);
+  color: transparent;
+  -webkit-text-stroke: 1px var(--rule-hi);
+  line-height: 1; display: block;
+  margin-bottom: .3rem; user-select: none;
+}
+.ch-sec-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+  line-height: 1.05; color: var(--head);
+}
+.ch-sec-title em { font-style: italic; }
+.ch-sec-label {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 200; font-size: .44rem;
+  letter-spacing: .5em; text-transform: uppercase;
+  color: var(--amber-dim);
+  display: flex; align-items: center; gap: .8rem;
+  margin-bottom: 1rem;
+}
+.ch-sec-label::before {
+  content: ''; display: block;
+  width: 12px; height: 1px; background: var(--amber-dim);
+}
+.ch-sec-desc {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 300; font-size: .82rem;
+  line-height: 1.9; color: var(--body);
+}
+
+/* ── LOCKED OVERLAY ── */
+.ch-locked {
+  border: 1px solid var(--rule);
+  padding: clamp(3rem, 5vw, 5rem);
+  display: flex; flex-direction: column;
+  align-items: center; text-align: center; gap: 1.5rem;
+  background: var(--panel);
+  position: relative; overflow: hidden;
+}
+.ch-locked::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    -45deg, transparent 0, transparent 20px,
+    rgba(255,255,255,.008) 20px, rgba(255,255,255,.008) 21px
+  );
+}
+.ch-lock-icon {
+  width: 42px; height: 42px;
+  stroke: var(--sub); fill: none;
+  stroke-width: .9; stroke-linecap: round; stroke-linejoin: round;
+}
+.ch-lock-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300; font-style: italic;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  color: var(--sub);
+}
+.ch-lock-note {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 200; font-size: .54rem;
+  letter-spacing: .38em; text-transform: uppercase;
+  color: var(--ghost);
+}
+
+/* ── MUSIC GRID ── */
+.ch-music-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1px; background: var(--rule);
+  border: 1px solid var(--rule);
+}
+.ch-track-card {
+  background: var(--panel);
+  padding: 1.8rem;
+  display: flex; flex-direction: column; gap: 1rem;
+  position: relative; overflow: hidden;
+  cursor: pointer; transition: background .22s;
+}
+.ch-track-card:hover { background: var(--lift); }
+.ch-track-card::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+  background: var(--amber);
+  transform: scaleY(0); transform-origin: bottom;
+  transition: transform .32s cubic-bezier(.77,0,.18,1);
+}
+.ch-track-card:hover::before { transform: scaleY(1); }
+.ch-track-art {
+  aspect-ratio: 1;
+  background: var(--ghost);
+  border: 1px solid var(--rule-hi);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.ch-track-art-placeholder {
+  font-family: 'Anton', sans-serif;
+  font-size: 2.5rem; letter-spacing: .1em;
+  color: var(--rule-hi);
+}
+.ch-track-name {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 400; font-size: .68rem;
+  letter-spacing: .15em; text-transform: uppercase;
+  color: var(--head);
+}
+.ch-track-meta {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 200; font-size: .48rem;
+  letter-spacing: .38em; text-transform: uppercase;
+  color: var(--sub);
+}
+.ch-track-play {
+  display: flex; align-items: center; gap: .7rem;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 300; font-size: .5rem;
+  letter-spacing: .3em; text-transform: uppercase;
+  color: var(--amber-dim);
+  margin-top: auto;
+}
+.ch-track-play::before {
+  content: '';
+  display: block; flex-shrink: 0;
+  width: 0; height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 7px solid var(--amber-dim);
+}
+.ch-track-card.exclusive .ch-track-name { color: var(--amber); }
+.ch-track-card.locked-track {
+  opacity: .22; pointer-events: none;
+  filter: grayscale(1);
+}
+
+/* ── VAULT GRID (generic content blocks) ── */
+.ch-vault-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1px; background: var(--rule);
+  border: 1px solid var(--rule);
+}
+.ch-vault-item {
+  background: var(--panel);
+  padding: 2.2rem;
+  display: flex; flex-direction: column; gap: 1rem;
+  position: relative; overflow: hidden;
+  transition: background .22s;
+}
+.ch-vault-item:hover { background: var(--lift); }
+.ch-vi-label {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 200; font-size: .44rem;
+  letter-spacing: .48em; text-transform: uppercase;
+  color: var(--amber-dim);
+}
+.ch-vi-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+  color: var(--head); line-height: 1.1;
+}
+.ch-vi-title em { font-style: italic; }
+.ch-vi-desc {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 300; font-size: .78rem;
+  line-height: 1.8; color: var(--body);
+}
+.ch-vi-action {
+  display: inline-flex; align-items: center; gap: .8rem;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 300; font-size: .48rem;
+  letter-spacing: .38em; text-transform: uppercase;
+  color: var(--sub); text-decoration: none;
+  margin-top: auto;
+  transition: color .2s;
+}
+.ch-vi-action:hover { color: var(--amber); }
+.ch-vi-action::after {
+  content: '→'; font-size: .9rem; color: currentColor;
+}
+.ch-vault-item.exclusive .ch-vi-label { color: var(--amber); }
+.ch-vault-item.locked-item {
+  opacity: .18; pointer-events: none; filter: grayscale(1);
+}
+
+/* ── PHOTO GRID ── */
+.ch-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px; background: var(--rule);
+  border: 1px solid var(--rule);
+}
+.ch-photo-cell {
+  aspect-ratio: 1;
+  background: var(--ghost);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; position: relative;
+  cursor: pointer;
+}
+.ch-photo-cell:first-child { grid-column: span 2; aspect-ratio: 2 / 1; }
+.ch-photo-placeholder {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 200; font-size: .44rem;
+  letter-spacing: .48em; text-transform: uppercase;
+  color: var(--rule-hi); text-align: center;
+  padding: 1rem;
+}
+.ch-photo-cell.locked-item {
+  opacity: .12; pointer-events: none; filter: grayscale(1);
+}
+
+/* ── SERIAL + FOOTER ── */
+.ch-card-info {
+  padding: clamp(4rem, 7vw, 8rem) var(--pad);
+  border-top: 1px solid var(--rule);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 2rem; flex-wrap: wrap;
+}
+.ch-serial-block {
+  display: flex; flex-direction: column; gap: .5rem;
+}
+.ch-serial-label {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 200; font-size: .44rem;
+  letter-spacing: .5em; text-transform: uppercase;
+  color: var(--sub);
+}
+.ch-serial-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300; font-size: clamp(1.5rem, 3vw, 2.2rem);
+  color: var(--amber); letter-spacing: .05em;
+}
+.ch-card-visual {
+  width: min(240px, 42vw);
+  aspect-ratio: 85.6/54;
+  border-radius: 10px;
+  position: relative; overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* card render — dark metal */
+.ch-card-body {
+  position: absolute; inset: 0; border-radius: 10px;
+  background: linear-gradient(
+    108deg,
+    #060606 0%, #0d0d0d 15%, #151515 28%, #1c1c1c 36%,
+    #171717 42%, #0e0e0e 52%, #090909 64%, #0c0c0c 76%,
+    #111111 85%, #080808 100%
+  );
+  overflow: hidden;
+}
+.ch-card-brush {
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0, transparent 2px,
+    rgba(255,255,255,.018) 2px, rgba(255,255,255,.018) 3px
+  );
+  mix-blend-mode: screen;
+}
+.ch-card-sweep {
+  position: absolute; inset: 0;
+  background: linear-gradient(
+    125deg,
+    rgba(255,255,255,.0) 0%, rgba(255,255,255,.04) 30%,
+    rgba(255,255,255,.07) 45%, rgba(255,255,255,.03) 55%,
+    rgba(255,255,255,.0) 70%
+  );
+}
+.ch-card-edge-top {
+  position: absolute; left: 10px; right: 10px; top: 0; height: 1px;
+  background: linear-gradient(90deg,
+    rgba(255,255,255,.04) 0%, rgba(255,255,255,.18) 35%,
+    rgba(255,255,255,.24) 52%, rgba(255,255,255,.08) 78%,
+    rgba(255,255,255,.02) 100%
+  );
+}
+.ch-card-edge-left {
+  position: absolute; top: 10px; bottom: 10px; left: 0; width: 1px;
+  background: linear-gradient(180deg,
+    rgba(255,255,255,.08) 0%, rgba(255,255,255,.03) 50%, transparent 100%
+  );
+}
+.ch-card-content {
+  position: absolute; inset: 0;
+  padding: 1.1rem 1.3rem;
+  display: flex; flex-direction: column; justify-content: space-between;
+  z-index: 2;
+}
+.ch-card-wm {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.3rem; letter-spacing: .12em;
+  color: rgba(255,255,255,.12);
+  line-height: 1;
+}
+.ch-card-tier {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 200; font-size: .3rem;
+  letter-spacing: .4em; text-transform: uppercase;
+  color: rgba(255,255,255,.18);
+  margin-top: .2rem;
+}
+.ch-card-mid {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300; font-style: italic;
+  font-size: .36rem;
+  color: rgba(255,255,255,.08);
+  text-align: center;
+}
+.ch-card-bot {
+  display: flex; align-items: flex-end; justify-content: space-between;
+}
+.ch-card-serial-small {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 200; font-size: .28rem;
+  letter-spacing: .3em; text-transform: uppercase;
+  color: rgba(255,255,255,.14);
+}
+.ch-nfc-bars {
+  display: flex; align-items: flex-end; gap: 2px;
+}
+.ch-nfc-bar {
+  width: 1.5px; border-radius: 2px;
+  background: rgba(255,255,255,.18);
+}
+.ch-nfc-bar:nth-child(1) { height: 4px; }
+.ch-nfc-bar:nth-child(2) { height: 7px; }
+.ch-nfc-bar:nth-child(3) { height: 10px; }
+
+/* collector+ gold accent */
+.ch-card-visual.tier-collectors .ch-card-wm { color: rgba(200,120,32,.35); }
+.ch-card-visual.tier-collectors .ch-card-tier { color: rgba(200,120,32,.22); }
+.ch-card-visual.tier-collectors .ch-card-serial-small { color: rgba(200,120,32,.22); }
+.ch-card-visual.tier-collectors .ch-nfc-bar { background: rgba(200,120,32,.28); }
+
+/* footer */
+ch-footer {
+  display: block;
+}
+.ch-footer {
+  padding: 2.5rem var(--pad);
+  border-top: 1px solid var(--rule);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 2rem; flex-wrap: wrap;
+}
+.ch-footer-logo {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.1rem; letter-spacing: .12em;
+  color: var(--amber-dim);
+}
+.ch-footer-copy {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 200; font-size: .44rem;
+  letter-spacing: .32em; text-transform: uppercase;
+  color: var(--ghost);
+}
+
+/* ── ANIMATE IN ── */
+.fade-up {
+  opacity: 0; transform: translateY(16px);
+  transition: opacity .7s ease, transform .7s ease;
+}
+.fade-up.in { opacity: 1; transform: translateY(0); }
+.fade-up.d1 { transition-delay: 80ms; }
+.fade-up.d2 { transition-delay: 160ms; }
+.fade-up.d3 { transition-delay: 240ms; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 860px) {
+  .ch-sec-head { grid-template-columns: 1fr; gap: 2rem; }
+  .ch-photo-grid { grid-template-columns: repeat(2, 1fr); }
+  .ch-photo-cell:first-child { grid-column: span 2; }
+}
+@media (max-width: 600px) {
+  .ch-music-grid { grid-template-columns: 1fr; }
+  .ch-vault-grid { grid-template-columns: 1fr; }
+  .ch-photo-grid { grid-template-columns: 1fr; }
+  .ch-photo-cell:first-child { grid-column: span 1; aspect-ratio: 1; }
+  .ch-card-info { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header class="ch-header">
+  <div class="ch-logo">DARE</div>
+  <div class="ch-tier-badge">
+    <div class="ch-tier-dot"></div>
+    <span class="ch-tier-label">Card Tier</span>
+    <span class="ch-tier-name" id="tierDisplay">—</span>
+  </div>
+</header>
+
+<!-- ── HERO ── -->
+<section class="ch-hero">
+  <div class="ch-hero-wm" aria-hidden="true">DARE</div>
+  <div class="ch-eyebrow fade-up">Private Cardholder Access</div>
+  <h1 class="ch-welcome-title fade-up d1">
+    You're <em>inside.</em>
+  </h1>
+  <p class="ch-welcome-sub fade-up d2">
+    This page exists because you hold the card.<br>
+    <strong>Everything here was built for you.</strong>
+  </p>
+  <nav class="ch-nav-pills fade-up d3" id="navPills">
+    <a href="#music" class="ch-pill">Music Vault</a>
+    <a href="#games" class="ch-pill">Game Vault</a>
+    <a href="#art" class="ch-pill">Art Vault</a>
+    <a href="#photo" class="ch-pill">Photography</a>
+    <a href="#merch" class="ch-pill">Merch Access</a>
+    <a href="#library" class="ch-pill" id="pillLibrary">The Library</a>
+    <a href="#hidden" class="ch-pill locked" id="pillHidden">Hidden Vault</a>
+  </nav>
+</section>
+
+<!-- ── MUSIC VAULT ── -->
+<section class="ch-sec" id="music">
+  <div class="ch-sec-inner">
+    <div class="ch-sec-head">
+      <div>
+        <span class="ch-sec-num">01</span>
+        <h2 class="ch-sec-title">Music <em>Vault</em></h2>
+      </div>
+      <div>
+        <div class="ch-sec-label" id="musicAccessLabel">All Card Tiers</div>
+        <p class="ch-sec-desc">Your complete music access — albums, EP, full lyrics, production credits. Collector's and above unlock unreleased recordings and bonus content.</p>
+      </div>
+    </div>
+    <div class="ch-music-grid" id="musicGrid">
+      <!-- Standard tier: full released catalog -->
+      <div class="ch-track-card fade-up">
+        <div class="ch-track-art"><div class="ch-track-art-placeholder">I</div></div>
+        <div class="ch-track-name">Album I</div>
+        <div class="ch-track-meta">Full Album · Production Credits</div>
+        <div class="ch-track-play">Stream · Download</div>
+      </div>
+      <div class="ch-track-card fade-up d1">
+        <div class="ch-track-art"><div class="ch-track-art-placeholder">II</div></div>
+        <div class="ch-track-name">Album II</div>
+        <div class="ch-track-meta">Full Album · Production Credits</div>
+        <div class="ch-track-play">Stream · Download</div>
+      </div>
+      <div class="ch-track-card fade-up d2">
+        <div class="ch-track-art"><div class="ch-track-art-placeholder">EP</div></div>
+        <div class="ch-track-name">The Last Don EP</div>
+        <div class="ch-track-meta">7 Tracks · Inspiration Notes</div>
+        <div class="ch-track-play">Stream · Download</div>
+      </div>
+      <!-- Collector's exclusive -->
+      <div class="ch-track-card exclusive fade-up d3" id="musicBonus">
+        <div class="ch-track-art"><div class="ch-track-art-placeholder">+</div></div>
+        <div class="ch-track-name">Bonus &amp; Unreleased</div>
+        <div class="ch-track-meta">Collector's Edition · Studio Recordings</div>
+        <div class="ch-track-play">Stream</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── GAME VAULT ── -->
+<section class="ch-sec" id="games" style="background: var(--panel);">
+  <div class="ch-sec-inner">
+    <div class="ch-sec-head">
+      <div>
+        <span class="ch-sec-num">03</span>
+        <h2 class="ch-sec-title">Game <em>Vault</em></h2>
+      </div>
+      <div>
+        <div class="ch-sec-label">All Card Tiers · Early Builds: Rare+</div>
+        <p class="ch-sec-desc">Five original games — download links, concept art, dev notes, and trailers. Rare Edition unlocks prototype builds.</p>
+      </div>
+    </div>
+    <div class="ch-vault-grid">
+      <div class="ch-vault-item fade-up">
+        <div class="ch-vi-label">Available Now</div>
+        <div class="ch-vi-title">DARE Racing <em>Experience</em></div>
+        <div class="ch-vi-desc">Mobile racing game. Download link, screenshots, and original concept art.</div>
+        <a href="#" class="ch-vi-action">Download</a>
+      </div>
+      <div class="ch-vault-item fade-up d1">
+        <div class="ch-vi-label">Available Now</div>
+        <div class="ch-vi-title">Cosmic <em>Encounter</em></div>
+        <div class="ch-vi-desc">Cinematic mobile game. Dev notes, trailer, and direct download.</div>
+        <a href="#" class="ch-vi-action">Download</a>
+      </div>
+      <div class="ch-vault-item fade-up d2">
+        <div class="ch-vi-label">Available Now</div>
+        <div class="ch-vi-title">Crowd <em>Run</em></div>
+        <div class="ch-vi-desc">Concept art, game updates, and download.</div>
+        <a href="#" class="ch-vi-action">Download</a>
+      </div>
+      <div class="ch-vault-item fade-up d3">
+        <div class="ch-vi-label">Available Now</div>
+        <div class="ch-vi-title">Blended <em>× Jami</em></div>
+        <div class="ch-vi-desc">Mobile game and development notes.</div>
+        <a href="#" class="ch-vi-action">Download</a>
+      </div>
+      <div class="ch-vault-item exclusive fade-up" id="gameBuilds">
+        <div class="ch-vi-label">Rare Edition · Early Builds</div>
+        <div class="ch-vi-title">Development <em>Prototypes</em></div>
+        <div class="ch-vi-desc">Raw build files from early game development. Rare Edition and above only.</div>
+        <a href="#" class="ch-vi-action">Access</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ART VAULT ── -->
+<section class="ch-sec" id="art">
+  <div class="ch-sec-inner">
+    <div class="ch-sec-head">
+      <div>
+        <span class="ch-sec-num">04</span>
+        <h2 class="ch-sec-title">Art <em>Vault</em></h2>
+      </div>
+      <div>
+        <div class="ch-sec-label">Standard+: Published · Collector's+: Hidden Works</div>
+        <p class="ch-sec-desc">Traditional sketches, digital pieces, promotional and campaign artwork. Collector's adds the Hidden Collection — works never shown publicly.</p>
+      </div>
+    </div>
+    <div class="ch-vault-grid">
+      <div class="ch-vault-item fade-up">
+        <div class="ch-vi-label">Published Works</div>
+        <div class="ch-vi-title">Traditional <em>Sketches</em></div>
+        <div class="ch-vi-desc">Notebook pages and hand-drawn original work.</div>
+        <a href="#" class="ch-vi-action">View</a>
+      </div>
+      <div class="ch-vault-item fade-up d1">
+        <div class="ch-vi-label">Published Works</div>
+        <div class="ch-vi-title">Digital <em>Pieces</em></div>
+        <div class="ch-vi-desc">Finished digital art — wallpapers, promotional, and release artwork.</div>
+        <a href="#" class="ch-vi-action">View</a>
+      </div>
+      <div class="ch-vault-item fade-up d2">
+        <div class="ch-vi-label">Published Works</div>
+        <div class="ch-vi-title">Campaign <em>Artwork</em></div>
+        <div class="ch-vi-desc">Visual identities and campaign graphics from every era.</div>
+        <a href="#" class="ch-vi-action">View</a>
+      </div>
+      <div class="ch-vault-item exclusive fade-up d3" id="artHidden">
+        <div class="ch-vi-label">Collector's Edition · Hidden Works</div>
+        <div class="ch-vi-title">Hidden <em>Collection</em></div>
+        <div class="ch-vi-desc">Rare and unreleased work — journal sketches and experimental pieces never shown anywhere.</div>
+        <a href="#" class="ch-vi-action">View</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PHOTOGRAPHY ── -->
+<section class="ch-sec" id="photo" style="background: var(--panel);">
+  <div class="ch-sec-inner">
+    <div class="ch-sec-head">
+      <div>
+        <span class="ch-sec-num">02</span>
+        <h2 class="ch-sec-title">Photography <em>Vault</em></h2>
+      </div>
+      <div>
+        <div class="ch-sec-label">Standard+: 3 Collections · Collector's+: All Four</div>
+        <p class="ch-sec-desc">Portrait, Nature, and Urban collections open to all card holders. The Rare Collection unlocks at Collector's Edition.</p>
+      </div>
+    </div>
+    <div class="ch-photo-grid">
+      <div class="ch-photo-cell fade-up">
+        <div class="ch-photo-placeholder">Portrait Collection<br>Coming Soon</div>
+      </div>
+      <div class="ch-photo-cell fade-up d1">
+        <div class="ch-photo-placeholder">Nature</div>
+      </div>
+      <div class="ch-photo-cell fade-up d2">
+        <div class="ch-photo-placeholder">Urban</div>
+      </div>
+      <div class="ch-photo-cell fade-up d3" id="photoRare">
+        <div class="ch-photo-placeholder">Rare Collection<br>Collector's+</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MERCH ACCESS ── -->
+<section class="ch-sec" id="merch">
+  <div class="ch-sec-inner">
+    <div class="ch-sec-head">
+      <div>
+        <span class="ch-sec-num">05</span>
+        <h2 class="ch-sec-title">Merchandise <em>Vault</em></h2>
+      </div>
+      <div>
+        <div class="ch-sec-label">All Tiers · Exclusive Pricing</div>
+        <p class="ch-sec-desc">Card-holder pricing on the full catalog — invisible to the public. Collector's gets early drop access. Founder's gets exclusive-only products.</p>
+      </div>
+    </div>
+    <div class="ch-vault-grid">
+      <div class="ch-vault-item fade-up">
+        <div class="ch-vi-label">Available Now</div>
+        <div class="ch-vi-title">DARE <em>Catalog</em></div>
+        <div class="ch-vi-desc">Full DARE clothing and accessories — hoodies, shirts, hats, and jackets at cardholder pricing.</div>
+        <a href="#" class="ch-vi-action">Shop</a>
+      </div>
+      <div class="ch-vault-item fade-up d1">
+        <div class="ch-vi-label">Available Now</div>
+        <div class="ch-vi-title">Golden Child <em>Apparel</em></div>
+        <div class="ch-vi-desc">Current and upcoming Golden Child Apparel drops — cardholder access and pricing.</div>
+        <a href="#" class="ch-vi-action">Shop</a>
+      </div>
+      <div class="ch-vault-item exclusive fade-up d2" id="merchEarly">
+        <div class="ch-vi-label">Collector's+ · Early Access</div>
+        <div class="ch-vi-title">Drop <em>Previews</em></div>
+        <div class="ch-vi-desc">Every new drop announced here first — before the public knows it exists.</div>
+        <a href="#" class="ch-vi-action">View Coming Drops</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── THE LIBRARY (Collector's+) ── -->
+<section class="ch-sec" id="library" style="background: var(--panel);">
+  <div class="ch-sec-inner">
+    <div class="ch-sec-head">
+      <div>
+        <span class="ch-sec-num">06</span>
+        <h2 class="ch-sec-title">The <em>Library</em></h2>
+      </div>
+      <div>
+        <div class="ch-sec-label">Collector's Edition and Above</div>
+        <p class="ch-sec-desc">Exclusive excerpts from three unpublished books — The Red Book, The Blue Book, and The Black Book. This vault is permanently sealed to Standard holders.</p>
+      </div>
+    </div>
+    <div id="libraryContent">
+      <!-- filled by JS based on tier -->
+    </div>
+  </div>
+</section>
+
+<!-- ── HIDDEN VAULT (Rare+) ── -->
+<section class="ch-sec" id="hidden">
+  <div class="ch-sec-inner">
+    <div class="ch-sec-head">
+      <div>
+        <span class="ch-sec-num">07</span>
+        <h2 class="ch-sec-title">Hidden <em>Vault</em></h2>
+      </div>
+      <div>
+        <div class="ch-sec-label">Rare Edition and Above</div>
+        <p class="ch-sec-desc">The vault beneath all other vaults. Content that was never intended to be public — journal entries, unreleased music, early builds, and hidden photography.</p>
+      </div>
+    </div>
+    <div id="hiddenContent">
+      <!-- filled by JS based on tier -->
+    </div>
+  </div>
+</section>
+
+<!-- ── CARD INFO + SERIAL ── -->
+<div class="ch-card-info">
+  <div class="ch-serial-block">
+    <div class="ch-serial-label">Your Card</div>
+    <div class="ch-serial-num" id="cardSerialDisplay">—</div>
+    <div class="ch-sec-label" style="margin-top:.5rem;" id="cardTierFull">—</div>
+  </div>
+  <div class="ch-card-visual" id="cardVisual">
+    <div class="ch-card-body">
+      <div class="ch-card-brush"></div>
+      <div class="ch-card-sweep"></div>
+      <div class="ch-card-edge-top"></div>
+      <div class="ch-card-edge-left"></div>
+    </div>
+    <div class="ch-card-content">
+      <div>
+        <div class="ch-card-wm">DARE</div>
+        <div class="ch-card-tier" id="cardTierSmall">—</div>
+      </div>
+      <div class="ch-card-mid">"The Experience Chooses You."</div>
+      <div class="ch-card-bot">
+        <div class="ch-card-serial-small" id="cardSerialSmall">—</div>
+        <div class="ch-nfc-bars">
+          <div class="ch-nfc-bar"></div>
+          <div class="ch-nfc-bar"></div>
+          <div class="ch-nfc-bar"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer class="ch-footer">
+  <div class="ch-footer-logo">DARE</div>
+  <div class="ch-footer-copy">Dontae Amare Rare Experience · Private Access · All Rights Reserved</div>
+</footer>
+
+<script>
+(function () {
+'use strict';
+
+// ── TIER CONFIG ──────────────────────────────────────────────────────
+// URL param: ?t=s (standard), ?t=c (collectors), ?t=r (rare), ?t=f (founders)
+// NFC cards encode: dontaeamare.com/cardholder.html?t=c&s=042
+// 's' param = serial (optional)
+var TIERS = {
+  s: { name: "Standard",     rank: 1 },
+  c: { name: "Collector's",  rank: 2 },
+  r: { name: "Rare",         rank: 3 },
+  f: { name: "Founder's",    rank: 4 }
+};
+
+function getParams() {
+  var p = new URLSearchParams(window.location.search);
+  var t = (p.get('t') || 's').toLowerCase();
+  var s = p.get('s') || null;
+  if (!TIERS[t]) t = 's';
+  return { tier: t, serial: s };
+}
+
+var params = getParams();
+var tier   = params.tier;
+var serial = params.serial;
+var rank   = TIERS[tier].rank;
+var tierName = TIERS[tier].name;
+
+// ── DISPLAY TIER ─────────────────────────────────────────────────────
+function setText(id, val) {
+  var el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+setText('tierDisplay', tierName + ' Edition');
+
+var serialLabel = serial
+  ? (tier === 'c' ? '#' + serial + ' / 50' : serial)
+  : (tier === 's' ? 'Unlimited Edition' : '— / —');
+
+setText('cardSerialDisplay', serialLabel);
+setText('cardTierFull', tierName + ' Edition');
+setText('cardTierSmall', 'Dontae Amare Rare Experience · ' + tierName);
+setText('cardSerialSmall', serialLabel);
+
+if (tier === 'c' || tier === 'r' || tier === 'f') {
+  var cv = document.getElementById('cardVisual');
+  if (cv) cv.classList.add('tier-collectors');
+}
+
+// ── LOCK CONTENT BELOW TIER ──────────────────────────────────────────
+function lockIfBelow(elId, minRank) {
+  if (rank < minRank) {
+    var el = document.getElementById(elId);
+    if (el) {
+      el.classList.add('locked-track');
+      el.classList.add('locked-item');
+    }
+  }
+}
+
+// Music bonus — Collector's+
+lockIfBelow('musicBonus', 2);
+
+// Game builds — Rare+
+lockIfBelow('gameBuilds', 3);
+
+// Art hidden collection — Collector's+
+lockIfBelow('artHidden', 2);
+
+// Photo rare collection — Collector's+
+lockIfBelow('photoRare', 2);
+
+// Merch early access — Collector's+
+lockIfBelow('merchEarly', 2);
+
+// Nav pill for hidden vault — Rare+
+if (rank < 3) {
+  var ph = document.getElementById('pillHidden');
+  if (ph) ph.classList.add('locked');
+}
+
+// Nav pill for library — Collector's+
+if (rank < 2) {
+  var pl = document.getElementById('pillLibrary');
+  if (pl) pl.classList.add('locked');
+}
+
+// ── LIBRARY CONTENT ──────────────────────────────────────────────────
+var libEl = document.getElementById('libraryContent');
+if (libEl) {
+  if (rank >= 2) {
+    libEl.innerHTML = '<div class="ch-vault-grid">' +
+      '<div class="ch-vault-item fade-up"><div class="ch-vi-label">Unpublished · Exclusive Excerpts</div><div class="ch-vi-title">The Red <em>Book</em></div><div class="ch-vi-desc">Selected excerpts and original illustrations from an unpublished work — author notes on the thinking behind it.</div><a href="#" class="ch-vi-action">Read</a></div>' +
+      '<div class="ch-vault-item fade-up d1"><div class="ch-vi-label">Unpublished · Exclusive Excerpts</div><div class="ch-vi-title">The Blue <em>Book</em></div><div class="ch-vi-desc">Selected excerpts and original illustrations — with research concepts, themes, and influences.</div><a href="#" class="ch-vi-action">Read</a></div>' +
+      '<div class="ch-vault-item fade-up d2"><div class="ch-vi-label">Unpublished · Exclusive Excerpts</div><div class="ch-vi-title">The Black <em>Book</em></div><div class="ch-vi-desc">Selected excerpts and commentary on the creative process behind this work.</div><a href="#" class="ch-vi-action">Read</a></div>' +
+    '</div>';
+  } else {
+    libEl.innerHTML = '<div class="ch-locked"><svg class="ch-lock-icon" viewBox="0 0 48 48"><rect x="8" y="22" width="32" height="22" rx="3"/><path d="M14 22V17a10 10 0 0 1 20 0v5"/><circle cx="24" cy="33" r="2.5"/><line x1="24" y1="35.5" x2="24" y2="39.5"/></svg><div class="ch-lock-title">Collector\'s Edition Required</div><div class="ch-lock-note">The Library opens at Collector\'s Edition and above. It is permanently sealed to Standard cardholders.</div></div>';
+  }
+}
+
+// ── HIDDEN VAULT CONTENT ─────────────────────────────────────────────
+var hidEl = document.getElementById('hiddenContent');
+if (hidEl) {
+  if (rank >= 3) {
+    hidEl.innerHTML = '<div class="ch-vault-grid">' +
+      '<div class="ch-vault-item exclusive fade-up"><div class="ch-vi-label">Rare Edition · Sealed</div><div class="ch-vi-title">Unreleased <em>Recordings</em></div><div class="ch-vi-desc">Music that was never released — experimental recordings, early takes, and sessions that stayed private.</div><a href="#" class="ch-vi-action">Listen</a></div>' +
+      '<div class="ch-vault-item exclusive fade-up d1"><div class="ch-vi-label">Rare Edition · Sealed</div><div class="ch-vi-title">Journal <em>Entries</em></div><div class="ch-vi-desc">Selected personal writings from Dontae Amare — private thoughts shared only with Rare and Founder\'s holders.</div><a href="#" class="ch-vi-action">Read</a></div>' +
+      '<div class="ch-vault-item exclusive fade-up d2"><div class="ch-vi-label">Rare Edition · Sealed</div><div class="ch-vi-title">Hidden <em>Photography</em></div><div class="ch-vi-desc">Photography galleries never shown publicly. Personal and experimental work sealed from Standard and Collector\'s holders.</div><a href="#" class="ch-vi-action">View</a></div>' +
+      (rank >= 4 ? '<div class="ch-vault-item exclusive fade-up d3"><div class="ch-vi-label">Founder\'s Only · Unrestricted</div><div class="ch-vi-title">Future <em>Projects</em></div><div class="ch-vi-desc">First knowledge of every new project — before anyone else in the world knows it exists.</div><a href="#" class="ch-vi-action">View</a></div>' : '') +
+    '</div>';
+  } else {
+    hidEl.innerHTML = '<div class="ch-locked"><svg class="ch-lock-icon" viewBox="0 0 48 48"><rect x="8" y="22" width="32" height="22" rx="3"/><path d="M14 22V17a10 10 0 0 1 20 0v5"/><circle cx="24" cy="33" r="2.5"/><line x1="24" y1="35.5" x2="24" y2="39.5"/></svg><div class="ch-lock-title">Rare Edition Required</div><div class="ch-lock-note">The Hidden Vault is sealed. Rare Edition card required to enter.</div></div>';
+  }
+}
+
+// ── SCROLL FADE ───────────────────────────────────────────────────────
+if ('IntersectionObserver' in window) {
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: .1, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.fade-up').forEach(function (el) { obs.observe(el); });
+} else {
+  document.querySelectorAll('.fade-up').forEach(function (el) { el.classList.add('in'); });
+}
+
+})();
+</script>
+</body>
+</html>
