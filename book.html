@@ -151,11 +151,6 @@ img,svg { max-width:100%; display:block; }
   color:var(--bone); margin-bottom:12px;
 }
 .book-title em { font-style:italic; color:var(--cream); }
-.book-subtitle {
-  font-family:var(--sans); font-size:11px; font-weight:400;
-  letter-spacing:.2em; text-transform:uppercase; color:var(--mist);
-  margin-bottom:clamp(28px,3.5vw,48px);
-}
 .book-quote {
   font-family:var(--serif); font-size:clamp(18px,2vw,24px);
   font-style:italic; font-weight:300; color:var(--cream); line-height:1.55;
@@ -175,7 +170,7 @@ img,svg { max-width:100%; display:block; }
 
 /* About the book */
 .book-about {
-  display:grid; grid-template-columns:1fr 1fr;
+  display:grid; grid-template-columns:5fr 7fr;
   gap:var(--gap); align-items:start;
 }
 .about-h {
@@ -215,29 +210,6 @@ img,svg { max-width:100%; display:block; }
 .inside-p {
   font-family:var(--sans); font-weight:300; font-size:12px;
   color:var(--mist); line-height:1.8; max-width:36ch;
-}
-
-/* Authors */
-.authors-wrap {
-  display:grid; grid-template-columns:1fr 1fr;
-  gap:var(--gap); align-items:start;
-  border-top:1px solid var(--rule);
-  padding-top:clamp(56px,7vw,96px);
-  margin-top:clamp(56px,7vw,96px);
-}
-.author-role {
-  font-family:var(--sans); font-size:9px; font-weight:600;
-  letter-spacing:.22em; text-transform:uppercase; color:var(--red);
-  margin-bottom:10px;
-}
-.author-name {
-  font-family:var(--serif); font-weight:300;
-  font-size:clamp(28px,3.5vw,46px); line-height:.95; color:var(--bone);
-  margin-bottom:16px; letter-spacing:.02em;
-}
-.author-bio {
-  font-family:var(--sans); font-weight:300; font-size:13px;
-  color:var(--mist); line-height:1.8; max-width:38ch; letter-spacing:.02em;
 }
 
 /* CTA band */
@@ -335,8 +307,7 @@ img,svg { max-width:100%; display:block; }
   <div class="book-hero-content">
     <p class="eyebrow R">02 — Book</p>
     <h1 class="book-title R" data-d="1">Divine<br>Axioms &amp;<br><em>Maxims</em></h1>
-    <p class="book-subtitle R" data-d="1">Wisdom For A Modern Age</p>
-    <blockquote class="book-quote R" data-d="2">
+    <blockquote class="book-quote R" data-d="1">
       "Wisdom is not found in the noise — it is uncovered in the stillness between your decisions."
     </blockquote>
     <div class="book-actions R" data-d="3">
@@ -346,22 +317,16 @@ img,svg { max-width:100%; display:block; }
   </div>
 </section>
 
-<!-- ABOUT -->
+<!-- ABOUT & INSIDE -->
 <div style="background:#0d0d0d; border-top:1px solid var(--rule);">
-  <div class="book-section book-about">
-    <div class="R">
-      <p class="eyebrow">About the Book</p>
-      <h2 class="about-h">Principles<br>built to <em>last.</em></h2>
-    </div>
-    <div>
+  <div class="book-section">
+    <div class="book-about">
+      <div class="R">
+        <p class="eyebrow">The Book</p>
+        <h2 class="about-h">Principles<br>built to <em>last.</em></h2>
+      </div>
       <p class="about-body R" data-d="1">
-        <em>Divine Axioms &amp; Maxims: Wisdom For A Modern Age</em> is a collection of principled truths written for the thinker, the builder, and the seeker navigating life in real time. This book distills ancient wisdom into sharp, modern language — designed to be read slowly, returned to often, and lived out daily.
-      </p>
-      <p class="about-body R" data-d="2">
-        Each axiom stands on its own. Each maxim cuts deeper. Together they form a framework for self-mastery, purpose, and clarity in a world designed to distract. Whether you are building something from nothing, healing from something heavy, or simply trying to think more clearly — this book meets you where you are.
-      </p>
-      <p class="about-body R" data-d="3">
-        It is not a self-help book. It is a standard. Something to hold up against your choices, your character, and your direction — and ask yourself whether you are living at the level you were created for.
+        A collection of principled truths for the thinker, the builder, and the seeker. Each axiom stands on its own. Each maxim cuts deeper. Together they form a framework for self-mastery, purpose, and clarity in a world designed to distract — something to hold up against your choices and ask yourself whether you are living at the level you were created for.
       </p>
     </div>
   </div>
@@ -370,58 +335,29 @@ img,svg { max-width:100%; display:block; }
 <!-- WHAT'S INSIDE -->
 <div style="background:var(--ground);">
   <div class="book-section" style="padding-bottom:0;">
-    <p class="eyebrow R">Inside the Book</p>
-    <h2 class="about-h R" data-d="1">What you'll<br><em>carry with you.</em></h2>
+    <p class="eyebrow R">What's Inside</p>
   </div>
   <div class="inside-grid">
     <div class="inside-card R">
       <span class="inside-num">01</span>
       <h3 class="inside-h">Divine Axioms</h3>
-      <p class="inside-p">Foundational truths rooted in faith and principle. Statements that don't bend with circumstance — they anchor you when everything else shifts.</p>
+      <p class="inside-p">Foundational truths that don't bend with circumstance — they anchor you when everything else shifts.</p>
     </div>
     <div class="inside-card R" data-d="1">
       <span class="inside-num">02</span>
       <h3 class="inside-h">Modern Maxims</h3>
-      <p class="inside-p">Sharp, practical wisdom translated for the pace of today. These are the lines you screenshot, write in margins, and return to when clarity runs dry.</p>
+      <p class="inside-p">Sharp wisdom for the pace of today. The lines you write in margins and return to when clarity runs dry.</p>
     </div>
     <div class="inside-card R">
       <span class="inside-num">03</span>
       <h3 class="inside-h">Self-Mastery</h3>
-      <p class="inside-p">A framework for understanding yourself — your discipline, your character, your choices. Not theory. Applied truth for the person doing the work.</p>
+      <p class="inside-p">Applied truth for the person doing the work — discipline, character, and the choices that define you.</p>
     </div>
     <div class="inside-card R" data-d="1">
       <span class="inside-num">04</span>
       <h3 class="inside-h">Purpose &amp; Direction</h3>
-      <p class="inside-p">For the builder, the dreamer, and the one who knows they were made for more. These pages speak directly to the person who refuses to settle.</p>
+      <p class="inside-p">For the builder who refuses to settle. These pages speak directly to what you were made for.</p>
     </div>
-  </div>
-</div>
-
-<!-- AUTHORS -->
-<div style="background:#0d0d0d; border-top:1px solid var(--rule);">
-  <div class="book-section">
-    <p class="eyebrow R">The People Behind It</p>
-    <div class="authors-wrap">
-      <div class="R" data-d="1">
-        <p class="author-role">Author</p>
-        <h3 class="author-name">Dontae Amare</h3>
-        <p class="author-bio">Recording artist, entrepreneur, and creative based in Fort Worth, TX. Dontae writes from lived experience — building brands, navigating faith, and refusing to operate below his potential. His voice in this book is direct, unfiltered, and grounded in purpose.</p>
-      </div>
-      <div class="R" data-d="2">
-        <p class="author-role">Editor</p>
-        <h3 class="author-name">Samiya Daniel</h3>
-        <p class="author-bio">Samiya brought precision and care to every page — sharpening the language without losing the voice, and ensuring every axiom landed with the weight it deserved.</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- CTA BAND -->
-<div class="book-cta-band">
-  <p class="cta-pull R">Read it slowly.<br><em>Live it daily.</em></p>
-  <div class="R" data-d="1" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:clamp(28px,4vw,48px);">
-    <a href="https://a.co/d/094c7sK5" target="_blank" rel="noopener" class="btn-primary">Get the Book on Amazon</a>
-    <a href="https://a.co/d/09vmhPSi" target="_blank" rel="noopener" class="btn-ghost">Kindle Edition</a>
   </div>
 </div>
 
