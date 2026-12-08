@@ -3,1100 +3,416 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DARE — Cardholder</title>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&display=swap" rel="stylesheet">
+<title>DARE — Members</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root {
-  --blk: #000;
+  --blk: #080808;
+  --srf: #0F0F0F;
+  --brd: #1C1C1C;
+  --dim: #555;
+  --mid: #888;
+  --wht: #EDEBE8;
   --red: #C8232B;
-  --wht: #F5F0EE;
-  --mid: #111;
-  --dim: #444;
-  --rule: #1E1E1E;
   --con: 'Barlow Condensed', sans-serif;
   --ant: 'Anton', sans-serif;
 }
-
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
 html{scroll-behavior:smooth;}
-body{
-  background:var(--blk);
-  color:var(--wht);
-  font-family:var(--con);
-  font-weight:400;
-  overflow-x:hidden;
-  -webkit-font-smoothing:antialiased;
-}
+body{background:var(--blk);color:var(--wht);font-family:var(--con);-webkit-font-smoothing:antialiased;overflow-x:hidden;}
 
-/* ══════════════════════════════════════
-   ENTRANCE
-══════════════════════════════════════ */
-#gate{
-  position:fixed;inset:0;z-index:9000;
-  background:var(--blk);
-  display:grid;grid-template-rows:1fr auto;
-  transition:opacity 1.2s cubic-bezier(.4,0,.2,1);
-}
-#gate.leaving{opacity:0;pointer-events:none;}
+/* GATE */
+#gate{position:fixed;inset:0;z-index:9000;background:var(--blk);display:flex;flex-direction:column;transition:opacity 1s ease;}
+#gate.out{opacity:0;pointer-events:none;}
+.gate-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.gate-mark{font-family:var(--ant);font-size:clamp(5rem,18vw,12rem);letter-spacing:.1em;color:var(--wht);line-height:1;opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) .3s forwards;}
+.gate-rule{width:1px;height:0;background:var(--red);margin:1.8rem 0;animation:rule .5s ease .9s forwards;}
+@keyframes rule{to{height:48px;}}
+.gate-label{font-family:var(--con);font-size:.6rem;font-weight:400;letter-spacing:.4em;color:var(--dim);opacity:0;animation:up .4s ease 1.1s forwards;}
+.gate-foot{padding:2rem clamp(1.5rem,4vw,3rem);display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--brd);}
+.gate-enter{font-family:var(--con);font-size:.64rem;font-weight:600;letter-spacing:.3em;color:var(--wht);background:none;border:1px solid var(--brd);padding:.8rem 2rem;cursor:pointer;opacity:0;animation:up .4s ease 1.3s forwards;transition:border-color .2s,color .2s;-webkit-tap-highlight-color:transparent;}
+.gate-enter:hover{border-color:var(--red);color:var(--red);}
+.gate-issued{font-family:var(--con);font-size:.5rem;font-weight:300;letter-spacing:.2em;color:var(--dim);text-align:right;line-height:2;opacity:0;animation:up .4s ease 1.3s forwards;}
+@keyframes up{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
 
-.gate-visual{
-  display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-  gap:0;
-  padding:3rem;
-}
+/* HEADER */
+#hdr{position:fixed;top:0;left:0;right:0;z-index:800;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(1.5rem,4vw,3rem);transition:background .3s,border-color .3s;}
+#hdr.solid{background:rgba(8,8,8,.96);border-bottom:1px solid var(--brd);backdrop-filter:blur(10px);}
+.hdr-l{font-family:var(--ant);font-size:.95rem;letter-spacing:.2em;color:var(--wht);}
+.hdr-r{display:flex;align-items:center;gap:.6rem;font-family:var(--con);font-size:.5rem;font-weight:400;letter-spacing:.2em;color:var(--dim);}
+.dot{width:5px;height:5px;background:var(--red);border-radius:50%;animation:blink 2s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.25;}}
 
-.gate-eyebrow{
-  font-family:var(--con);
-  font-size:.6rem;
-  font-weight:400;
-  letter-spacing:.4em;
-  color:var(--dim);
-  margin-bottom:2.5rem;
-  opacity:0;
-  animation:fadeUp .5s ease .4s forwards;
-}
-
-.gate-wordmark{
-  font-family:var(--ant);
-  font-size:clamp(6rem,22vw,16rem);
-  letter-spacing:.08em;
-  line-height:1;
-  color:var(--wht);
-  opacity:0;
-  animation:fadeUp .6s cubic-bezier(.16,1,.3,1) .6s forwards;
-}
-
-.gate-rule{
-  width:1px;
-  height:0;
-  background:var(--red);
-  margin:2.5rem auto;
-  animation:growLine .5s ease 1s forwards;
-}
-@keyframes growLine{ to{height:60px;} }
-
-.gate-sub{
-  font-family:var(--con);
-  font-size:clamp(.72rem,1.4vw,.88rem);
-  font-weight:300;
-  letter-spacing:.22em;
-  color:var(--dim);
-  text-align:center;
-  opacity:0;
-  animation:fadeUp .4s ease 1.2s forwards;
-}
-
-.gate-footer{
-  padding:2.5rem 3rem;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  border-top:1px solid var(--rule);
-}
-
-.gate-cta-wrap{
-  opacity:0;
-  animation:fadeUp .4s ease 1.5s forwards;
-}
-.gate-cta{
-  font-family:var(--con);
-  font-size:.72rem;
-  font-weight:600;
-  letter-spacing:.3em;
-  color:var(--blk);
-  background:var(--red);
-  border:none;
-  padding:.9rem 2.4rem;
-  cursor:pointer;
-  transition:background .18s,transform .12s;
-  -webkit-tap-highlight-color:transparent;
-}
-.gate-cta:hover{background:#E5353E;}
-.gate-cta:active{transform:scale(.97);}
-
-.gate-meta{
-  font-family:var(--con);
-  font-size:.52rem;
-  font-weight:300;
-  letter-spacing:.2em;
-  color:var(--dim);
-  opacity:0;
-  animation:fadeUp .4s ease 1.5s forwards;
-  text-align:right;
-  line-height:2;
-}
-
-@keyframes fadeUp{
-  from{opacity:0;transform:translateY(12px);}
-  to{opacity:1;transform:none;}
-}
-
-/* ══════════════════════════════════════
-   GLOBAL HEADER
-══════════════════════════════════════ */
-#site-hdr{
-  position:fixed;top:0;left:0;right:0;z-index:800;
-  height:52px;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 clamp(1.2rem,4vw,3rem);
-  transition:background .4s,border-color .4s;
-}
-#site-hdr.scrolled{
-  background:rgba(0,0,0,.92);
-  border-bottom:1px solid var(--rule);
-  backdrop-filter:blur(12px);
-}
-.hdr-mark{
-  font-family:var(--ant);
-  font-size:1.1rem;
-  letter-spacing:.2em;
-  color:var(--wht);
-}
-.hdr-status{
-  display:flex;align-items:center;gap:.5rem;
-  font-family:var(--con);
-  font-size:.56rem;
-  font-weight:400;
-  letter-spacing:.2em;
-  color:var(--dim);
-}
-.hdr-dot{
-  width:5px;height:5px;
-  background:var(--red);
-  border-radius:50%;
-  animation:pulse 1.6s ease-in-out infinite;
-}
-@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
-
-/* ══════════════════════════════════════
-   MAIN BODY
-══════════════════════════════════════ */
-#main{opacity:0;transition:opacity 1s ease;}
+/* MAIN */
+#main{opacity:0;transition:opacity .8s ease;}
 #main.on{opacity:1;}
 
-/* ── HERO ── */
-.hero{
-  min-height:100svh;
-  padding-top:52px;
-  display:grid;
-  grid-template-columns:1fr;
-  position:relative;
-  overflow:hidden;
-}
-@media(min-width:860px){
-  .hero{grid-template-columns:1fr 1fr;}
-}
+/* INTRO */
+.intro{min-height:100svh;padding-top:48px;display:grid;grid-template-columns:1fr;border-bottom:1px solid var(--brd);}
+@media(min-width:800px){.intro{grid-template-columns:1fr 1fr;}}
+.intro-left{padding:clamp(3rem,7vw,7rem) clamp(1.5rem,4vw,3rem);display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid var(--brd);}
+.intro-eyebrow{font-family:var(--con);font-size:.52rem;font-weight:400;letter-spacing:.32em;color:var(--dim);}
+.intro-h{font-family:var(--ant);font-size:clamp(3.5rem,10vw,8rem);letter-spacing:.04em;line-height:.92;color:var(--wht);margin:3rem 0 2rem;}
+.intro-h .r{color:var(--red);}
+.intro-p{font-family:var(--con);font-size:clamp(.82rem,1.3vw,.96rem);font-weight:300;letter-spacing:.06em;line-height:2;color:var(--mid);max-width:380px;margin-bottom:3rem;}
+.intro-p strong{color:var(--wht);font-weight:500;}
+.intro-meta{display:flex;gap:2.5rem;flex-wrap:wrap;padding-top:2rem;border-top:1px solid var(--brd);}
+.meta-k{font-family:var(--con);font-size:.44rem;letter-spacing:.24em;color:var(--dim);margin-bottom:.3rem;}
+.meta-v{font-family:var(--con);font-size:.78rem;font-weight:600;letter-spacing:.06em;color:var(--wht);}
+.meta-v.r{color:var(--red);}
+.intro-right{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(3rem,7vw,7rem) clamp(1.5rem,4vw,3rem);gap:2rem;}
 
-.hero-left{
-  display:flex;flex-direction:column;justify-content:flex-end;
-  padding:clamp(3rem,6vw,6rem) clamp(1.5rem,4vw,3rem);
-  border-right:1px solid var(--rule);
-  position:relative;
-}
-
-.hero-issue{
-  font-family:var(--con);
-  font-size:.56rem;
-  font-weight:400;
-  letter-spacing:.35em;
-  color:var(--dim);
-  margin-bottom:3rem;
-}
-
-.hero-h{
-  font-family:var(--ant);
-  font-size:clamp(4.5rem,13vw,11rem);
-  letter-spacing:.03em;
-  line-height:.92;
-  color:var(--wht);
-  margin-bottom:2rem;
-}
-.hero-h em{
-  display:block;
-  color:var(--red);
-  font-style:normal;
-}
-
-.hero-deck{
-  font-family:var(--con);
-  font-size:clamp(.84rem,1.5vw,1.05rem);
-  font-weight:300;
-  letter-spacing:.08em;
-  line-height:2;
-  color:var(--dim);
-  max-width:400px;
-  margin-bottom:3rem;
-}
-.hero-deck strong{color:var(--wht);font-weight:500;}
-
-.hero-dateline{
-  display:flex;gap:2rem;flex-wrap:wrap;
-  padding-top:2rem;
-  border-top:1px solid var(--rule);
-}
-.hero-dl-item{}
-.hero-dl-k{
-  font-family:var(--con);
-  font-size:.46rem;
-  font-weight:400;
-  letter-spacing:.25em;
-  color:var(--dim);
-  margin-bottom:.3rem;
-}
-.hero-dl-v{
-  font-family:var(--con);
-  font-size:.88rem;
-  font-weight:600;
-  letter-spacing:.08em;
-  color:var(--wht);
-}
-.hero-dl-v.red{color:var(--red);}
-
-/* card side */
-.hero-right{
-  display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-  padding:clamp(3rem,6vw,6rem) clamp(1.5rem,4vw,3rem);
-  gap:2.5rem;
-}
-
-/* ── CARD ── */
-.card-frame{
-  width:100%;max-width:340px;
-  perspective:1200px;
-}
-.d-card{
-  width:100%;
-  aspect-ratio:85.6/54;
-  border-radius:8px;
-  position:relative;
-  transform-style:preserve-3d;
-  cursor:pointer;
-  box-shadow:0 32px 80px rgba(0,0,0,.7),0 0 0 1px rgba(200,35,43,.2);
-  transition:box-shadow .3s;
-}
-.d-card:hover{
-  box-shadow:0 40px 100px rgba(0,0,0,.85),0 0 0 1px rgba(200,35,43,.35);
-}
-.d-face{
-  position:absolute;inset:0;border-radius:8px;
-  background:linear-gradient(145deg,#0E0000,#040000,#0E0000);
-  border:1px solid rgba(200,35,43,.22);
-  padding:1.3rem 1.5rem;
-  display:flex;flex-direction:column;justify-content:space-between;
-  overflow:hidden;
-}
-/* subtle card texture line */
-.d-face::before{
-  content:'';
-  position:absolute;
-  top:0;left:0;right:0;
-  height:1px;
-  background:linear-gradient(90deg,transparent,rgba(200,35,43,.3),transparent);
-}
-.card-sheen{
-  position:absolute;inset:0;border-radius:8px;
-  pointer-events:none;z-index:10;
-  opacity:0;transition:opacity .3s;
-  background:radial-gradient(
-    circle at var(--sx,50%) var(--sy,30%),
-    rgba(255,255,255,.07) 0%,transparent 55%
-  );
-}
+/* CARD */
+.card-wrap{width:100%;max-width:320px;perspective:1000px;}
+.d-card{width:100%;aspect-ratio:85.6/54;border-radius:6px;position:relative;transform-style:preserve-3d;cursor:default;box-shadow:0 24px 60px rgba(0,0,0,.7),0 0 0 1px rgba(200,35,43,.15);transition:box-shadow .3s;}
+.d-card:hover{box-shadow:0 32px 80px rgba(0,0,0,.8),0 0 0 1px rgba(200,35,43,.28);}
+.d-face{position:absolute;inset:0;border-radius:6px;background:linear-gradient(135deg,#0A0000,#030000,#0C0000);border:1px solid rgba(200,35,43,.18);padding:1.2rem 1.4rem;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;}
+.d-face::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 0%,rgba(200,35,43,.06) 0%,transparent 60%);}
+.card-sheen{position:absolute;inset:0;border-radius:6px;background:radial-gradient(circle at var(--cx,50%) var(--cy,30%),rgba(255,255,255,.06) 0%,transparent 50%);pointer-events:none;z-index:10;opacity:0;transition:opacity .25s;}
 .d-card:hover .card-sheen{opacity:1;}
-.c-top{position:relative;z-index:1;}
-.c-logo{font-family:var(--ant);font-size:1.1rem;letter-spacing:.2em;color:var(--red);}
-.c-sub{font-family:var(--con);font-size:.34rem;letter-spacing:.3em;color:rgba(200,35,43,.3);margin-top:.15rem;font-weight:300;}
-.c-mid{
-  font-family:var(--con);font-size:.38rem;letter-spacing:.12em;
-  color:rgba(245,240,238,.1);font-style:italic;font-weight:300;
-  position:relative;z-index:1;text-align:center;
-}
-.c-bot{display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:1;}
-.c-access{font-family:var(--con);font-size:.34rem;letter-spacing:.28em;color:rgba(200,35,43,.28);font-weight:300;}
-.c-nfc{display:flex;align-items:flex-end;gap:2px;}
-.nb{width:2px;border-radius:1px;background:rgba(200,35,43,.4);}
-.nb:nth-child(1){height:5px;}.nb:nth-child(2){height:9px;}.nb:nth-child(3){height:13px;}
+.cf-top{position:relative;z-index:1;}
+.cf-logo{font-family:var(--ant);font-size:1rem;letter-spacing:.22em;color:var(--red);}
+.cf-sub{font-family:var(--con);font-size:.3rem;letter-spacing:.28em;color:rgba(200,35,43,.28);margin-top:.12rem;font-weight:300;}
+.cf-mid{font-family:var(--con);font-size:.32rem;letter-spacing:.1em;color:rgba(237,235,232,.07);font-style:italic;font-weight:300;position:relative;z-index:1;text-align:center;}
+.cf-bot{display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:1;}
+.cf-access{font-family:var(--con);font-size:.3rem;letter-spacing:.24em;color:rgba(200,35,43,.24);font-weight:300;}
+.cf-nfc{display:flex;align-items:flex-end;gap:2px;}
+.nb{width:2px;border-radius:1px;background:rgba(200,35,43,.35);}
+.nb:nth-child(1){height:4px;}.nb:nth-child(2){height:8px;}.nb:nth-child(3){height:12px;}
+.card-details{width:100%;max-width:320px;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--brd);border:1px solid var(--brd);}
+.cd{background:var(--srf);padding:.8rem 1rem;}
+.cd-k{font-family:var(--con);font-size:.42rem;letter-spacing:.18em;color:var(--dim);margin-bottom:.22rem;}
+.cd-v{font-family:var(--con);font-size:.76rem;font-weight:600;color:var(--wht);letter-spacing:.05em;}
+.cd-v.r{color:var(--red);}
 
-/* card info */
-.card-info{
-  width:100%;max-width:340px;
-  display:grid;grid-template-columns:1fr 1fr;
-  gap:1px;background:var(--rule);
-  border:1px solid var(--rule);
-}
-.ci{
-  background:var(--mid);
-  padding:.85rem 1rem;
-}
-.ci-k{font-family:var(--con);font-size:.46rem;letter-spacing:.2em;color:var(--dim);margin-bottom:.25rem;font-weight:400;}
-.ci-v{font-family:var(--con);font-size:.82rem;font-weight:600;color:var(--wht);letter-spacing:.06em;}
-.ci-v.r{color:var(--red);}
+/* SECTIONS */
+.section{border-bottom:1px solid var(--brd);display:grid;grid-template-columns:1fr;}
+@media(min-width:800px){.section{grid-template-columns:300px 1fr;}.section.flip{grid-template-columns:1fr 300px;}}
+.sec-label{padding:clamp(2.5rem,5vw,5rem) clamp(1.5rem,4vw,3rem);border-right:1px solid var(--brd);display:flex;flex-direction:column;justify-content:space-between;gap:2rem;}
+.section.flip .sec-label{border-right:none;border-left:1px solid var(--brd);order:2;}
+@media(max-width:799px){.section.flip .sec-label{order:unset;border-left:none;}}
+.sec-n{font-family:var(--con);font-size:.44rem;font-weight:400;letter-spacing:.3em;color:var(--dim);}
+.sec-title{font-family:var(--ant);font-size:clamp(1.6rem,4vw,2.8rem);letter-spacing:.04em;line-height:.96;color:var(--wht);}
+.sec-title .r{color:var(--red);}
+.sec-tag{font-family:var(--con);font-size:.48rem;font-weight:300;letter-spacing:.2em;color:var(--dim);line-height:2;}
+.sec-content{padding:clamp(2.5rem,5vw,5rem) clamp(1.5rem,4vw,3rem);}
 
-/* ══════════════════════════════════════
-   PILLARS — full-height panels
-══════════════════════════════════════ */
-.pillar{
-  min-height:100svh;
-  display:grid;
-  grid-template-columns:1fr;
-  border-top:1px solid var(--rule);
-  overflow:hidden;
-  position:relative;
-}
-@media(min-width:860px){
-  .pillar{grid-template-columns:1fr 1fr;}
-  .pillar.flip{direction:rtl;}
-  .pillar.flip>*{direction:ltr;}
-}
+/* NFC */
+.nfc-block{display:flex;flex-direction:column;gap:2rem;}
+.nfc-visual{display:flex;align-items:center;gap:1.5rem;}
+.nfc-rings{position:relative;width:60px;height:60px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.nfc-r{position:absolute;border-radius:50%;border:1px solid var(--red);opacity:0;animation:idle 3s ease-in-out infinite;}
+.nfc-r:nth-child(1){width:60px;height:60px;animation-delay:0s;}.nfc-r:nth-child(2){width:40px;height:40px;animation-delay:.4s;}.nfc-r:nth-child(3){width:22px;height:22px;animation-delay:.8s;}
+@keyframes idle{0%{opacity:0;transform:scale(.8);}50%{opacity:.45;transform:scale(1);}100%{opacity:0;transform:scale(1.3);}}
+.nfc-r.burst{animation:burst .55s ease-out forwards!important;}
+@keyframes burst{0%{opacity:.8;transform:scale(.8);}100%{opacity:0;transform:scale(2.4);}}
+.nfc-core{position:relative;z-index:1;font-family:var(--ant);font-size:.4rem;letter-spacing:.2em;color:var(--red);}
+.nfc-cta{background:none;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.nfc-txt{font-family:var(--con);font-size:.82rem;font-weight:400;letter-spacing:.04em;color:var(--mid);}
+.nfc-hint{font-family:var(--con);font-size:.46rem;letter-spacing:.18em;color:var(--dim);margin-top:.2rem;font-weight:300;}
+.nfc-table{display:flex;flex-direction:column;gap:1px;background:var(--brd);border:1px solid var(--brd);}
+.nfc-row{display:flex;justify-content:space-between;align-items:center;background:var(--srf);padding:.7rem 1rem;gap:1rem;}
+.nfc-row-k{font-family:var(--con);font-size:.5rem;letter-spacing:.14em;color:var(--dim);}
+.nfc-row-v{font-family:var(--con);font-size:.76rem;font-weight:600;letter-spacing:.04em;color:var(--wht);}
+.nfc-row-v.r{color:var(--red);}
 
-.pillar-copy{
-  display:flex;flex-direction:column;justify-content:center;
-  padding:clamp(3.5rem,8vw,8rem) clamp(1.5rem,4vw,3rem);
-  position:relative;
-}
-
-/* big ambient pillar number */
-.pillar-num{
-  position:absolute;
-  top:clamp(1.5rem,3vw,3rem);
-  left:clamp(1.5rem,4vw,3rem);
-  font-family:var(--ant);
-  font-size:clamp(5rem,12vw,8rem);
-  letter-spacing:.02em;
-  line-height:1;
-  color:transparent;
-  -webkit-text-stroke:1px rgba(200,35,43,.08);
-  pointer-events:none;user-select:none;
-}
-
-.pillar-label{
-  font-family:var(--con);
-  font-size:.56rem;
-  font-weight:400;
-  letter-spacing:.35em;
-  color:var(--red);
-  margin-bottom:1.5rem;
-  display:flex;align-items:center;gap:.7rem;
-  position:relative;z-index:1;
-}
-.pillar-label::before{
-  content:'';
-  display:block;
-  width:24px;height:1px;
-  background:var(--red);
-  flex-shrink:0;
-}
-
-.pillar-h{
-  font-family:var(--ant);
-  font-size:clamp(2.8rem,7vw,5.5rem);
-  letter-spacing:.03em;
-  line-height:.95;
-  color:var(--wht);
-  margin-bottom:2rem;
-  position:relative;z-index:1;
-}
-.pillar-h .r{color:var(--red);}
-
-.pillar-p{
-  font-family:var(--con);
-  font-size:clamp(.82rem,1.4vw,1rem);
-  font-weight:300;
-  letter-spacing:.06em;
-  line-height:2;
-  color:var(--dim);
-  max-width:420px;
-  position:relative;z-index:1;
-  margin-bottom:2.5rem;
-}
-.pillar-p strong{color:var(--wht);font-weight:500;}
-
-.pillar-visual{
-  position:relative;
-  overflow:hidden;
-  min-height:360px;
-  border-left:1px solid var(--rule);
-  display:flex;align-items:center;justify-content:center;
-  padding:clamp(2.5rem,5vw,5rem) clamp(1.5rem,4vw,3rem);
-}
-@media(min-width:860px){
-  .pillar.flip .pillar-visual{border-left:none;border-right:1px solid var(--rule);}
-}
-
-/* ambient BG text in visual panels */
-.vis-bg{
-  position:absolute;inset:0;
-  display:flex;align-items:center;justify-content:center;
-  font-family:var(--ant);
-  font-size:clamp(8rem,22vw,16rem);
-  letter-spacing:.04em;
-  color:transparent;
-  -webkit-text-stroke:1px rgba(200,35,43,.04);
-  pointer-events:none;user-select:none;
-  line-height:1;
-}
-
-/* ── PILLAR 1: Access / NFC ── */
-.nfc-display{
-  display:flex;flex-direction:column;align-items:center;gap:1.5rem;
-  position:relative;z-index:1;
-}
-.nfc-tap{
-  background:none;border:none;padding:0;cursor:pointer;
-  display:flex;flex-direction:column;align-items:center;gap:1rem;
-  -webkit-tap-highlight-color:transparent;
-}
-.nfc-rings{
-  position:relative;
-  width:100px;height:100px;
-  display:flex;align-items:center;justify-content:center;
-}
-.nfc-r{
-  position:absolute;border-radius:50%;
-  border:1px solid var(--red);opacity:0;
-  animation:nfc-idle 2.8s ease-in-out infinite;
-}
-.nfc-r:nth-child(1){width:100px;height:100px;animation-delay:0s;}
-.nfc-r:nth-child(2){width:68px;height:68px;animation-delay:.38s;}
-.nfc-r:nth-child(3){width:38px;height:38px;animation-delay:.76s;}
-@keyframes nfc-idle{
-  0%{opacity:0;transform:scale(.8);}
-  50%{opacity:.5;transform:scale(1);}
-  100%{opacity:0;transform:scale(1.25);}
-}
-.nfc-r.burst{animation:nfc-burst .6s ease-out forwards!important;}
-@keyframes nfc-burst{0%{opacity:.9;transform:scale(.8);}100%{opacity:0;transform:scale(2.6);}}
-.nfc-core{
-  position:relative;z-index:1;
-  font-family:var(--ant);
-  font-size:.52rem;letter-spacing:.3em;color:var(--red);
-}
-.nfc-hint{
-  font-family:var(--con);font-size:.7rem;font-weight:300;
-  letter-spacing:.2em;color:var(--dim);
-  transition:color .2s;
-}
-.nfc-tap:hover .nfc-hint{color:var(--wht);}
-
-.nfc-facts{
-  display:grid;gap:1px;background:var(--rule);
-  width:100%;max-width:280px;
-  border:1px solid var(--rule);
-}
-.nfc-fact{
-  display:flex;justify-content:space-between;align-items:center;
-  background:var(--mid);
-  padding:.75rem 1rem;gap:.5rem;
-}
-.nfc-fact-k{font-family:var(--con);font-size:.52rem;letter-spacing:.15em;color:var(--dim);font-weight:400;}
-.nfc-fact-v{font-family:var(--con);font-size:.82rem;font-weight:600;color:var(--wht);letter-spacing:.05em;text-align:right;}
-.nfc-fact-v.r{color:var(--red);}
-
-/* ── PILLAR 2: Music ── */
-/* player built inline in pillar-visual */
-.player-wrap{
-  width:100%;max-width:360px;
-  position:relative;z-index:1;
-  display:flex;flex-direction:column;gap:0;
-  border:1px solid var(--rule);
-}
-.player-bar{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:.55rem .9rem;
-  border-bottom:1px solid var(--rule);
-  background:rgba(255,255,255,.02);
-}
-.player-bar-lbl{font-family:var(--con);font-size:.46rem;letter-spacing:.25em;color:var(--dim);font-weight:400;}
-
-.player-now{
-  display:flex;align-items:center;gap:.9rem;
-  padding:1rem .9rem;border-bottom:1px solid var(--rule);
-}
-.p-art{
-  width:46px;height:46px;flex-shrink:0;
-  background:#0A0A0A;border:1px solid var(--rule);
-  display:flex;align-items:center;justify-content:center;
-  font-family:var(--ant);font-size:.42rem;letter-spacing:.14em;color:var(--red);
-  position:relative;overflow:hidden;
-}
-.art-spin{
-  position:absolute;inset:7px;border-radius:50%;
-  border:1px solid rgba(200,35,43,.18);
-  opacity:0;transition:opacity .4s;
-}
+/* PLAYER */
+.player{border:1px solid var(--brd);display:flex;flex-direction:column;}
+.player-top{display:flex;align-items:center;justify-content:space-between;padding:.55rem .9rem;border-bottom:1px solid var(--brd);background:rgba(255,255,255,.02);}
+.player-top-lbl{font-family:var(--con);font-size:.44rem;letter-spacing:.22em;color:var(--dim);}
+.player-now{display:flex;align-items:center;gap:.9rem;padding:.9rem;border-bottom:1px solid var(--brd);}
+.p-art{width:44px;height:44px;flex-shrink:0;background:#0A0A0A;border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;font-family:var(--ant);font-size:.38rem;letter-spacing:.12em;color:var(--red);position:relative;overflow:hidden;}
+.art-spin{position:absolute;inset:7px;border-radius:50%;border:1px solid rgba(200,35,43,.15);opacity:0;transition:opacity .4s;}
 .art-spin.on{opacity:1;animation:spin 8s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg);}}
 .p-info{flex:1;min-width:0;}
-.p-track{font-family:var(--con);font-size:.86rem;font-weight:600;color:var(--wht);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.p-sub{font-family:var(--con);font-size:.48rem;letter-spacing:.15em;color:var(--dim);margin-top:.18rem;font-weight:300;}
-.p-ctrls{display:flex;align-items:center;gap:.35rem;flex-shrink:0;}
-.pbtn{
-  background:none;border:none;cursor:pointer;color:var(--dim);
-  padding:.3rem;display:flex;align-items:center;
-  transition:color .15s;-webkit-tap-highlight-color:transparent;
-}
+.p-name{font-family:var(--con);font-size:.82rem;font-weight:600;color:var(--wht);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.p-sub{font-family:var(--con);font-size:.44rem;letter-spacing:.14em;color:var(--dim);margin-top:.15rem;font-weight:300;}
+.p-ctrls{display:flex;align-items:center;gap:.3rem;flex-shrink:0;}
+.pbtn{background:none;border:none;cursor:pointer;color:var(--dim);padding:.28rem;display:flex;align-items:center;transition:color .15s;-webkit-tap-highlight-color:transparent;}
 .pbtn:hover{color:var(--wht);}
-.pbtn.play{
-  width:34px;height:34px;
-  background:var(--red);color:var(--blk);
-  display:flex;align-items:center;justify-content:center;
-  transition:background .15s;border:none;
-  border-radius:0;cursor:pointer;
-  -webkit-tap-highlight-color:transparent;
-}
-.pbtn.play:hover{background:#E5353E;color:var(--blk);}
-.pbtn svg{width:12px;height:12px;fill:currentColor;}
-.pbtn.play svg{width:10px;height:10px;}
+.pbtn.play{width:32px;height:32px;background:var(--red);color:var(--blk);display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;transition:background .15s;-webkit-tap-highlight-color:transparent;}
+.pbtn.play:hover{background:#E03038;}
+.pbtn svg{width:11px;height:11px;fill:currentColor;}
+.pbtn.play svg{width:9px;height:9px;}
+.p-prog{padding:.6rem .9rem .4rem;border-bottom:1px solid var(--brd);}
+.prog-track{height:1px;background:#222;cursor:pointer;position:relative;}
+.prog-fill{height:100%;background:var(--red);width:0%;transition:width .18s linear;}
+.prog-ts{display:flex;justify-content:space-between;margin-top:.28rem;font-family:var(--con);font-size:.42rem;color:var(--dim);letter-spacing:.06em;font-weight:300;}
+.track-row{display:flex;align-items:center;gap:.7rem;padding:.68rem .9rem;border-top:1px solid #121212;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s;position:relative;}
+.track-row::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--red);transform:scaleY(0);transition:transform .18s cubic-bezier(.16,1,.3,1);transform-origin:bottom;}
+.track-row:hover{background:rgba(255,255,255,.03);}
+.track-row:hover::before,.track-row.active::before{transform:scaleY(1);}
+.track-row.active{background:rgba(200,35,43,.05);}
+.tr-n{font-family:var(--con);font-size:.44rem;color:var(--dim);width:12px;text-align:right;flex-shrink:0;}
+.track-row.active .tr-n{color:var(--red);}
+.tr-name{flex:1;font-family:var(--con);font-size:.78rem;color:var(--wht);letter-spacing:.03em;}
+.track-row.active .tr-name{color:var(--red);}
+.tr-dur{font-family:var(--con);font-size:.44rem;color:var(--dim);font-weight:300;}
 
-.p-prog{padding:.65rem .9rem .4rem;border-bottom:1px solid var(--rule);}
-.prog-bg{height:2px;background:#222;cursor:pointer;position:relative;}
-.prog-fill{height:100%;background:var(--red);width:0%;transition:width .2s linear;}
-.prog-ts{display:flex;justify-content:space-between;margin-top:.3rem;font-family:var(--con);font-size:.46rem;color:var(--dim);letter-spacing:.08em;font-weight:300;}
+/* FEED */
+.feed{display:flex;flex-direction:column;gap:1px;background:var(--brd);border:1px solid var(--brd);}
+.feed-item{background:var(--srf);padding:1rem 1.1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;transition:background .12s;}
+.feed-item:hover{background:#141414;}
+.feed-date{font-family:var(--con);font-size:.42rem;letter-spacing:.18em;color:var(--dim);margin-bottom:.28rem;font-weight:300;}
+.feed-title{font-family:var(--con);font-size:.82rem;font-weight:500;color:var(--wht);letter-spacing:.03em;}
+.feed-badge{font-family:var(--con);font-size:.38rem;letter-spacing:.18em;font-weight:600;color:var(--blk);background:var(--red);padding:.18rem .4rem;flex-shrink:0;}
 
-.track-list{}
-.track-row{
-  display:flex;align-items:center;gap:.7rem;
-  padding:.72rem .9rem;
-  border-top:1px solid #111;
-  cursor:pointer;min-height:44px;
-  -webkit-tap-highlight-color:transparent;
-  transition:background .12s;
-  position:relative;
-}
-.track-row::before{
-  content:'';position:absolute;left:0;top:0;bottom:0;
-  width:2px;background:var(--red);transform:scaleY(0);
-  transition:transform .2s cubic-bezier(.16,1,.3,1);
-  transform-origin:bottom;
-}
-.track-row:hover{background:rgba(200,35,43,.04);}
-.track-row:hover::before,.track-row.on::before{transform:scaleY(1);}
-.track-row.on{background:rgba(200,35,43,.06);}
-.tr-n{font-family:var(--con);font-size:.48rem;color:var(--dim);width:14px;text-align:right;flex-shrink:0;font-weight:400;}
-.track-row.on .tr-n{color:var(--red);}
-.tr-name{flex:1;font-family:var(--con);font-size:.82rem;color:var(--wht);letter-spacing:.04em;font-weight:400;}
-.track-row.on .tr-name{color:var(--red);}
-.tr-dur{font-family:var(--con);font-size:.48rem;color:var(--dim);font-weight:300;}
+/* COUNTDOWN */
+.countdown{display:flex;flex-direction:column;gap:1.5rem;}
+.cd-units{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--brd);border:1px solid var(--brd);}
+.cdu{background:var(--srf);padding:1.2rem .5rem .9rem;text-align:center;}
+.cdu-n{font-family:var(--ant);font-size:clamp(1.8rem,6vw,3rem);letter-spacing:.04em;line-height:1;color:var(--wht);}
+.cdu-l{font-family:var(--con);font-size:.38rem;letter-spacing:.2em;color:var(--dim);margin-top:.35rem;}
+.cd-note{font-family:var(--con);font-size:.52rem;font-weight:300;letter-spacing:.14em;color:var(--dim);line-height:2;}
+.cd-note strong{color:var(--mid);}
 
-/* ── PILLAR 3: Content / drops ── */
-.content-feed{
-  width:100%;max-width:320px;
-  position:relative;z-index:1;
-  display:flex;flex-direction:column;
-  gap:1px;
-  background:var(--rule);
-  border:1px solid var(--rule);
-}
-.cf-item{
-  background:var(--mid);
-  padding:1.1rem 1.2rem;
-  position:relative;
-  overflow:hidden;
-  cursor:default;
-  transition:background .15s;
-}
-.cf-item:hover{background:#171717;}
-.cf-item.new::after{
-  content:'NEW';
-  position:absolute;top:.8rem;right:.9rem;
-  font-family:var(--con);font-size:.4rem;letter-spacing:.2em;
-  color:var(--blk);background:var(--red);
-  padding:.18rem .45rem;font-weight:600;
-}
-.cf-date{font-family:var(--con);font-size:.46rem;letter-spacing:.2em;color:var(--dim);margin-bottom:.35rem;font-weight:300;}
-.cf-title{font-family:var(--con);font-size:.9rem;font-weight:600;color:var(--wht);letter-spacing:.04em;}
+/* PRICING */
+.pricing{display:flex;flex-direction:column;gap:1px;background:var(--brd);border:1px solid var(--brd);}
+.pricing-head{display:grid;grid-template-columns:1fr auto auto;background:rgba(255,255,255,.02);border-bottom:1px solid var(--brd);}
+.pricing-head div{font-family:var(--con);font-size:.42rem;letter-spacing:.2em;color:var(--dim);padding:.5rem .8rem;}
+.pricing-head div:nth-child(2),.pricing-head div:nth-child(3){text-align:right;}
+.pricing-row{display:grid;grid-template-columns:1fr auto auto;background:var(--srf);border-top:1px solid var(--brd);transition:background .12s;}
+.pricing-row:hover{background:#141414;}
+.pc{padding:.82rem .8rem;display:flex;align-items:center;}
+.pc-name{font-family:var(--con);font-size:.82rem;font-weight:400;color:var(--wht);letter-spacing:.03em;}
+.pc-pub{font-family:var(--con);font-size:.62rem;color:var(--dim);text-decoration:line-through;justify-content:flex-end;font-weight:300;}
+.pc-ch{font-family:var(--con);font-size:.82rem;font-weight:700;color:var(--red);letter-spacing:.04em;justify-content:flex-end;}
 
-/* ── PILLAR 4: Countdown ── */
-.cd-display{
-  position:relative;z-index:1;
-  display:flex;flex-direction:column;gap:2px;
-  width:100%;max-width:300px;
-}
-.cd-row{
-  display:grid;grid-template-columns:repeat(4,1fr);
-  gap:2px;
-}
-.cd-unit{
-  background:var(--mid);
-  padding:1.5rem .5rem 1rem;
-  text-align:center;
-  border:1px solid var(--rule);
-  transition:border-color .3s;
-}
-.cd-unit:hover{border-color:rgba(200,35,43,.3);}
-.cd-n{
-  font-family:var(--ant);
-  font-size:clamp(2rem,8vw,3.5rem);
-  letter-spacing:.04em;line-height:1;
-  color:var(--wht);
-  transition:color .3s;
-}
-.cd-l{font-family:var(--con);font-size:.4rem;letter-spacing:.22em;color:var(--dim);margin-top:.45rem;font-weight:400;}
-.cd-caption{
-  font-family:var(--con);font-size:.58rem;font-weight:300;letter-spacing:.18em;
-  color:var(--dim);margin-top:1.2rem;line-height:1.8;
-}
-.cd-caption strong{color:var(--red);}
+/* CLOSER */
+.closer{padding:clamp(5rem,10vw,10rem) clamp(1.5rem,4vw,3rem);display:flex;flex-direction:column;gap:1rem;}
+.closer-label{font-family:var(--con);font-size:.5rem;letter-spacing:.3em;color:var(--dim);}
+.closer-q{font-family:var(--ant);font-size:clamp(1.8rem,5vw,4rem);letter-spacing:.03em;line-height:.97;color:var(--wht);max-width:900px;}
+.closer-sig{display:flex;align-items:center;gap:1.2rem;margin-top:2rem;padding-top:2rem;border-top:1px solid var(--brd);}
+.sig-mark{font-family:var(--ant);font-size:1.3rem;letter-spacing:.14em;color:var(--red);}
+.sig-name{font-family:var(--con);font-size:.52rem;letter-spacing:.2em;color:var(--dim);font-weight:300;}
 
-/* ── PILLAR 5: Pricing ── */
-.merch-table{
-  width:100%;max-width:380px;
-  position:relative;z-index:1;
-  border:1px solid var(--rule);
-}
-.mt-head{
-  display:grid;grid-template-columns:1fr auto auto;
-  gap:0;
-  border-bottom:1px solid var(--rule);
-}
-.mt-head div{
-  font-family:var(--con);font-size:.46rem;letter-spacing:.22em;
-  color:var(--dim);font-weight:400;
-  padding:.55rem .8rem;
-  background:rgba(255,255,255,.02);
-}
-.mt-head div:last-child,.mt-head div:nth-child(2){text-align:right;}
-.mt-row{
-  display:grid;grid-template-columns:1fr auto auto;
-  gap:0;
-  border-bottom:1px solid var(--rule);
-  transition:background .12s;
-}
-.mt-row:last-child{border-bottom:none;}
-.mt-row:hover{background:rgba(200,35,43,.04);}
-.mt-cell{
-  padding:.85rem .8rem;
-  display:flex;align-items:center;
-}
-.mt-name{font-family:var(--con);font-size:.86rem;font-weight:400;color:var(--wht);letter-spacing:.04em;}
-.mt-pub{
-  font-family:var(--con);font-size:.66rem;font-weight:300;
-  color:var(--dim);text-decoration:line-through;
-  justify-content:flex-end;
-}
-.mt-card{
-  font-family:var(--con);font-size:.86rem;font-weight:700;
-  color:var(--red);letter-spacing:.05em;
-  justify-content:flex-end;
-}
-
-/* ══════════════════════════════════════
-   STATEMENT
-══════════════════════════════════════ */
-.statement{
-  min-height:60svh;
-  display:flex;flex-direction:column;justify-content:center;
-  padding:clamp(5rem,10vw,12rem) clamp(1.5rem,4vw,3rem);
-  border-top:1px solid var(--rule);
-  position:relative;overflow:hidden;
-}
-.stmt-bg-txt{
-  position:absolute;
-  right:-2rem;bottom:-1rem;
-  font-family:var(--ant);
-  font-size:clamp(10rem,30vw,22rem);
-  letter-spacing:.03em;line-height:1;
-  color:transparent;
-  -webkit-text-stroke:1px rgba(200,35,43,.04);
-  pointer-events:none;user-select:none;
-}
-.stmt-label{
-  font-family:var(--con);font-size:.56rem;letter-spacing:.35em;
-  color:var(--red);margin-bottom:2rem;
-  display:flex;align-items:center;gap:.7rem;
-  position:relative;z-index:1;
-}
-.stmt-label::before{content:'';display:block;width:24px;height:1px;background:var(--red);}
-.stmt-q{
-  font-family:var(--ant);
-  font-size:clamp(2rem,6vw,5.5rem);
-  letter-spacing:.02em;line-height:.97;
-  color:var(--wht);
-  max-width:1100px;margin-bottom:3.5rem;
-  position:relative;z-index:1;
-}
-.stmt-sig{
-  display:flex;align-items:center;gap:1.5rem;
-  position:relative;z-index:1;
-}
-.stmt-sig-mark{
-  font-family:var(--ant);font-size:1.6rem;
-  letter-spacing:.12em;color:var(--red);
-}
-.stmt-sig-name{
-  font-family:var(--con);font-size:.6rem;font-weight:300;
-  letter-spacing:.22em;color:var(--dim);
-}
-
-/* ══════════════════════════════════════
-   FOOTER
-══════════════════════════════════════ */
-footer{
-  border-top:1px solid var(--rule);
-  padding:1.5rem clamp(1.2rem,4vw,3rem);
-  display:flex;justify-content:space-between;align-items:center;
-  flex-wrap:wrap;gap:.8rem;
-  background:var(--mid);
-}
-.f-mark{font-family:var(--ant);font-size:.88rem;letter-spacing:.22em;color:var(--wht);}
+/* FOOTER */
+footer{border-top:1px solid var(--brd);padding:1.2rem clamp(1.5rem,4vw,3rem);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;background:var(--srf);}
+.f-mark{font-family:var(--ant);font-size:.82rem;letter-spacing:.2em;color:var(--wht);}
 .f-mark span{color:var(--red);}
-.f-note{font-family:var(--con);font-size:.5rem;font-weight:300;letter-spacing:.18em;color:var(--dim);}
+.f-note{font-family:var(--con);font-size:.46rem;letter-spacing:.16em;color:var(--dim);font-weight:300;}
 
-/* ══════════════════════════════════════
-   SCROLL REVEAL
-══════════════════════════════════════ */
-.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease;}
-.reveal.in{opacity:1;transform:none;}
-.reveal-l{opacity:0;transform:translateX(-24px);transition:opacity .7s ease,transform .7s ease;}
-.reveal-l.in{opacity:1;transform:none;}
-.reveal-r{opacity:0;transform:translateX(24px);transition:opacity .7s ease,transform .7s ease;}
-.reveal-r.in{opacity:1;transform:none;}
+/* REVEAL */
+.rv{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease;}
+.rv.in{opacity:1;transform:none;}
+.rl{opacity:0;transform:translateX(-16px);transition:opacity .6s ease,transform .6s ease;}
+.rl.in{opacity:1;transform:none;}
+.rr{opacity:0;transform:translateX(16px);transition:opacity .6s ease,transform .6s ease;}
+.rr.in{opacity:1;transform:none;}
 
-/* ══════════════════════════════════════
-   AMBIENT BTN
-══════════════════════════════════════ */
-.amb-btn{
-  position:fixed;bottom:1.5rem;right:1.5rem;z-index:700;
-  width:34px;height:34px;
-  background:rgba(0,0,0,.85);
-  border:1px solid var(--rule);
-  display:flex;align-items:center;justify-content:center;
-  cursor:pointer;
-  opacity:0;animation:fadeUp .4s ease 2.5s forwards;
-  transition:border-color .2s;
-  -webkit-tap-highlight-color:transparent;
-}
-.amb-btn:hover{border-color:rgba(200,35,43,.35);}
-.amb-btn svg{width:12px;height:12px;stroke:var(--dim);fill:none;stroke-width:1.5;stroke-linecap:round;}
-.amb-btn.muted .bar2,.amb-btn.muted .bar3{opacity:.12;}
-
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;}
-}
+/* AMBIENT */
+.amb{position:fixed;bottom:1.4rem;right:1.4rem;z-index:700;width:32px;height:32px;background:rgba(8,8,8,.9);border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;animation:up .4s ease 2s forwards;transition:border-color .2s;-webkit-tap-highlight-color:transparent;}
+.amb:hover{border-color:rgba(200,35,43,.3);}
+.amb svg{width:11px;height:11px;stroke:var(--dim);fill:none;stroke-width:1.5;stroke-linecap:round;}
+.amb.muted .b2,.amb.muted .b3{opacity:.1;}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
 </style>
 </head>
 <body>
 
-<!-- ══ GATE ══ -->
+<!-- GATE -->
 <div id="gate">
-  <div class="gate-visual">
-    <div class="gate-eyebrow">Dontae Amare Rare Experience</div>
-    <div class="gate-wordmark">DARE</div>
+  <div class="gate-body">
+    <div class="gate-mark">DARE</div>
     <div class="gate-rule"></div>
-    <div class="gate-sub">Cardholder Access Only</div>
+    <div class="gate-label">Members Only</div>
   </div>
-  <div class="gate-footer">
-    <div class="gate-cta-wrap">
-      <button class="gate-cta" id="enterBtn">Enter</button>
-    </div>
-    <div class="gate-meta">
-      NFC Authenticated<br>
-      Issued by Dontae Amare
-    </div>
+  <div class="gate-foot">
+    <button class="gate-enter" id="enterBtn">Enter Portal</button>
+    <div class="gate-issued">NFC Authenticated<br>Issued by Dontae Amare</div>
   </div>
 </div>
 
-<!-- ══ HEADER ══ -->
-<header id="site-hdr">
-  <div class="hdr-mark">DARE</div>
-  <div class="hdr-status">
-    <div class="hdr-dot"></div>
-    Cardholder Live
-  </div>
+<!-- HEADER -->
+<header id="hdr">
+  <div class="hdr-l">DARE</div>
+  <div class="hdr-r"><div class="dot"></div>Members Portal</div>
 </header>
 
-<!-- ══ MAIN ══ -->
+<!-- MAIN -->
 <div id="main">
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="hero-left">
-      <div class="hero-issue">Issue — Dec 2026 &nbsp;/&nbsp; NFC Authenticated</div>
-      <h1 class="hero-h">
-        THIS<br>PAGE<br>
-        <em>DOESN'T</em><br>
-        EXIST.
-      </h1>
-      <p class="hero-deck">
-        No URL. No search result. No link that works without the card.<br>
-        <strong>The card in your hand is the only way in.</strong><br>
-        You are holding the access.
-      </p>
-      <div class="hero-dateline">
-        <div class="hero-dl-item">
-          <div class="hero-dl-k">Access</div>
-          <div class="hero-dl-v red">NFC Only</div>
-        </div>
-        <div class="hero-dl-item">
-          <div class="hero-dl-k">Status</div>
-          <div class="hero-dl-v">Active</div>
-        </div>
-        <div class="hero-dl-item">
-          <div class="hero-dl-k">Issued by</div>
-          <div class="hero-dl-v">D. Amare</div>
-        </div>
-        <div class="hero-dl-item">
-          <div class="hero-dl-k">Expires</div>
-          <div class="hero-dl-v">Never</div>
-        </div>
+  <!-- INTRO -->
+  <section class="intro">
+    <div class="intro-left">
+      <div class="intro-eyebrow">Dontae Amare Rare Experience &nbsp;—&nbsp; Dec 2026</div>
+      <h1 class="intro-h">THIS<br>PAGE<br><span class="r">IS YOURS.</span></h1>
+      <p class="intro-p">No URL that works without the card. No search result. No link.<br><strong>The card in your hand is the only way in.</strong></p>
+      <div class="intro-meta">
+        <div class="meta-item"><div class="meta-k">Access</div><div class="meta-v r">NFC Only</div></div>
+        <div class="meta-item"><div class="meta-k">Status</div><div class="meta-v">Active</div></div>
+        <div class="meta-item"><div class="meta-k">Issued By</div><div class="meta-v">D. Amare</div></div>
+        <div class="meta-item"><div class="meta-k">Expires</div><div class="meta-v">Never</div></div>
       </div>
     </div>
-
-    <div class="hero-right">
-      <div class="card-frame">
+    <div class="intro-right">
+      <div class="card-wrap">
         <div class="d-card" id="dCard">
           <div class="d-face">
             <div class="card-sheen" id="cardSheen"></div>
-            <div class="c-top">
-              <div class="c-logo">DARE</div>
-              <div class="c-sub">Dontae Amare Rare Experience</div>
-            </div>
-            <div class="c-mid">"The Experience Chooses You."</div>
-            <div class="c-bot">
-              <div class="c-access">Cardholder</div>
-              <div class="c-nfc"><div class="nb"></div><div class="nb"></div><div class="nb"></div></div>
-            </div>
+            <div class="cf-top"><div class="cf-logo">DARE</div><div class="cf-sub">Dontae Amare Rare Experience</div></div>
+            <div class="cf-mid">"The Experience Chooses You."</div>
+            <div class="cf-bot"><div class="cf-access">Member</div><div class="cf-nfc"><div class="nb"></div><div class="nb"></div><div class="nb"></div></div></div>
           </div>
         </div>
       </div>
-      <div class="card-info">
-        <div class="ci"><div class="ci-k">Card Type</div><div class="ci-v">Black Metal / NFC</div></div>
-        <div class="ci"><div class="ci-k">Access</div><div class="ci-v r">Full Cardholder</div></div>
-        <div class="ci"><div class="ci-k">Content Tiers</div><div class="ci-v">5 Exclusive</div></div>
-        <div class="ci"><div class="ci-k">Duration</div><div class="ci-v">Lifetime</div></div>
+      <div class="card-details">
+        <div class="cd"><div class="cd-k">Card Type</div><div class="cd-v">Black Metal / NFC</div></div>
+        <div class="cd"><div class="cd-k">Access</div><div class="cd-v r">Full Member</div></div>
+        <div class="cd"><div class="cd-k">Pillars</div><div class="cd-v">5 Exclusive</div></div>
+        <div class="cd"><div class="cd-k">Duration</div><div class="cd-v">Lifetime</div></div>
       </div>
     </div>
   </section>
 
-  <!-- ── PILLAR 1: ACCESS ── -->
-  <section class="pillar">
-    <div class="pillar-copy reveal-l">
-      <div class="pillar-num" aria-hidden="true">01</div>
-      <div class="pillar-label">Access Protocol</div>
-      <h2 class="pillar-h">NO LINK.<br>NO LOGIN.<br><span class="r">THE CARD.</span></h2>
-      <p class="pillar-p">
-        There is no URL that opens without the chip tap. No form. No password.
-        The NFC chip is the key — it encoded the route.
-        <strong>Without the card, there is no route.</strong>
-      </p>
-      <p class="pillar-p">
-        Every time the card makes contact, the door opens to this exact page.
-        It's not a link. It's an object. <strong>Your object.</strong>
-      </p>
+  <!-- 01: ACCESS -->
+  <section class="section">
+    <div class="sec-label rv">
+      <div class="sec-n">01 &nbsp;/&nbsp; 05</div>
+      <div class="sec-title">NO LINK.<br>NO LOGIN.<br><span class="r">THE CARD.</span></div>
+      <div class="sec-tag">NFC chip encoded — tap opens here.<br>Without the card, no route exists.</div>
     </div>
-    <div class="pillar-visual reveal-r">
-      <div class="vis-bg" aria-hidden="true">NFC</div>
-      <div class="nfc-display">
-        <button class="nfc-tap" id="nfcTap" aria-label="Simulate NFC tap">
+    <div class="sec-content rl">
+      <div class="nfc-block">
+        <div class="nfc-visual">
           <div class="nfc-rings" id="nfcRings">
             <div class="nfc-r" id="r1"></div>
             <div class="nfc-r" id="r2"></div>
             <div class="nfc-r" id="r3"></div>
             <div class="nfc-core">NFC</div>
           </div>
-          <div class="nfc-hint">Tap to feel it</div>
-        </button>
-        <div class="nfc-facts">
-          <div class="nfc-fact"><span class="nfc-fact-k">Method</span><span class="nfc-fact-v r">NFC Chip Tap</span></div>
-          <div class="nfc-fact"><span class="nfc-fact-k">Status</span><span class="nfc-fact-v r">Authenticated</span></div>
-          <div class="nfc-fact"><span class="nfc-fact-k">Public Access</span><span class="nfc-fact-v" style="color:var(--dim);font-weight:300;">Denied</span></div>
-          <div class="nfc-fact"><span class="nfc-fact-k">Expires</span><span class="nfc-fact-v" style="color:var(--dim);font-weight:300;">Never</span></div>
+          <button class="nfc-cta" id="nfcTap" aria-label="Simulate NFC tap">
+            <div class="nfc-txt">Tap to feel it</div>
+            <div class="nfc-hint">Simulate access</div>
+          </button>
+        </div>
+        <div class="nfc-table">
+          <div class="nfc-row"><span class="nfc-row-k">Method</span><span class="nfc-row-v r">NFC Chip</span></div>
+          <div class="nfc-row"><span class="nfc-row-k">Status</span><span class="nfc-row-v r">Authenticated</span></div>
+          <div class="nfc-row"><span class="nfc-row-k">Public Access</span><span class="nfc-row-v" style="color:var(--dim);font-weight:300;">Denied</span></div>
+          <div class="nfc-row"><span class="nfc-row-k">Card Expiry</span><span class="nfc-row-v" style="color:var(--dim);font-weight:300;">None</span></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ── PILLAR 2: MUSIC ── -->
-  <section class="pillar flip">
-    <div class="pillar-copy reveal-r">
-      <div class="pillar-num" aria-hidden="true">02</div>
-      <div class="pillar-label">Exclusive Music</div>
-      <h2 class="pillar-h">NOT ON<br>ANY<br><span class="r">STREAM.</span></h2>
-      <p class="pillar-p">
-        Not Spotify. Not Apple Music. Not anywhere the public has looked.
-        These sessions exist in one place — this portal.
-        <strong>Tap in. Listen.</strong>
-      </p>
-      <p class="pillar-p">
-        New drops, unreleased sessions, voice notes from Dontae —
-        this page updates while the world waits.
-      </p>
+  <!-- 02: MUSIC -->
+  <section class="section flip">
+    <div class="sec-label rr">
+      <div class="sec-n">02 &nbsp;/&nbsp; 05</div>
+      <div class="sec-title">NOT ON<br>ANY<br><span class="r">STREAM.</span></div>
+      <div class="sec-tag">These sessions exist here.<br>Not Spotify. Not Apple Music. Nowhere else.</div>
     </div>
-    <div class="pillar-visual reveal-l">
-      <div class="vis-bg" aria-hidden="true">DARE</div>
-      <div class="player-wrap">
-        <div class="player-bar">
-          <span class="player-bar-lbl">Music Archive — DARE</span>
-          <span class="player-bar-lbl">Card Only</span>
+    <div class="sec-content rl">
+      <div class="player">
+        <div class="player-top">
+          <span class="player-top-lbl">Music Archive — DARE</span>
+          <span class="player-top-lbl">Members Only</span>
         </div>
         <div class="player-now">
-          <div class="p-art" id="pArt">
+          <div class="p-art">
             <div class="art-spin" id="artSpin"></div>
-            <span style="position:relative;z-index:1;font-size:.42rem;letter-spacing:.12em;">DARE</span>
+            <span style="position:relative;z-index:1;font-size:.38rem;letter-spacing:.1em;">DARE</span>
           </div>
           <div class="p-info">
-            <div class="p-track" id="pName">Cardholder Vol. 1 — Intro</div>
-            <div class="p-sub">Card Only · Dontae Amare</div>
+            <div class="p-name" id="pName">Intro</div>
+            <div class="p-sub" id="pAlb">Cardholder Vol. 1 · Members Only</div>
           </div>
           <div class="p-ctrls">
-            <button class="pbtn" id="prevBtn" aria-label="Prev">
-              <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
-            </button>
-            <button class="pbtn play" id="playBtn" aria-label="Play/Pause">
-              <svg viewBox="0 0 24 24" id="playIco"><path d="M8 5v14l11-7z"/></svg>
-            </button>
-            <button class="pbtn" id="nextBtn" aria-label="Next">
-              <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zm2-8.14 5.5 3.86L8 15.14V9.86zM16 6h2v12h-2z"/></svg>
-            </button>
+            <button class="pbtn" id="prevBtn" aria-label="Prev"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+            <button class="pbtn play" id="playBtn" aria-label="Play / Pause"><svg viewBox="0 0 24 24" id="playIco"><path d="M8 5v14l11-7z"/></svg></button>
+            <button class="pbtn" id="nextBtn" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zm2-8.14 5.5 3.86L8 15.14V9.86zM16 6h2v12h-2z"/></svg></button>
           </div>
         </div>
         <div class="p-prog">
-          <div class="prog-bg" id="progBar"><div class="prog-fill" id="progFill"></div></div>
+          <div class="prog-track" id="progBar"><div class="prog-fill" id="progFill"></div></div>
           <div class="prog-ts"><span id="tCur">0:00</span><span id="tDur">—</span></div>
         </div>
-        <div class="track-list" id="trackList"></div>
+        <div id="trackList"></div>
       </div>
     </div>
   </section>
 
-  <!-- ── PILLAR 3: CONTENT ── -->
-  <section class="pillar">
-    <div class="pillar-copy reveal-l">
-      <div class="pillar-num" aria-hidden="true">03</div>
-      <div class="pillar-label">Living Content</div>
-      <h2 class="pillar-h">TAP IN<br>JANUARY.<br><span class="r">MARCH IS<br>DIFFERENT.</span></h2>
-      <p class="pillar-p">
-        This portal doesn't sit still. New drops, new sessions,
-        new messages from Dontae — the briefing updates.
-        <strong>Your card always opens something that wasn't here before.</strong>
-      </p>
+  <!-- 03: CONTENT -->
+  <section class="section">
+    <div class="sec-label rv">
+      <div class="sec-n">03 &nbsp;/&nbsp; 05</div>
+      <div class="sec-title">ALWAYS<br><span class="r">SOMETHING</span><br>NEW.</div>
+      <div class="sec-tag">Tap in January — March is different.<br>This page updates while the world waits.</div>
     </div>
-    <div class="pillar-visual reveal-r">
-      <div class="vis-bg" aria-hidden="true">LIVE</div>
-      <div class="content-feed">
-        <div class="cf-item new">
-          <div class="cf-date">Dec 2026</div>
-          <div class="cf-title">Cardholder Drop 03</div>
-        </div>
-        <div class="cf-item">
-          <div class="cf-date">Nov 2026</div>
-          <div class="cf-title">Message from Dontae</div>
-        </div>
-        <div class="cf-item">
-          <div class="cf-date">Oct 2026</div>
-          <div class="cf-title">Sessions Vol. 2</div>
-        </div>
-        <div class="cf-item">
-          <div class="cf-date">Sep 2026</div>
-          <div class="cf-title">Cardholder Drop 02</div>
-        </div>
-        <div class="cf-item">
-          <div class="cf-date">Aug 2026</div>
-          <div class="cf-title">Cardholder Drop 01</div>
-        </div>
+    <div class="sec-content rr">
+      <div class="feed">
+        <div class="feed-item"><div class="feed-left"><div class="feed-date">Dec 2026</div><div class="feed-title">Cardholder Drop 03</div></div><div class="feed-badge">NEW</div></div>
+        <div class="feed-item"><div class="feed-left"><div class="feed-date">Nov 2026</div><div class="feed-title">Message from Dontae</div></div></div>
+        <div class="feed-item"><div class="feed-left"><div class="feed-date">Oct 2026</div><div class="feed-title">Sessions Vol. 2</div></div></div>
+        <div class="feed-item"><div class="feed-left"><div class="feed-date">Sep 2026</div><div class="feed-title">Cardholder Drop 02</div></div></div>
+        <div class="feed-item"><div class="feed-left"><div class="feed-date">Aug 2026</div><div class="feed-title">Cardholder Drop 01</div></div></div>
       </div>
     </div>
   </section>
 
-  <!-- ── PILLAR 4: DROPS ── -->
-  <section class="pillar flip">
-    <div class="pillar-copy reveal-r">
-      <div class="pillar-num" aria-hidden="true">04</div>
-      <div class="pillar-label">48-Hour Advance</div>
-      <h2 class="pillar-h">YOU SEE IT<br><span class="r">48 HOURS</span><br>FIRST.</h2>
-      <p class="pillar-p">
-        Every DARE release — music, merch, product — cardholders
-        see it 48 hours before the public knows it exists.
-        <strong>Not a newsletter. The card opens it.</strong>
-      </p>
+  <!-- 04: ADVANCE -->
+  <section class="section flip">
+    <div class="sec-label rr">
+      <div class="sec-n">04 &nbsp;/&nbsp; 05</div>
+      <div class="sec-title">YOU SEE IT<br><span class="r">48 HRS</span><br>FIRST.</div>
+      <div class="sec-tag">Every DARE release — music, merch, product.<br>Card opens it before the public knows it exists.</div>
     </div>
-    <div class="pillar-visual reveal-l">
-      <div class="vis-bg" aria-hidden="true">48H</div>
-      <div class="cd-display">
-        <div class="cd-row">
-          <div class="cd-unit"><div class="cd-n" id="cdD">00</div><div class="cd-l">Days</div></div>
-          <div class="cd-unit"><div class="cd-n" id="cdH">00</div><div class="cd-l">Hrs</div></div>
-          <div class="cd-unit"><div class="cd-n" id="cdM">00</div><div class="cd-l">Min</div></div>
-          <div class="cd-unit"><div class="cd-n" id="cdS">00</div><div class="cd-l">Sec</div></div>
+    <div class="sec-content rl">
+      <div class="countdown">
+        <div class="cd-units">
+          <div class="cdu"><div class="cdu-n" id="cdD">00</div><div class="cdu-l">Days</div></div>
+          <div class="cdu"><div class="cdu-n" id="cdH">00</div><div class="cdu-l">Hrs</div></div>
+          <div class="cdu"><div class="cdu-n" id="cdM">00</div><div class="cdu-l">Min</div></div>
+          <div class="cdu"><div class="cdu-n" id="cdS">00</div><div class="cdu-l">Sec</div></div>
         </div>
-        <div class="cd-caption">Next drop — <strong>every Friday, midnight CT</strong><br>The clock below is your advance window.</div>
+        <div class="cd-note">Next drop — <strong>every Friday, midnight CT</strong><br>Your 48-hour window starts now.</div>
       </div>
     </div>
   </section>
 
-  <!-- ── PILLAR 5: PRICING ── -->
-  <section class="pillar">
-    <div class="pillar-copy reveal-l">
-      <div class="pillar-num" aria-hidden="true">05</div>
-      <div class="pillar-label">Cardholder Pricing</div>
-      <h2 class="pillar-h">LIFETIME<br>DISCOUNT.<br><span class="r">EVERY DROP.</span></h2>
-      <p class="pillar-p">
-        Not a one-time code. Not a seasonal sale.
-        Every DARE release — every piece, every drop —
-        <strong>cardholders pay less. Forever.</strong>
-      </p>
+  <!-- 05: PRICING -->
+  <section class="section">
+    <div class="sec-label rv">
+      <div class="sec-n">05 &nbsp;/&nbsp; 05</div>
+      <div class="sec-title">LIFETIME<br><span class="r">DISCOUNT.</span><br>EVERY DROP.</div>
+      <div class="sec-tag">Not a code. Not a sale.<br>Every DARE release — members pay less. Forever.</div>
     </div>
-    <div class="pillar-visual reveal-r">
-      <div class="vis-bg" aria-hidden="true">PRICE</div>
-      <div class="merch-table">
-        <div class="mt-head">
-          <div>Item</div><div>Public</div><div>Cardholder</div>
-        </div>
-        <div class="mt-row">
-          <div class="mt-cell mt-name">DARE Hoodie</div>
-          <div class="mt-cell mt-pub">$95</div>
-          <div class="mt-cell mt-card">CH Price</div>
-        </div>
-        <div class="mt-row">
-          <div class="mt-cell mt-name">Golden Child Tee</div>
-          <div class="mt-cell mt-pub">$55</div>
-          <div class="mt-cell mt-card">CH Price</div>
-        </div>
-        <div class="mt-row">
-          <div class="mt-cell mt-name">DARE Cap</div>
-          <div class="mt-cell mt-pub">$42</div>
-          <div class="mt-cell mt-card">CH Price</div>
-        </div>
-        <div class="mt-row">
-          <div class="mt-cell mt-name">Every future drop</div>
-          <div class="mt-cell mt-pub">Standard</div>
-          <div class="mt-cell mt-card">Always</div>
-        </div>
+    <div class="sec-content rr">
+      <div class="pricing">
+        <div class="pricing-head"><div>Item</div><div>Public</div><div>Member</div></div>
+        <div class="pricing-row"><div class="pc pc-name">DARE Hoodie</div><div class="pc pc-pub">$95</div><div class="pc pc-ch">CH</div></div>
+        <div class="pricing-row"><div class="pc pc-name">Golden Child Tee</div><div class="pc pc-pub">$55</div><div class="pc pc-ch">CH</div></div>
+        <div class="pricing-row"><div class="pc pc-name">DARE Cap</div><div class="pc pc-pub">$42</div><div class="pc pc-ch">CH</div></div>
+        <div class="pricing-row"><div class="pc pc-name">Every future drop</div><div class="pc pc-pub">Standard</div><div class="pc pc-ch">Always</div></div>
       </div>
     </div>
   </section>
 
-  <!-- STATEMENT -->
-  <div class="statement">
-    <div class="stmt-bg-txt" aria-hidden="true">DARE</div>
-    <div class="stmt-label">Official Statement</div>
-    <div class="stmt-q">
-      "THE CARD IS NOT A PRODUCT.<br>
-      IT'S A PERMANENT RECORD<br>
-      THAT YOU WERE HERE<br>
-      BEFORE THE WORLD CAUGHT UP."
-    </div>
-    <div class="stmt-sig">
-      <div class="stmt-sig-mark">DA</div>
-      <div class="stmt-sig-name">Dontae Amare — DARE</div>
+  <!-- CLOSER -->
+  <div class="closer">
+    <div class="closer-label rv">Official Statement — Dontae Amare</div>
+    <div class="closer-q rv">"The card is not a product.<br>It's a permanent record<br>that you were here before<br>the world caught up."</div>
+    <div class="closer-sig rv">
+      <div class="sig-mark">DA</div>
+      <div class="sig-name">Dontae Amare — DARE</div>
     </div>
   </div>
 
   <footer>
     <div class="f-mark">D<span>A</span>RE</div>
-    <div class="f-note">Cardholder Access Only — Dontae Amare</div>
+    <div class="f-note">Members Portal — Dontae Amare — Dec 2026</div>
   </footer>
 
-</div><!-- /main -->
+</div>
 
-<button class="amb-btn muted" id="ambBtn" onclick="toggleAmb()" aria-label="Toggle ambient sound">
+<button class="amb muted" id="ambBtn" onclick="toggleAmb()" aria-label="Ambient audio">
   <svg viewBox="0 0 24 24">
     <path d="M11 5L6 9H2v6h4l5 4V5z"/>
-    <path class="bar1" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-    <path class="bar2" d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-    <path class="bar3" d="M17.3 6.7a7.5 7.5 0 0 1 0 10.6"/>
+    <path class="b1" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+    <path class="b2" d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+    <path class="b3" d="M17.3 6.7a7.5 7.5 0 0 1 0 10.6"/>
   </svg>
 </button>
 
@@ -1104,100 +420,59 @@ footer{
 (function(){
 'use strict';
 
-/* ── ENTER ── */
-var enterBtn=document.getElementById('enterBtn');
-function enter(){
+document.getElementById('enterBtn').addEventListener('click',function(){
   var g=document.getElementById('gate'),m=document.getElementById('main');
-  g.classList.add('leaving');
-  setTimeout(function(){g.style.display='none';},1200);
+  g.classList.add('out');
+  setTimeout(function(){g.style.display='none';},1000);
   m.classList.add('on');
-  setTimeout(initReveal,600);
-}
-if(enterBtn){
-  enterBtn.addEventListener('click',enter);
-  enterBtn.addEventListener('touchend',function(e){e.preventDefault();enter();});
-}
+  setTimeout(initReveal,500);
+});
 
-/* ── HEADER SCROLL ── */
-var hdr=document.getElementById('site-hdr');
-window.addEventListener('scroll',function(){
-  hdr.classList.toggle('scrolled',window.scrollY>60);
-},{passive:true});
+var hdr=document.getElementById('hdr');
+window.addEventListener('scroll',function(){hdr.classList.toggle('solid',window.scrollY>40);},{passive:true});
 
-/* ── CARD TILT ── */
-var card=document.getElementById('dCard');
-var sheen=document.getElementById('cardSheen');
-var cRect,raf;
+var card=document.getElementById('dCard'),sheen=document.getElementById('cardSheen'),raf;
 if(card){
-  card.addEventListener('mouseenter',function(){cRect=card.getBoundingClientRect();});
   card.addEventListener('mousemove',function(e){
     if(raf)cancelAnimationFrame(raf);
     var lx=e.clientX,ly=e.clientY;
     raf=requestAnimationFrame(function(){
-      cRect=card.getBoundingClientRect();
-      var dx=(lx-cRect.left-cRect.width/2)/(cRect.width/2);
-      var dy=(ly-cRect.top-cRect.height/2)/(cRect.height/2);
-      card.style.transform='rotateY('+(dx*14)+'deg) rotateX('+(-dy*8)+'deg) scale(1.03)';
-      if(sheen){
-        sheen.style.setProperty('--sx',((lx-cRect.left)/cRect.width*100).toFixed(1)+'%');
-        sheen.style.setProperty('--sy',((ly-cRect.top)/cRect.height*100).toFixed(1)+'%');
-      }
+      var r=card.getBoundingClientRect();
+      var dx=(lx-r.left-r.width/2)/(r.width/2),dy=(ly-r.top-r.height/2)/(r.height/2);
+      card.style.transform='rotateY('+(dx*12)+'deg) rotateX('+(-dy*7)+'deg) scale(1.02)';
+      if(sheen){sheen.style.setProperty('--cx',((lx-r.left)/r.width*100).toFixed(1)+'%');sheen.style.setProperty('--cy',((ly-r.top)/r.height*100).toFixed(1)+'%');}
     });
   });
   card.addEventListener('mouseleave',function(){
     if(raf)cancelAnimationFrame(raf);
-    card.style.transition='transform .5s cubic-bezier(.16,1,.3,1)';
-    card.style.transform='';
-    setTimeout(function(){if(card)card.style.transition='';},500);
+    card.style.transition='transform .5s cubic-bezier(.16,1,.3,1)';card.style.transform='';
+    setTimeout(function(){card.style.transition='';},500);
   });
   card.addEventListener('touchmove',function(e){
     var t=e.touches[0];if(!t)return;
-    cRect=card.getBoundingClientRect();
-    var dx=(t.clientX-cRect.left-cRect.width/2)/(cRect.width/2);
-    var dy=(t.clientY-cRect.top-cRect.height/2)/(cRect.height/2);
-    card.style.transform='rotateY('+(dx*14)+'deg) rotateX('+(-dy*8)+'deg) scale(1.02)';
+    var r=card.getBoundingClientRect();
+    var dx=(t.clientX-r.left-r.width/2)/(r.width/2),dy=(t.clientY-r.top-r.height/2)/(r.height/2);
+    card.style.transform='rotateY('+(dx*12)+'deg) rotateX('+(-dy*7)+'deg) scale(1.015)';
   },{passive:true});
   card.addEventListener('touchend',function(){
-    card.style.transition='transform .4s cubic-bezier(.16,1,.3,1)';
-    card.style.transform='';
-    setTimeout(function(){if(card)card.style.transition='';},400);
+    card.style.transition='transform .4s cubic-bezier(.16,1,.3,1)';card.style.transform='';
+    setTimeout(function(){card.style.transition='';},400);
   });
 }
 
-/* ── NFC ── */
-var nfcCool=false;
-var nfcTap=document.getElementById('nfcTap');
-function fireNFC(){
-  if(nfcCool)return;nfcCool=true;
-  ['r1','r2','r3'].forEach(function(id){
-    var r=document.getElementById(id);if(!r)return;
-    r.classList.add('burst');
-    setTimeout(function(){r.classList.remove('burst');},700);
-  });
-  try{if(navigator.vibrate)navigator.vibrate([40,30,20]);}catch(e){}
-  setTimeout(function(){nfcCool=false;},850);
-}
-if(nfcTap){
-  nfcTap.addEventListener('click',fireNFC);
-  nfcTap.addEventListener('touchend',function(e){e.preventDefault();fireNFC();});
-}
+var cool=false;
+document.getElementById('nfcTap').addEventListener('click',function(){
+  if(cool)return;cool=true;
+  ['r1','r2','r3'].forEach(function(id){var el=document.getElementById(id);if(!el)return;el.classList.add('burst');setTimeout(function(){el.classList.remove('burst');},600);});
+  try{if(navigator.vibrate)navigator.vibrate([40,25,20]);}catch(e){}
+  setTimeout(function(){cool=false;},900);
+});
 
-/* ── SCROLL REVEAL ── */
 var revEls=[];
-function initReveal(){
-  revEls=Array.prototype.slice.call(document.querySelectorAll('.reveal,.reveal-l,.reveal-r'));
-  checkReveal();
-}
-function checkReveal(){
-  var wh=window.innerHeight;
-  revEls.forEach(function(el){
-    if(el.classList.contains('in'))return;
-    if(el.getBoundingClientRect().top<wh*.9)el.classList.add('in');
-  });
-}
+function initReveal(){revEls=Array.prototype.slice.call(document.querySelectorAll('.rv,.rl,.rr'));checkReveal();}
+function checkReveal(){var wh=window.innerHeight;revEls.forEach(function(el){if(el.classList.contains('in'))return;if(el.getBoundingClientRect().top<wh*.88)el.classList.add('in');});}
 window.addEventListener('scroll',checkReveal,{passive:true});
 
-/* ── MUSIC PLAYER ── */
 var TRACKS=[
   {name:'Intro',album:'Cardholder Vol. 1',dur:142},
   {name:'Still Here',album:'Cardholder Vol. 1',dur:198},
@@ -1206,128 +481,48 @@ var TRACKS=[
   {name:'Before the World Knew',album:'Sessions',dur:254},
   {name:'Lifetime (For Cardholders)',album:'Unreleased',dur:176},
 ];
-var pCtx=null,pGain=null,pOscs=[],pOn=false,curT=0,tProg=0,tInt=null;
-function mkCtx(){
-  if(pCtx)return;
-  try{pCtx=new(window.AudioContext||window.webkitAudioContext)();pGain=pCtx.createGain();pGain.gain.setValueAtTime(0,pCtx.currentTime);pGain.connect(pCtx.destination);}catch(e){pCtx=null;}
+var aC=null,aG=null,osc=[],on=false,cur=0,prog=0,tick=null;
+function mkCtx(){if(aC)return;try{aC=new(window.AudioContext||window.webkitAudioContext)();aG=aC.createGain();aG.gain.setValueAtTime(0,aC.currentTime);aG.connect(aC.destination);}catch(e){aC=null;}}
+function killOsc(){osc.forEach(function(o){try{o.stop();}catch(e){}});osc=[];}
+function playTrack(i){
+  mkCtx();if(!aC||!aG)return;
+  cur=i;prog=0;updateUI();startTick();killOsc();
+  var freqs=[[55,82.5,110],[60,90,120],[52,78,104],[58,87,116],[65,97.5,130],[50,75,100]];
+  var f=freqs[i%freqs.length];
+  aC.resume();var now=aC.currentTime;
+  aG.gain.cancelScheduledValues(now);aG.gain.setValueAtTime(aG.gain.value,now);
+  aG.gain.linearRampToValueAtTime(.032,now+1.5);
+  f.forEach(function(fr,j){var o=aC.createOscillator(),g=aC.createGain();o.type=j===0?'sine':'triangle';o.frequency.value=fr;g.gain.value=j===0?.055:.018;o.connect(g);g.connect(aG);o.start();osc.push(o);});
+  on=true;setPlayIcon(true);var sp=document.getElementById('artSpin');if(sp)sp.classList.add('on');
 }
-function killOscs(){pOscs.forEach(function(o){try{o.stop();}catch(e){}});pOscs=[];}
-function playT(i){
-  mkCtx();if(!pCtx||!pGain)return;
-  curT=i;tProg=0;updateTUI();startTick();killOscs();
-  var fs=[[55,82.5,110],[60,90,120],[52,78,104],[58,87,116],[65,97.5,130],[50,75,100]];
-  var f=fs[i%fs.length];
-  pCtx.resume();
-  var now=pCtx.currentTime;
-  pGain.gain.cancelScheduledValues(now);pGain.gain.setValueAtTime(pGain.gain.value,now);
-  pGain.gain.linearRampToValueAtTime(.035,now+1.5);
-  f.forEach(function(fr,j){
-    var o=pCtx.createOscillator(),g=pCtx.createGain();
-    o.type=j===0?'sine':'triangle';o.frequency.value=fr;g.gain.value=j===0?.06:.02;
-    o.connect(g);g.connect(pGain);o.start();pOscs.push(o);
-  });
-  pOn=true;updatePlay(true);
-  var sp=document.getElementById('artSpin');if(sp)sp.classList.add('on');
-}
-function pauseT(){
-  if(!pCtx||!pGain)return;
-  var now=pCtx.currentTime;
-  pGain.gain.cancelScheduledValues(now);pGain.gain.setValueAtTime(pGain.gain.value,now);
-  pGain.gain.linearRampToValueAtTime(0,now+.4);
-  setTimeout(killOscs,450);
-  pOn=false;clearInterval(tInt);updatePlay(false);
+function pauseTrack(){
+  if(!aC||!aG)return;var now=aC.currentTime;
+  aG.gain.cancelScheduledValues(now);aG.gain.setValueAtTime(aG.gain.value,now);aG.gain.linearRampToValueAtTime(0,now+.4);
+  setTimeout(killOsc,450);on=false;clearInterval(tick);setPlayIcon(false);
   var sp=document.getElementById('artSpin');if(sp)sp.classList.remove('on');
 }
-function startTick(){
-  clearInterval(tInt);
-  tInt=setInterval(function(){
-    tProg++;
-    if(tProg>=TRACKS[curT].dur){playT((curT+1)%TRACKS.length);return;}
-    updatePUI();
-  },1000);
-}
+function startTick(){clearInterval(tick);tick=setInterval(function(){prog++;if(prog>=TRACKS[cur].dur){playTrack((cur+1)%TRACKS.length);return;}updateProg();},1000);}
 function fmt(s){return Math.floor(s/60)+':'+(('0'+(s%60)).slice(-2));}
-function updateTUI(){
-  var t=TRACKS[curT];
-  var n=document.getElementById('pName');if(n)n.textContent=t.album+' — '+t.name;
-  var d=document.getElementById('tDur');if(d)d.textContent=fmt(t.dur);
-  updatePUI();
-  document.querySelectorAll('.track-row').forEach(function(el,i){el.classList.toggle('on',i===curT);});
-}
-function updatePUI(){
-  var dur=TRACKS[curT].dur;
-  var f=document.getElementById('progFill');if(f)f.style.width=(tProg/dur*100).toFixed(2)+'%';
-  var c=document.getElementById('tCur');if(c)c.textContent=fmt(tProg);
-}
-function updatePlay(pl){
-  var ico=document.getElementById('playIco');if(!ico)return;
-  ico.setAttribute('d',pl?'M6 19h4V5H6v14zm8-14v14h4V5h-4z':'M8 5v14l11-7z');
-}
-(function buildList(){
-  var list=document.getElementById('trackList');if(!list)return;
-  TRACKS.forEach(function(t,i){
-    var el=document.createElement('div');
-    el.className='track-row'+(i===0?' on':'');
-    el.innerHTML='<span class="tr-n">'+(i+1)+'</span><span class="tr-name">'+t.name+'</span><span class="tr-dur">'+fmt(t.dur)+'</span>';
-    el.addEventListener('click',function(){playT(i);});
-    el.addEventListener('touchend',function(e){e.preventDefault();playT(i);});
-    list.appendChild(el);
-  });
-})();
-var pb=document.getElementById('playBtn');
-if(pb)pb.addEventListener('click',function(){if(pOn)pauseT();else playT(curT);});
-var prv=document.getElementById('prevBtn');
-if(prv)prv.addEventListener('click',function(){var i=(curT-1+TRACKS.length)%TRACKS.length;if(pOn)playT(i);else{curT=i;tProg=0;updateTUI();}});
-var nxt=document.getElementById('nextBtn');
-if(nxt)nxt.addEventListener('click',function(){var i=(curT+1)%TRACKS.length;if(pOn)playT(i);else{curT=i;tProg=0;updateTUI();}});
-var pg=document.getElementById('progBar');
-if(pg)pg.addEventListener('click',function(e){var r=pg.getBoundingClientRect();tProg=Math.round((e.clientX-r.left)/r.width*TRACKS[curT].dur);updatePUI();});
-updateTUI();
+function updateUI(){var t=TRACKS[cur];var n=document.getElementById('pName');if(n)n.textContent=t.name;var a=document.getElementById('pAlb');if(a)a.textContent=t.album+' · Members Only';var d=document.getElementById('tDur');if(d)d.textContent=fmt(t.dur);updateProg();document.querySelectorAll('.track-row').forEach(function(el,i){el.classList.toggle('active',i===cur);});}
+function updateProg(){var dur=TRACKS[cur].dur;var f=document.getElementById('progFill');if(f)f.style.width=(prog/dur*100).toFixed(2)+'%';var c=document.getElementById('tCur');if(c)c.textContent=fmt(prog);}
+function setPlayIcon(pl){var ico=document.getElementById('playIco');if(!ico)return;ico.setAttribute('d',pl?'M6 19h4V5H6v14zm8-14v14h4V5h-4z':'M8 5v14l11-7z');}
 
-/* ── COUNTDOWN ── */
-function getTarget(){
-  var now=new Date(),t=new Date(now);
-  t.setHours(0,0,0,0);
-  var d=(5-t.getDay()+7)%7||7;
-  t.setDate(t.getDate()+d);
-  return new Date(t.getTime()+6*3600000);
-}
+(function buildList(){var list=document.getElementById('trackList');if(!list)return;TRACKS.forEach(function(t,i){var el=document.createElement('div');el.className='track-row'+(i===0?' active':'');el.innerHTML='<span class="tr-n">'+(i+1)+'</span><span class="tr-name">'+t.name+'</span><span class="tr-dur">'+fmt(t.dur)+'</span>';el.addEventListener('click',function(){playTrack(i);});list.appendChild(el);});})();
+
+document.getElementById('playBtn').addEventListener('click',function(){on?pauseTrack():playTrack(cur);});
+document.getElementById('prevBtn').addEventListener('click',function(){var i=(cur-1+TRACKS.length)%TRACKS.length;on?playTrack(i):(cur=i,prog=0,updateUI());});
+document.getElementById('nextBtn').addEventListener('click',function(){var i=(cur+1)%TRACKS.length;on?playTrack(i):(cur=i,prog=0,updateUI());});
+document.getElementById('progBar').addEventListener('click',function(e){var r=this.getBoundingClientRect();prog=Math.round((e.clientX-r.left)/r.width*TRACKS[cur].dur);updateProg();});
+updateUI();
+
+function getTarget(){var now=new Date(),t=new Date(now);t.setHours(0,0,0,0);var d=(5-t.getDay()+7)%7||7;t.setDate(t.getDate()+d);return new Date(t.getTime()+6*3600000);}
 var dropT=getTarget();
-function tickCD(){
-  var diff=Math.max(0,dropT.getTime()-Date.now());
-  function p(n){return('0'+n).slice(-2);}
-  var dE=document.getElementById('cdD'),hE=document.getElementById('cdH'),mE=document.getElementById('cdM'),sE=document.getElementById('cdS');
-  if(dE)dE.textContent=p(Math.floor(diff/86400000));
-  if(hE)hE.textContent=p(Math.floor((diff%86400000)/3600000));
-  if(mE)mE.textContent=p(Math.floor((diff%3600000)/60000));
-  if(sE)sE.textContent=p(Math.floor((diff%60000)/1000));
-  if(diff<=0)dropT=getTarget();
-}
+function tickCD(){var diff=Math.max(0,dropT.getTime()-Date.now());function p(n){return('0'+n).slice(-2);}['cdD','cdH','cdM','cdS'].forEach(function(id,i){var el=document.getElementById(id);if(!el)return;var v=[Math.floor(diff/86400000),Math.floor((diff%86400000)/3600000),Math.floor((diff%3600000)/60000),Math.floor((diff%60000)/1000)];el.textContent=p(v[i]);});if(diff<=0)dropT=getTarget();}
 tickCD();setInterval(tickCD,1000);
 
-/* ── AMBIENT ── */
-var aCtx=null,aGain=null,ambOn=false;
-function buildAmb(){
-  if(aCtx)return;
-  try{
-    aCtx=new(window.AudioContext||window.webkitAudioContext)();
-    aGain=aCtx.createGain();aGain.gain.setValueAtTime(0,aCtx.currentTime);aGain.connect(aCtx.destination);
-    [[55,.06],[55.05,.03],[82.5,.015]].forEach(function(c){
-      var o=aCtx.createOscillator(),g=aCtx.createGain();
-      o.type='sine';o.frequency.value=c[0];g.gain.value=c[1];
-      o.connect(g);g.connect(aGain);o.start();
-    });
-  }catch(e){aCtx=null;}
-}
-function toggleAmb(){
-  buildAmb();if(!aCtx||!aGain)return;
-  var btn=document.getElementById('ambBtn');
-  ambOn=!ambOn;
-  var now=aCtx.currentTime;
-  aGain.gain.cancelScheduledValues(now);aGain.gain.setValueAtTime(aGain.gain.value,now);
-  if(ambOn){aCtx.resume();aGain.gain.linearRampToValueAtTime(.04,now+2);if(btn)btn.classList.remove('muted');}
-  else{aGain.gain.linearRampToValueAtTime(0,now+1.5);if(btn)btn.classList.add('muted');}
-}
+var ambCtx=null,ambG=null,ambOn=false;
+function buildAmb(){if(ambCtx)return;try{ambCtx=new(window.AudioContext||window.webkitAudioContext)();ambG=ambCtx.createGain();ambG.gain.setValueAtTime(0,ambCtx.currentTime);ambG.connect(ambCtx.destination);[[55,.055],[55.04,.025],[82.5,.012]].forEach(function(c){var o=ambCtx.createOscillator(),g=ambCtx.createGain();o.type='sine';o.frequency.value=c[0];g.gain.value=c[1];o.connect(g);g.connect(ambG);o.start();});}catch(e){ambCtx=null;}}
+function toggleAmb(){buildAmb();if(!ambCtx||!ambG)return;var btn=document.getElementById('ambBtn');ambOn=!ambOn;var now=ambCtx.currentTime;ambG.gain.cancelScheduledValues(now);ambG.gain.setValueAtTime(ambG.gain.value,now);if(ambOn){ambCtx.resume();ambG.gain.linearRampToValueAtTime(.038,now+2);if(btn)btn.classList.remove('muted');}else{ambG.gain.linearRampToValueAtTime(0,now+1.5);if(btn)btn.classList.add('muted');}}
 window.toggleAmb=toggleAmb;
 
 })();
