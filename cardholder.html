@@ -226,13 +226,17 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
 .trow.on .tname{color:#C8232B;}
 .tdur{font-size:.4rem;color:#222;font-weight:300;}
 
-/* ── 04 CONTENT ── */
-.feed { display:flex;flex-direction:column;gap:1px;background:#161616;border:1px solid #161616;max-width:480px; }
-.fi { background:#0A0A0A;padding:1rem 1.1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;transition:background .12s; }
-.fi:hover{background:#0E0E0E;}
-.fi-d{font-size:.52rem;letter-spacing:.2em;color:#2A2A2A;margin-bottom:.28rem;}
-.fi-t{font-size:clamp(1.1rem, 3.2vw, 1.8rem);font-weight:400;color:#EDEAE6;letter-spacing:.03em;}
-.fi-new{font-size:.36rem;letter-spacing:.18em;font-weight:600;color:#000;background:#C8232B;padding:.18rem .42rem;flex-shrink:0;}
+/* ── 04 DROPS ── */
+.drops { display:flex;flex-direction:column;max-width:520px;width:100%; }
+.drop-row { display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0;border-bottom:1px solid #111; }
+.drop-row:first-child { border-top:1px solid #111; }
+.drop-left { display:flex;flex-direction:column;gap:.22rem; }
+.drop-num { font-size:.38rem;letter-spacing:.22em;color:#2A2A2A;font-weight:300; }
+.drop-name { font-size:clamp(1.1rem, 3.2vw, 1.8rem);font-weight:400;color:#EDEAE6;letter-spacing:.03em;line-height:1.1; }
+.drop-date { font-size:.44rem;letter-spacing:.18em;color:#333;font-weight:300; }
+.drop-badge { font-size:.34rem;letter-spacing:.18em;font-weight:600;padding:.2rem .5rem;flex-shrink:0;white-space:nowrap; }
+.drop-badge.avail { color:#000;background:#C8232B; }
+.drop-badge.soon { color:#333;border:1px solid #1A1A1A; }
 
 /* ── 05 ADVANCE ── */
 .cd-hero {
@@ -497,17 +501,52 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
       <div id="trackList"></div>
     </div>
 
-    <!-- 04 CONTENT -->
+    <!-- 04 DROPS -->
     <div class="slide" style="overflow-y:auto;">
       <div class="sl-n">04</div>
-      <div class="pl-h">THE PAGE<br><span class="r">CHANGES.</span><br>YOU DON'T.</div>
-      <p class="pl-body">Tap in January. March is different. The portal updates while the world waits outside. <strong>Your card always opens something new.</strong></p>
-      <div class="feed">
-        <div class="fi"><div><div class="fi-d">Dec 2026</div><div class="fi-t">Cardholder Drop 03</div></div><div class="fi-new">NEW</div></div>
-        <div class="fi"><div><div class="fi-d">Nov 2026</div><div class="fi-t">Message from Dontae</div></div></div>
-        <div class="fi"><div><div class="fi-d">Oct 2026</div><div class="fi-t">Sessions Vol. 2</div></div></div>
-        <div class="fi"><div><div class="fi-d">Sep 2026</div><div class="fi-t">Cardholder Drop 02</div></div></div>
-        <div class="fi"><div><div class="fi-d">Aug 2026</div><div class="fi-t">Cardholder Drop 01</div></div></div>
+      <div class="pl-h">5 DROPS.<br><span class="r">CARDHOLDERS</span><br>ONLY.</div>
+      <p class="pl-body">Every release on this list is exclusive to the card. The public never sees it. <strong>This is what you paid for.</strong></p>
+      <div class="drops">
+        <div class="drop-row">
+          <div class="drop-left">
+            <div class="drop-num">DROP 01</div>
+            <div class="drop-name">Coming Soon</div>
+            <div class="drop-date">Date TBD</div>
+          </div>
+          <div class="drop-badge soon">SOON</div>
+        </div>
+        <div class="drop-row">
+          <div class="drop-left">
+            <div class="drop-num">DROP 02</div>
+            <div class="drop-name">Coming Soon</div>
+            <div class="drop-date">Date TBD</div>
+          </div>
+          <div class="drop-badge soon">SOON</div>
+        </div>
+        <div class="drop-row">
+          <div class="drop-left">
+            <div class="drop-num">DROP 03</div>
+            <div class="drop-name">Coming Soon</div>
+            <div class="drop-date">Date TBD</div>
+          </div>
+          <div class="drop-badge soon">SOON</div>
+        </div>
+        <div class="drop-row">
+          <div class="drop-left">
+            <div class="drop-num">DROP 04</div>
+            <div class="drop-name">Coming Soon</div>
+            <div class="drop-date">Date TBD</div>
+          </div>
+          <div class="drop-badge soon">SOON</div>
+        </div>
+        <div class="drop-row">
+          <div class="drop-left">
+            <div class="drop-num">DROP 05</div>
+            <div class="drop-name">Coming Soon</div>
+            <div class="drop-date">Date TBD</div>
+          </div>
+          <div class="drop-badge soon">SOON</div>
+        </div>
       </div>
     </div>
 
