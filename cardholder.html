@@ -450,10 +450,10 @@ header.pinned {
   overflow: hidden;
 }
 
-.alb-1 { background: linear-gradient(145deg,#0C0800,#181008); }
-.alb-2 { background: linear-gradient(145deg,#080808,#121212); }
-.alb-3 { background: linear-gradient(145deg,#100806,#1A0E06); }
-.alb-4 { background: linear-gradient(145deg,#060608,#0E0E14); }
+.alb-1 { background: linear-gradient(145deg,#060818,#0D1230); }
+.alb-2 { background: linear-gradient(145deg,#080808,#121224); }
+.alb-3 { background: linear-gradient(145deg,#060C1A,#0A1228); }
+.alb-4 { background: linear-gradient(145deg,#060608,#0C0E20); }
 
 .alb-info {
   position: absolute;
@@ -702,6 +702,294 @@ footer {
   color: var(--dim);
 }
 
+/* ── Scroll reveal ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1);
+}
+.reveal.revealed {
+  opacity: 1;
+  transform: none;
+}
+.reveal-delay-1 { transition-delay: .1s; }
+.reveal-delay-2 { transition-delay: .22s; }
+.reveal-delay-3 { transition-delay: .36s; }
+
+/* ── Music player ── */
+.player-section {
+  border-bottom: 1px solid var(--rule);
+  padding: clamp(3rem,7vw,8rem) clamp(1.5rem,5vw,4rem);
+}
+
+.player-wrap {
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.player-now {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 1.6rem;
+  border-bottom: 1px solid var(--rule);
+  background: rgba(35,71,200,.04);
+}
+
+.player-art {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  background: linear-gradient(145deg,#060818,#0D1230);
+  border: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Anton', sans-serif;
+  font-size: .6rem;
+  letter-spacing: .15em;
+  color: var(--blue);
+  position: relative;
+  overflow: hidden;
+}
+
+.player-art-spin {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1px solid rgba(35,71,200,.2);
+  opacity: 0;
+  transition: opacity .4s;
+}
+.player-art-spin.spinning {
+  opacity: 1;
+  animation: spin 8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.player-track-info { flex: 1; min-width: 0; }
+.player-track-name {
+  font-size: .88rem;
+  font-weight: 400;
+  color: var(--text);
+  letter-spacing: .04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player-track-sub {
+  font-size: .68rem;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--dim);
+  margin-top: .2rem;
+}
+
+.player-controls {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  flex-shrink: 0;
+}
+
+.ctrl-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--dim);
+  padding: .4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.ctrl-btn:hover, .ctrl-btn:active { color: var(--text); }
+.ctrl-btn.play-btn {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  color: var(--blue);
+  background: rgba(35,71,200,.08);
+}
+.ctrl-btn.play-btn:hover { background: rgba(35,71,200,.18); border-color: rgba(35,71,200,.4); }
+.ctrl-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.ctrl-btn.play-btn svg { width: 14px; height: 14px; }
+
+.player-progress {
+  padding: 0 1.6rem;
+  padding-top: 1rem;
+  padding-bottom: .6rem;
+}
+.progress-bar-wrap {
+  height: 2px;
+  background: var(--rule);
+  cursor: pointer;
+  position: relative;
+  touch-action: none;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--blue);
+  width: 0%;
+  transition: width .2s linear;
+  pointer-events: none;
+}
+.progress-times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: .5rem;
+  font-size: .58rem;
+  font-weight: 300;
+  color: var(--dim);
+  letter-spacing: .04em;
+  font-style: italic;
+}
+
+.player-track-list { padding: 0; }
+.player-track-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.6rem;
+  border-top: 1px solid var(--rule);
+  cursor: pointer;
+  transition: background .18s;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 54px;
+}
+.player-track-item:hover, .player-track-item:active { background: rgba(35,71,200,.06); }
+.player-track-item.active { background: rgba(35,71,200,.1); }
+.track-num {
+  font-size: .58rem;
+  font-weight: 300;
+  color: var(--dim);
+  width: 18px;
+  text-align: right;
+  flex-shrink: 0;
+}
+.player-track-item.active .track-num { color: var(--blue); }
+.track-name {
+  flex: 1;
+  font-size: .82rem;
+  font-weight: 300;
+  color: var(--text);
+  letter-spacing: .04em;
+}
+.player-track-item.active .track-name { color: var(--blue); }
+.track-dur {
+  font-size: .62rem;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--dim);
+}
+
+/* ── Drop countdown ── */
+.countdown-wrap {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  margin-top: 1.5rem;
+}
+.cd-unit {
+  background: var(--surface);
+  padding: 1.2rem .8rem;
+  text-align: center;
+}
+.cd-num {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2rem,8vw,3.5rem);
+  line-height: 1;
+  color: var(--blue);
+  letter-spacing: .04em;
+}
+.cd-label {
+  font-size: .5rem;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--dim);
+  letter-spacing: .12em;
+  margin-top: .4rem;
+}
+.cd-next-drop {
+  font-size: .68rem;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--dim);
+  margin-top: 1rem;
+  letter-spacing: .04em;
+}
+
+/* ── NFC tap ripple ── */
+.nfc-tap-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  display: block;
+  width: 100%;
+}
+
+.nfc-ripple-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  margin: 1.5rem auto;
+}
+.nfc-ripple-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid var(--blue);
+  opacity: 0;
+  animation: nfc-idle 3s ease-in-out infinite;
+}
+.nfc-ripple-ring:nth-child(1) { width: 80px; height: 80px; animation-delay: 0s; }
+.nfc-ripple-ring:nth-child(2) { width: 56px; height: 56px; animation-delay: .4s; }
+.nfc-ripple-ring:nth-child(3) { width: 32px; height: 32px; animation-delay: .8s; }
+
+@keyframes nfc-idle {
+  0%   { opacity: 0; transform: scale(.8); }
+  50%  { opacity: .35; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.15); }
+}
+
+.nfc-icon-center {
+  position: relative;
+  z-index: 1;
+  font-size: .5rem;
+  font-weight: 300;
+  letter-spacing: .2em;
+  color: var(--blue);
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.nfc-ripple-ring.burst {
+  animation: nfc-burst .6s ease-out forwards !important;
+}
+@keyframes nfc-burst {
+  0%   { opacity: .7; transform: scale(.8); }
+  100% { opacity: 0; transform: scale(2.2); }
+}
+
+.nfc-tap-hint {
+  font-size: .62rem;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--dim);
+  letter-spacing: .08em;
+  transition: color .3s;
+}
+.nfc-tap-btn:hover .nfc-tap-hint,
+.nfc-tap-btn:active .nfc-tap-hint { color: var(--text); }
+
 /* ── Audio ── */
 .audio-btn {
   position: fixed;
@@ -813,7 +1101,7 @@ footer {
 
   <!-- Pillar 1: Private access -->
   <div class="pillar">
-    <div class="pillar-left">
+    <div class="pillar-left reveal">
       <h3>No public link.<br><em>No password.</em><br>Just the card.</h3>
       <p>
         This page has no URL anyone can share, search for, or stumble across. It doesn't exist on the internet. It exists on your card. The chip encodes the only path in — which means every time you tap, you're the only person who can open what you're looking at.
@@ -823,8 +1111,16 @@ footer {
       <div style="width:100%;border:1px solid var(--rule);background:var(--surface);padding:2.5rem;text-align:center;position:relative;overflow:hidden;">
         <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Anton',sans-serif;font-size:9rem;color:transparent;-webkit-text-stroke:1px rgba(35,71,200,.06);line-height:1;pointer-events:none;user-select:none;" aria-hidden="true">NFC</div>
         <div style="position:relative;z-index:1;">
-          <div style="font-size:.7rem;font-weight:300;font-style:italic;color:var(--dim);letter-spacing:.06em;margin-bottom:.8rem;">Access method</div>
-          <div style="font-size:1.5rem;font-weight:300;color:var(--text);letter-spacing:.04em;margin-bottom:.5rem;">Tap the card</div>
+          <div style="font-size:.7rem;font-weight:300;font-style:italic;color:var(--dim);letter-spacing:.06em;margin-bottom:.3rem;">Access method</div>
+          <button class="nfc-tap-btn" id="nfcTapBtn" aria-label="Simulate NFC tap">
+            <div class="nfc-ripple-wrap" id="nfcRippleWrap">
+              <div class="nfc-ripple-ring" id="ring1"></div>
+              <div class="nfc-ripple-ring" id="ring2"></div>
+              <div class="nfc-ripple-ring" id="ring3"></div>
+              <div class="nfc-icon-center">NFC</div>
+            </div>
+            <div class="nfc-tap-hint">Tap to feel it</div>
+          </button>
           <div style="width:40px;height:1px;background:var(--blue);margin:1rem auto;"></div>
           <div style="font-size:.8rem;font-weight:300;font-style:italic;color:var(--dim);letter-spacing:.04em;">Nothing else works</div>
         </div>
@@ -832,12 +1128,51 @@ footer {
     </div>
   </div>
 
-  <!-- Pillar 2: Exclusive music -->
+  <!-- Music player section -->
+  <section class="player-section">
+    <div class="section-label reveal">Exclusive music</div>
+    <h2 style="font-size:clamp(2rem,5vw,3.5rem);font-weight:300;margin:.6rem 0 2rem;line-height:1.1;" class="reveal reveal-delay-1">Music that never<br><em style="color:var(--dim);">touched a stream.</em></h2>
+    <div class="player-wrap reveal reveal-delay-2">
+      <div class="player-now">
+        <div class="player-art" id="playerArt">
+          <div class="player-art-spin" id="artSpin"></div>
+          <span style="position:relative;z-index:1;">DARE</span>
+        </div>
+        <div class="player-track-info">
+          <div class="player-track-name" id="nowTrackName">Cardholder Vol. 1 — Intro</div>
+          <div class="player-track-sub">Card only · Dontae Amare</div>
+        </div>
+        <div class="player-controls">
+          <button class="ctrl-btn" id="prevBtn" aria-label="Previous">
+            <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+          </button>
+          <button class="ctrl-btn play-btn" id="playBtn" aria-label="Play / Pause">
+            <svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button class="ctrl-btn" id="nextBtn" aria-label="Next">
+            <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zm2-8.14 5.5 3.86L8 15.14V9.86zM16 6h2v12h-2z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="player-progress">
+        <div class="progress-bar-wrap" id="progressWrap" role="slider" aria-label="Seek">
+          <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-times">
+          <span id="timeCurrent">0:00</span>
+          <span id="timeDuration">—</span>
+        </div>
+      </div>
+      <div class="player-track-list" id="trackList"></div>
+    </div>
+  </section>
+
+  <!-- Pillar 2: Exclusive music (now condensed, player above handles the detail) -->
   <div class="pillar reversed">
-    <div class="pillar-left">
-      <h3>Music that never<br><em>touched a stream.</em></h3>
+    <div class="pillar-left reveal">
+      <h3>Records made<br><em>for one audience.</em></h3>
       <p>
-        Records made for cardholders only. Not on Spotify, Apple Music, or anywhere else — and they're not going there. These exist exclusively in this portal. Tap in, listen. That's the only way they're available.
+        Not on Spotify, Apple Music, or anywhere else — and they're not going there. These exist exclusively in this portal. Tap in, listen. That's the only way they're available.
       </p>
     </div>
     <div class="pillar-visual">
@@ -872,7 +1207,7 @@ footer {
 
   <!-- Pillar 3: Living content -->
   <div class="pillar">
-    <div class="pillar-left">
+    <div class="pillar-left reveal">
       <h3>Tap in January.<br><em>Tap in March.</em><br>March is different.</h3>
       <p>
         This page doesn't sit still. New music, new messages, new drops — the portal updates continuously. Your card always opens something worth opening.
@@ -911,7 +1246,7 @@ footer {
 
   <!-- Pillar 4: First on every drop -->
   <div class="pillar reversed">
-    <div class="pillar-left">
+    <div class="pillar-left reveal">
       <h3>Every drop.<br><em>Cardholders first.</em></h3>
       <p>
         Every future DARE release — music, merch, product — cardholders find out first and get a 48-hour window to move before anyone else sees it. Not a newsletter. Not a notification. The card opens it before the world knows it exists.
@@ -923,13 +1258,21 @@ footer {
         <div class="drop-label-top">Your window</div>
         <div class="drop-hours">48</div>
         <div class="drop-label-bot">hours before the public</div>
+        <div style="width:40px;height:1px;background:rgba(35,71,200,.3);margin:1.5rem auto 0;"></div>
+        <div class="cd-next-drop">Next cardholder drop</div>
+        <div class="countdown-wrap" id="cdWrap">
+          <div class="cd-unit"><div class="cd-num" id="cdDays">00</div><div class="cd-label">days</div></div>
+          <div class="cd-unit"><div class="cd-num" id="cdHours">00</div><div class="cd-label">hrs</div></div>
+          <div class="cd-unit"><div class="cd-num" id="cdMins">00</div><div class="cd-label">min</div></div>
+          <div class="cd-unit"><div class="cd-num" id="cdSecs">00</div><div class="cd-label">sec</div></div>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- Pillar 5: Lifetime merch -->
   <div class="pillar">
-    <div class="pillar-left">
+    <div class="pillar-left reveal">
       <h3>Cardholder pricing.<br><em>Every drop.<br>Forever.</em></h3>
       <p>
         Not a one-time code. Not a seasonal sale. Every DARE release, every piece — cardholders pay less. For as long as DARE puts product out, your card discounts it.
@@ -996,12 +1339,12 @@ footer {
 (function(){
 'use strict';
 
+/* ── Entrance ── */
 var enterBtn = document.getElementById('enterBtn');
 if (enterBtn) {
   enterBtn.addEventListener('click', enter);
   enterBtn.addEventListener('touchend', function(e){ e.preventDefault(); enter(); });
 }
-
 function enter() {
   var ent = document.getElementById('entrance');
   var main = document.getElementById('main');
@@ -1011,26 +1354,26 @@ function enter() {
   main.classList.add('visible');
 }
 
+/* ── Header pin ── */
 window.addEventListener('scroll', function(){
   var hdr = document.getElementById('hdr');
   if (hdr) hdr.classList.toggle('pinned', window.scrollY > 50);
 }, { passive: true });
 
+/* ── Card tilt + sheen ── */
 var card = document.getElementById('dCard');
 var sheen = document.getElementById('cardSheen');
 var cRect = null, raf = null, lx = 0, ly = 0;
-
 function applyTilt(x, y) {
   if (!cRect || !card) return;
   var dx = (x - cRect.left - cRect.width / 2) / (cRect.width / 2);
   var dy = (y - cRect.top - cRect.height / 2) / (cRect.height / 2);
-  card.style.transform = 'rotateY(' + (dx * 12) + 'deg) rotateX(' + (-dy * 7) + 'deg) scale(1.02)';
+  card.style.transform = 'rotateY(' + (dx * 14) + 'deg) rotateX(' + (-dy * 8) + 'deg) scale(1.03)';
   if (sheen) {
     sheen.style.setProperty('--sx', ((x - cRect.left) / cRect.width * 100).toFixed(1) + '%');
     sheen.style.setProperty('--sy', ((y - cRect.top) / cRect.height * 100).toFixed(1) + '%');
   }
 }
-
 if (card) {
   card.addEventListener('mouseenter', function(){ cRect = card.getBoundingClientRect(); });
   card.addEventListener('mousemove', function(e){
@@ -1040,7 +1383,22 @@ if (card) {
   });
   card.addEventListener('mouseleave', function(){
     if (raf) cancelAnimationFrame(raf);
+    card.style.transition = 'transform .5s cubic-bezier(.16,1,.3,1)';
     card.style.transform = '';
+    setTimeout(function(){ if(card) card.style.transition = ''; }, 500);
+  });
+  card.addEventListener('click', function() {
+    // NFC-style tap pulse on card click
+    card.style.transition = 'transform .12s ease';
+    card.style.transform = 'scale(0.97)';
+    setTimeout(function(){
+      card.style.transform = 'scale(1.04)';
+      setTimeout(function(){
+        card.style.transition = 'transform .4s cubic-bezier(.16,1,.3,1)';
+        card.style.transform = '';
+        setTimeout(function(){ card.style.transition = ''; }, 400);
+      }, 100);
+    }, 100);
   });
   card.addEventListener('touchmove', function(e){
     var t = e.touches[0];
@@ -1048,11 +1406,262 @@ if (card) {
     cRect = card.getBoundingClientRect();
     applyTilt(t.clientX, t.clientY);
   }, { passive: true });
-  card.addEventListener('touchend', function(){ card.style.transform = ''; });
+  card.addEventListener('touchend', function(){
+    card.style.transition = 'transform .4s cubic-bezier(.16,1,.3,1)';
+    card.style.transform = '';
+    setTimeout(function(){ if(card) card.style.transition = ''; }, 400);
+  });
 }
 
-var aCtx = null, gainNode = null, audioOn = false;
+/* ── NFC tap ripple ── */
+var nfcBtn = document.getElementById('nfcTapBtn');
+if (nfcBtn) {
+  nfcBtn.addEventListener('click', triggerNFC);
+  nfcBtn.addEventListener('touchend', function(e){ e.preventDefault(); triggerNFC(); });
+}
+var nfcCooldown = false;
+function triggerNFC() {
+  if (nfcCooldown) return;
+  nfcCooldown = true;
+  var rings = [document.getElementById('ring1'), document.getElementById('ring2'), document.getElementById('ring3')];
+  rings.forEach(function(r, i) {
+    if (!r) return;
+    r.classList.add('burst');
+    setTimeout(function(){ r.classList.remove('burst'); }, 700);
+  });
+  // Haptic if available
+  try { if (navigator.vibrate) navigator.vibrate([40, 30, 20]); } catch(e){}
+  setTimeout(function(){ nfcCooldown = false; }, 800);
+}
 
+/* ── Scroll reveal ── */
+var revealEls = [];
+function initReveal() {
+  revealEls = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  checkReveal();
+}
+function checkReveal() {
+  var wh = window.innerHeight;
+  revealEls.forEach(function(el) {
+    if (el.classList.contains('revealed')) return;
+    var rect = el.getBoundingClientRect();
+    if (rect.top < wh * 0.9) el.classList.add('revealed');
+  });
+}
+window.addEventListener('scroll', checkReveal, { passive: true });
+// Init after entrance (delay so they don't all fire at load)
+setTimeout(initReveal, 2000);
+
+/* ── Music player (Web Audio synth — simulates cardholder tracks) ── */
+var TRACKS = [
+  { name: 'Intro', album: 'Cardholder Vol. 1', dur: 142 },
+  { name: 'Still Here', album: 'Cardholder Vol. 1', dur: 198 },
+  { name: 'Private Frequency', album: 'Cardholder Vol. 1', dur: 217 },
+  { name: 'The Weight of the Card', album: 'Sessions', dur: 183 },
+  { name: 'Before the World Knew', album: 'Sessions', dur: 254 },
+  { name: 'Lifetime (For Cardholders)', album: 'Unreleased', dur: 176 },
+];
+
+var pCtx = null, pGain = null, pOscs = [], playerOn = false;
+var currentTrack = 0, trackProgress = 0, trackInterval = null;
+
+function buildPlayer() {
+  if (pCtx) return;
+  try {
+    pCtx = new (window.AudioContext || window.webkitAudioContext)();
+    pGain = pCtx.createGain();
+    pGain.gain.setValueAtTime(0, pCtx.currentTime);
+    pGain.connect(pCtx.destination);
+  } catch(e) { pCtx = null; }
+}
+
+function playTrack(idx) {
+  buildPlayer();
+  if (!pCtx || !pGain) return;
+  currentTrack = idx;
+  trackProgress = 0;
+  updateTrackUI();
+  startProgressTick();
+  // Build a minimal synth tone per track (pitch varies by idx)
+  stopOscs();
+  var freqs = [[55,82.5,110],[60,90,120],[52,78,104],[58,87,116],[65,97.5,130],[50,75,100]];
+  var f = freqs[idx % freqs.length];
+  pCtx.resume();
+  var now = pCtx.currentTime;
+  pGain.gain.cancelScheduledValues(now);
+  pGain.gain.setValueAtTime(pGain.gain.value, now);
+  pGain.gain.linearRampToValueAtTime(.035, now + 1.5);
+  f.forEach(function(freq, i) {
+    var o = pCtx.createOscillator();
+    var g = pCtx.createGain();
+    o.type = i === 0 ? 'sine' : 'triangle';
+    o.frequency.value = freq;
+    g.gain.value = i === 0 ? .06 : .02;
+    o.connect(g); g.connect(pGain);
+    o.start();
+    pOscs.push(o);
+  });
+  playerOn = true;
+  updatePlayBtn(true);
+  document.getElementById('artSpin') && document.getElementById('artSpin').classList.add('spinning');
+}
+
+function stopOscs() {
+  pOscs.forEach(function(o){ try{ o.stop(); }catch(e){} });
+  pOscs = [];
+}
+
+function pausePlayer() {
+  if (!pCtx || !pGain) return;
+  var now = pCtx.currentTime;
+  pGain.gain.cancelScheduledValues(now);
+  pGain.gain.setValueAtTime(pGain.gain.value, now);
+  pGain.gain.linearRampToValueAtTime(0, now + .4);
+  setTimeout(function(){ stopOscs(); }, 450);
+  playerOn = false;
+  clearInterval(trackInterval);
+  updatePlayBtn(false);
+  document.getElementById('artSpin') && document.getElementById('artSpin').classList.remove('spinning');
+}
+
+function startProgressTick() {
+  clearInterval(trackInterval);
+  trackInterval = setInterval(function(){
+    var dur = TRACKS[currentTrack].dur;
+    trackProgress += 1;
+    if (trackProgress >= dur) {
+      // Auto-advance
+      var next = (currentTrack + 1) % TRACKS.length;
+      playTrack(next);
+      return;
+    }
+    updateProgressUI();
+  }, 1000);
+}
+
+function updateTrackUI() {
+  var t = TRACKS[currentTrack];
+  var nameEl = document.getElementById('nowTrackName');
+  if (nameEl) nameEl.textContent = t.album + ' — ' + t.name;
+  var durEl = document.getElementById('timeDuration');
+  if (durEl) durEl.textContent = fmtTime(t.dur);
+  updateProgressUI();
+  // Highlight active track in list
+  var items = document.querySelectorAll('.player-track-item');
+  items.forEach(function(el, i){ el.classList.toggle('active', i === currentTrack); });
+}
+
+function updateProgressUI() {
+  var dur = TRACKS[currentTrack].dur;
+  var pct = (trackProgress / dur * 100).toFixed(2);
+  var fill = document.getElementById('progressFill');
+  if (fill) fill.style.width = pct + '%';
+  var cur = document.getElementById('timeCurrent');
+  if (cur) cur.textContent = fmtTime(trackProgress);
+}
+
+function updatePlayBtn(playing) {
+  var icon = document.getElementById('playIcon');
+  if (!icon) return;
+  icon.setAttribute('d', playing
+    ? 'M6 19h4V5H6v14zm8-14v14h4V5h-4z'  // pause
+    : 'M8 5v14l11-7z');                   // play
+}
+
+function fmtTime(s) {
+  return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+}
+
+// Build track list
+(function buildTrackList(){
+  var list = document.getElementById('trackList');
+  if (!list) return;
+  TRACKS.forEach(function(t, i) {
+    var item = document.createElement('div');
+    item.className = 'player-track-item' + (i === 0 ? ' active' : '');
+    item.innerHTML = '<span class="track-num">' + (i + 1) + '</span>' +
+      '<span class="track-name">' + t.name + '</span>' +
+      '<span class="track-dur">' + fmtTime(t.dur) + '</span>';
+    item.addEventListener('click', function(){ playTrack(i); });
+    item.addEventListener('touchend', function(e){ e.preventDefault(); playTrack(i); });
+    list.appendChild(item);
+  });
+})();
+
+// Play / pause button
+var playBtn = document.getElementById('playBtn');
+if (playBtn) {
+  playBtn.addEventListener('click', function(){
+    if (playerOn) { pausePlayer(); } else { playTrack(currentTrack); }
+  });
+}
+
+// Prev / next
+var prevBtn = document.getElementById('prevBtn');
+if (prevBtn) prevBtn.addEventListener('click', function(){
+  var idx = (currentTrack - 1 + TRACKS.length) % TRACKS.length;
+  if (playerOn) { playTrack(idx); } else { currentTrack = idx; trackProgress = 0; updateTrackUI(); }
+});
+var nextBtn = document.getElementById('nextBtn');
+if (nextBtn) nextBtn.addEventListener('click', function(){
+  var idx = (currentTrack + 1) % TRACKS.length;
+  if (playerOn) { playTrack(idx); } else { currentTrack = idx; trackProgress = 0; updateTrackUI(); }
+});
+
+// Progress bar seek
+var progressWrap = document.getElementById('progressWrap');
+if (progressWrap) {
+  progressWrap.addEventListener('click', function(e){
+    var rect = progressWrap.getBoundingClientRect();
+    var pct = (e.clientX - rect.left) / rect.width;
+    trackProgress = Math.round(pct * TRACKS[currentTrack].dur);
+    updateProgressUI();
+  });
+}
+
+// Init track UI
+updateTrackUI();
+
+/* ── Drop countdown ── */
+// Target: next Wednesday midnight CT (simulates a weekly drop schedule)
+function getNextDropTarget() {
+  var now = new Date();
+  // Find next Friday at midnight CT (UTC-6)
+  var target = new Date(now);
+  target.setHours(0, 0, 0, 0);
+  var day = target.getDay(); // 0=Sun
+  var daysUntilFri = (5 - day + 7) % 7 || 7;
+  target.setDate(target.getDate() + daysUntilFri);
+  // Add CT offset: midnight local = 6am UTC
+  target = new Date(target.getTime() + 6 * 3600 * 1000);
+  return target;
+}
+
+var dropTarget = getNextDropTarget();
+
+function tickCountdown() {
+  var now = Date.now();
+  var diff = Math.max(0, dropTarget.getTime() - now);
+  var days  = Math.floor(diff / 86400000);
+  var hours = Math.floor((diff % 86400000) / 3600000);
+  var mins  = Math.floor((diff % 3600000) / 60000);
+  var secs  = Math.floor((diff % 60000) / 1000);
+  function pad(n){ return ('0' + n).slice(-2); }
+  var dEl = document.getElementById('cdDays');
+  var hEl = document.getElementById('cdHours');
+  var mEl = document.getElementById('cdMins');
+  var sEl = document.getElementById('cdSecs');
+  if (dEl) dEl.textContent = pad(days);
+  if (hEl) hEl.textContent = pad(hours);
+  if (mEl) mEl.textContent = pad(mins);
+  if (sEl) sEl.textContent = pad(secs);
+  if (diff <= 0) { dropTarget = getNextDropTarget(); }
+}
+tickCountdown();
+setInterval(tickCountdown, 1000);
+
+/* ── Ambient drone (unchanged) ── */
+var aCtx = null, gainNode = null, audioOn = false;
 function buildAudio() {
   if (aCtx) return;
   try {
@@ -1072,7 +1681,6 @@ function buildAudio() {
     });
   } catch(e) { aCtx = null; }
 }
-
 function toggleAudio() {
   buildAudio();
   if (!aCtx || !gainNode) return;
@@ -1090,7 +1698,6 @@ function toggleAudio() {
     if (btn) btn.classList.add('muted');
   }
 }
-
 window.toggleAudio = toggleAudio;
 
 })();
