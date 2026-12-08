@@ -353,146 +353,215 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
 /* ── MP3 PLAYER HUD ── */
 #mhud {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 500;
-  height: 220px;
-  background: #060606;
-  border-top: 2px solid #1A1A1A;
+  height: 260px;
+  background: #050505;
+  border-top: 1px solid #1C1C1C;
   display: grid;
-  grid-template-columns: 180px 1fr;
-  grid-template-rows: 1fr 36px 52px;
+  grid-template-columns: 220px 1fr;
+  grid-template-rows: 1fr 44px 60px;
   grid-template-areas:
     "left  right"
     "left  prog"
     "left  ctrls";
   transform: translateY(100%);
   transition: transform .45s cubic-bezier(.16,1,.3,1);
+  box-shadow: 0 -20px 60px rgba(0,0,0,.8);
 }
 #mhud.up { transform: translateY(0); }
 
 /* LEFT — art + track info */
 #mhud-left {
   grid-area: left;
-  background: #040404;
-  border-right: 1px solid #161616;
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  gap: .9rem; padding: 1.2rem;
+  background: #030303;
+  border-right: 1px solid #141414;
+  display: flex; flex-direction: row;
+  align-items: center;
+  gap: .9rem; padding: 1rem 1.1rem;
   position: relative; overflow: hidden;
 }
 /* art block */
 #mhud-art {
-  width: 72px; height: 72px; flex-shrink: 0;
-  background: #0A0A0A; border: 1px solid #1C1C1C;
+  width: 80px; height: 80px; flex-shrink: 0;
+  background: #0A0A0A;
+  border: 1px solid #1A1A1A;
   display: flex; align-items: center; justify-content: center;
   position: relative; overflow: hidden;
 }
+/* animated gradient wash behind DARE label */
+#mhud-art::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, #0d0d0d 0%, #1a0505 50%, #0d0d0d 100%);
+  background-size: 200% 200%;
+  animation: artWash 4s ease-in-out infinite;
+  opacity: 0; transition: opacity .5s;
+}
+#mhud-art.playing::before { opacity: 1; }
+@keyframes artWash {
+  0%,100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
 #mhud-art-label {
-  font-family: 'Anton', sans-serif; font-size: .44rem;
-  letter-spacing: .14em; color: #C8232B; position: relative; z-index: 1;
+  font-family: 'Anton', sans-serif; font-size: .52rem;
+  letter-spacing: .18em; color: #C8232B; position: relative; z-index: 1;
 }
 #mhud-art-ring {
-  position: absolute; inset: 10px; border-radius: 50%;
-  border: 1px solid rgba(200,35,43,.15); opacity: 0; transition: opacity .4s;
+  position: absolute; inset: 12px; border-radius: 50%;
+  border: 1px solid rgba(200,35,43,.2); opacity: 0; transition: opacity .4s;
 }
-#mhud-art-ring.on { opacity: 1; animation: spin 8s linear infinite; }
-/* track details */
-#mhud-left-info { width: 100%; text-align: center; }
+#mhud-art-ring.on { opacity: 1; animation: spin 6s linear infinite; }
+/* track details — right of art */
+#mhud-left-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .3rem; }
 #mhud-tnum {
-  font-size: .36rem; letter-spacing: .22em; color: #C8232B; margin-bottom: .4rem;
+  font-size: .34rem; letter-spacing: .24em; color: #C8232B;
 }
 #mhud-scroll-wrap {
   overflow: hidden; width: 100%;
 }
 #mhud-scroll-inner {
   display: inline-block; white-space: nowrap;
-  font-family: 'Anton', sans-serif; font-size: .9rem; letter-spacing: .05em;
+  font-family: 'Anton', sans-serif; font-size: 1.05rem; letter-spacing: .04em;
   color: #EDEAE6; will-change: transform;
 }
 #mhud-album-line {
-  font-size: .36rem; letter-spacing: .16em; color: #2A2A2A;
-  font-weight: 300; margin-top: .3rem;
+  font-size: .38rem; letter-spacing: .14em; color: #3A3A3A;
+  font-weight: 300;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* volume row */
+#mhud-vol-row {
+  display: flex; align-items: center; gap: .5rem; margin-top: .2rem;
+}
+#mhud-vol-ico { color: #333; flex-shrink: 0; }
+#mhud-vol-ico svg { width: 11px; height: 11px; fill: currentColor; display: block; }
+#mhud-vol {
+  flex: 1; -webkit-appearance: none; appearance: none;
+  height: 2px; background: #1C1C1C; border-radius: 1px; outline: none; cursor: pointer;
+}
+#mhud-vol::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 10px; height: 10px; border-radius: 50%;
+  background: #C8232B; cursor: pointer; transition: transform .1s;
+}
+#mhud-vol::-webkit-slider-thumb:hover { transform: scale(1.3); }
+#mhud-vol::-moz-range-thumb {
+  width: 10px; height: 10px; border-radius: 50%; border: none;
+  background: #C8232B; cursor: pointer;
 }
 
 /* RIGHT — visualizer */
 #mhud-viz-wrap {
   grid-area: right;
   position: relative; display: flex; align-items: center; justify-content: center;
-  min-height: 0; border-bottom: 1px solid #111; overflow: hidden;
+  min-height: 0; border-bottom: 1px solid #0E0E0E; overflow: hidden;
+  background: #030303;
 }
 #mhud-viz {
   display: block; width: 100%; height: 100%; min-height: 0;
 }
 #mhud-idle {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  font-size: .38rem; letter-spacing: .22em; color: #242424; pointer-events: none;
-  transition: opacity .3s;
+  font-size: .36rem; letter-spacing: .28em; color: #1C1C1C; pointer-events: none;
+  transition: opacity .4s;
 }
 #mhud-idle.hidden { opacity: 0; }
 
 /* PROG row */
 #mhud-prog-row {
   grid-area: prog;
-  display: flex; align-items: center; gap: .8rem;
-  padding: 0 1.2rem; border-top: 1px solid #0E0E0E;
-  background: #060606;
+  display: flex; align-items: center; gap: .9rem;
+  padding: 0 1.2rem; border-top: 1px solid #0C0C0C;
+  background: #040404;
 }
 #mhud-bar {
-  flex: 1; height: 2px; background: #161616;
-  cursor: pointer; position: relative;
+  flex: 1; height: 3px; background: #111;
+  cursor: pointer; position: relative; border-radius: 2px;
 }
-#mhud-bar:hover { height: 4px; }
-#mhud-bar-fill { height: 100%; background: #C8232B; width: 0%; transition: width .18s linear; }
-#mhud-time { font-size: .38rem; letter-spacing: .08em; color: #2A2A2A; white-space: nowrap; flex-shrink: 0; }
+#mhud-bar-track {
+  position: absolute; inset: -6px 0;
+}
+#mhud-bar-fill {
+  height: 100%; background: #C8232B; width: 0%;
+  border-radius: 2px; position: relative;
+  transition: width .18s linear;
+}
+#mhud-bar-fill::after {
+  content: ''; position: absolute; right: -4px; top: 50%;
+  transform: translateY(-50%);
+  width: 9px; height: 9px; border-radius: 50%;
+  background: #C8232B;
+  opacity: 0; transition: opacity .15s;
+}
+#mhud-bar:hover #mhud-bar-fill::after { opacity: 1; }
+#mhud-time { font-size: .38rem; letter-spacing: .06em; color: #333; white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
 
 /* CONTROLS row */
 #mhud-ctrls {
   grid-area: ctrls;
   display: flex; align-items: stretch;
-  border-top: 1px solid #111;
+  border-top: 1px solid #0C0C0C;
+  background: #040404;
 }
 .hcb {
   background: none; border: none; cursor: pointer;
-  color: #333; display: flex; align-items: center; justify-content: center;
+  color: #2A2A2A; display: flex; align-items: center; justify-content: center;
   flex: 1; transition: color .12s, background .12s;
   -webkit-tap-highlight-color: transparent;
+  min-height: 44px;
 }
-.hcb:hover { color: #EDEAE6; background: rgba(255,255,255,.03); }
+.hcb:hover { color: #EDEAE6; background: rgba(255,255,255,.025); }
+.hcb.active { color: #C8232B; }
 .hcb svg { fill: currentColor; }
-.hcb.hprev svg, .hcb.hnext svg { width: 16px; height: 16px; }
-.hcb.hshuf svg, .hcb.hrep svg { width: 12px; height: 12px; }
-/* play button — contained circle on dark field */
+.hcb.hprev svg, .hcb.hnext svg { width: 18px; height: 18px; }
+.hcb.hshuf svg, .hcb.hrep svg  { width: 13px; height: 13px; }
+/* play button */
 .hcb.hplay {
-  flex: 1.6; background: #0A0A0A; color: #EDEAE6;
-  border-left: 1px solid #0A0A0A; border-right: 1px solid #0A0A0A;
+  flex: 1.8; color: #EDEAE6;
   transition: background .12s; position: relative;
 }
 .hcb.hplay::after {
   content: ''; position: absolute;
-  width: 36px; height: 36px; border-radius: 50%;
+  width: 42px; height: 42px; border-radius: 50%;
   background: #C8232B;
   left: 50%; top: 50%; transform: translate(-50%,-50%);
-  transition: background .12s;
+  transition: background .12s, box-shadow .12s;
 }
-.hcb.hplay:hover::after { background: #E0353D; }
-.hcb.hplay svg { width: 13px; height: 13px; position: relative; z-index: 1; }
-/* dividers between buttons */
-.hcb + .hcb { border-left: 1px solid #0E0E0E; }
-.hcb.hplay + .hcb { border-left: 1px solid #0A0A0A; }
+.hcb.hplay:hover::after { background: #E0353D; box-shadow: 0 0 20px rgba(200,35,43,.4); }
+.hcb.hplay svg { width: 15px; height: 15px; position: relative; z-index: 1; }
+/* dividers */
+.hcb + .hcb { border-left: 1px solid #0C0C0C; }
 
 /* HUD close tab */
 #mhud-close {
-  position: absolute; top: -22px; right: 1.4rem;
-  height: 22px; padding: 0 .9rem;
-  background: #060606; border: 1px solid #1A1A1A; border-bottom: none;
+  position: absolute; top: -24px; right: 1.4rem;
+  height: 24px; padding: 0 1rem;
+  background: #050505; border: 1px solid #1C1C1C; border-bottom: none;
   color: #2A2A2A; font-family: 'Barlow Condensed', sans-serif;
-  font-size: .38rem; letter-spacing: .22em; font-weight: 300;
-  cursor: pointer; display: flex; align-items: center; gap: .4rem;
+  font-size: .36rem; letter-spacing: .24em; font-weight: 300;
+  cursor: pointer; display: flex; align-items: center; gap: .5rem;
   transition: color .15s, border-color .15s;
   -webkit-tap-highlight-color: transparent;
 }
-#mhud-close:hover { color: #666; border-color: #2A2A2A; }
+#mhud-close:hover { color: #555; border-color: #2A2A2A; }
 #mhud:not(.up) #mhud-close { display: none; }
 #mhud-close svg { width: 7px; height: 7px; fill: currentColor; flex-shrink: 0; }
+
+/* now-playing strip above tracklist */
+#now-playing-bar {
+  display: flex; align-items: center; gap: .7rem;
+  padding: .6rem .85rem; border: 1px solid #0D0D0D;
+  border-bottom: 2px solid #C8232B; max-width: 480px;
+  margin-bottom: .5rem;
+  opacity: 0; transition: opacity .3s;
+}
+#now-playing-bar.on { opacity: 1; }
+#np-pulse { width: 5px; height: 5px; border-radius: 50%; background: #C8232B; flex-shrink: 0; animation: pulse 1.4s ease-in-out infinite; }
+#np-label { font-size: .36rem; letter-spacing: .22em; color: #C8232B; flex-shrink: 0; }
+#np-track { flex: 1; font-size: clamp(1rem, 3vw, 1.4rem); color: #EDEAE6; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#np-mini-bar { width: 60px; height: 2px; background: #161616; flex-shrink: 0; border-radius: 1px; overflow: hidden; }
+#np-mini-fill { height: 100%; background: #C8232B; width: 0%; transition: width .18s linear; }
+
+/* album group label in tracklist */
+.album-group { font-size: .36rem; letter-spacing: .28em; color: #1C1C1C; font-weight: 300; padding: .8rem .85rem .4rem; max-width: 480px; }
 
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
@@ -544,7 +613,12 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
       <div class="sl-n">03</div>
       <div class="music-eyebrow">NOT ON ANY STREAM.</div>
       <div class="music-sub">Not Spotify. Not Apple Music. Not anywhere. <strong>Here only.</strong></div>
-      <div class="tracklist-label">TAP A TRACK</div>
+      <div id="now-playing-bar">
+        <div id="np-pulse"></div>
+        <div id="np-label">NOW PLAYING</div>
+        <div id="np-track">—</div>
+        <div id="np-mini-bar"><div id="np-mini-fill"></div></div>
+      </div>
       <div id="trackList"></div>
     </div>
 
@@ -647,7 +721,7 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
     <svg viewBox="0 0 10 10"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg>
     CLOSE
   </button>
-  <!-- LEFT: art + info -->
+  <!-- LEFT: art + info side by side -->
   <div id="mhud-left">
     <div id="mhud-art">
       <div id="mhud-art-ring"></div>
@@ -657,6 +731,10 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
       <div id="mhud-tnum">01 / 06</div>
       <div id="mhud-scroll-wrap"><span id="mhud-scroll-inner">—</span></div>
       <div id="mhud-album-line">—</div>
+      <div id="mhud-vol-row">
+        <span id="mhud-vol-ico"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg></span>
+        <input type="range" id="mhud-vol" min="0" max="100" value="80">
+      </div>
     </div>
   </div>
   <!-- RIGHT: visualizer -->
@@ -666,24 +744,27 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
   </div>
   <!-- PROGRESS -->
   <div id="mhud-prog-row">
-    <div id="mhud-bar"><div id="mhud-bar-fill"></div></div>
+    <div id="mhud-bar">
+      <div id="mhud-bar-track"></div>
+      <div id="mhud-bar-fill"></div>
+    </div>
     <div id="mhud-time">0:00 / 0:00</div>
   </div>
   <!-- CONTROLS -->
   <div id="mhud-ctrls">
-    <button class="hcb hshuf" id="hshuf" title="Shuffle">
+    <button class="hcb hshuf" id="hshuf" title="Shuffle (S)">
       <svg viewBox="0 0 24 24"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
     </button>
-    <button class="hcb hprev" id="hprev">
+    <button class="hcb hprev" id="hprev" title="Previous (←)">
       <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
     </button>
-    <button class="hcb hplay" id="hplay">
+    <button class="hcb hplay" id="hplay" title="Play/Pause (Space)">
       <svg viewBox="0 0 24 24" id="hIco"><path d="M8 5v14l11-7z"/></svg>
     </button>
-    <button class="hcb hnext" id="hnext">
+    <button class="hcb hnext" id="hnext" title="Next (→)">
       <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zm2-8.14 5.5 3.86L8 15.14V9.86zM16 6h2v12h-2z"/></svg>
     </button>
-    <button class="hcb hrep" id="hrep" title="Repeat">
+    <button class="hcb hrep" id="hrep" title="Repeat (R)">
       <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
     </button>
   </div>
@@ -751,24 +832,29 @@ document.addEventListener('keydown',function(e){
 
 /* MUSIC */
 var TRACKS=[
-  {name:'Intro',album:'Cardholder Vol. 1',dur:142},
-  {name:'Still Here',album:'Cardholder Vol. 1',dur:198},
-  {name:'Private Frequency',album:'Cardholder Vol. 1',dur:217},
-  {name:'The Weight of the Card',album:'Sessions',dur:183},
-  {name:'Before the World Knew',album:'Sessions',dur:254},
-  {name:'Lifetime (For Cardholders)',album:'Unreleased',dur:176},
+  {name:'Intro',              album:'Cardholder Vol. 1', dur:142, freqs:[55,110,165,220],   types:['sine','triangle','sine','triangle']},
+  {name:'Still Here',         album:'Cardholder Vol. 1', dur:198, freqs:[60,90,120,180],    types:['triangle','sine','triangle','sine']},
+  {name:'Private Frequency',  album:'Cardholder Vol. 1', dur:217, freqs:[52,78,104,156],    types:['sine','sine','triangle','triangle']},
+  {name:'The Weight of the Card', album:'Sessions',      dur:183, freqs:[44,66,88,132],     types:['triangle','sine','sine','triangle']},
+  {name:'Before the World Knew',  album:'Sessions',      dur:254, freqs:[65,97,130,195],    types:['sine','triangle','triangle','sine']},
+  {name:'Lifetime (For Cardholders)', album:'Unreleased',dur:176, freqs:[50,75,100,150],    types:['triangle','triangle','sine','sine']},
 ];
-var aC=null,aG=null,aN=null,oscs=[],playing=false,shuffled=false,repeat=false,pcur=0,prg=0,ti=null;
-var vizRaf=null,vizBuf=null,scrollRaf=null,scrollPos=0,scrollPaused=0;
+var ALBUMS = ['Cardholder Vol. 1','Sessions','Unreleased'];
+
+var aC=null,aG=null,aN=null,aFilter=null,oscs=[],playing=false,shuffled=false,repeat=false,pcur=0,prg=0,ti=null;
+var vizRaf=null,vizBuf=null,peakHold=[],scrollRaf=null,scrollPos=0,scrollPaused=0;
+var volLevel=0.8;
 
 function mkCtx(){
   if(aC)return;
   try{
     aC=new(window.AudioContext||window.webkitAudioContext)();
-    aG=aC.createGain();aG.gain.setValueAtTime(0,aC.currentTime);
-    aN=aC.createAnalyser();aN.fftSize=256;aN.smoothingTimeConstant=.75;
-    aG.connect(aN);aN.connect(aC.destination);
+    aG=aC.createGain(); aG.gain.setValueAtTime(0,aC.currentTime);
+    aFilter=aC.createBiquadFilter(); aFilter.type='lowshelf'; aFilter.frequency.value=200; aFilter.gain.value=4;
+    aN=aC.createAnalyser(); aN.fftSize=512; aN.smoothingTimeConstant=.82;
+    aG.connect(aFilter); aFilter.connect(aN); aN.connect(aC.destination);
     vizBuf=new Uint8Array(aN.frequencyBinCount);
+    peakHold=new Array(aN.frequencyBinCount).fill(0);
   }catch(e){aC=null;}
 }
 function killO(){oscs.forEach(function(o){try{o.stop();}catch(e){}});oscs=[];}
@@ -778,30 +864,28 @@ function fmt(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+(('0'+(s
 var hud=document.getElementById('mhud');
 var hudCanvas=document.getElementById('mhud-viz');
 var ctx2d=hudCanvas?hudCanvas.getContext('2d'):null;
-var HUD_H=220;
+var HUD_H=260;
 
 function hudShow(){
   if(hud)hud.classList.add('up');
   var dots=document.getElementById('dots');if(dots)dots.style.bottom='calc('+HUD_H+'px + 1.6rem)';
-  var sl=document.getElementById('slides');if(sl)sl.classList.add('hud-active');
+  var sl=document.getElementById('slides');if(sl){sl.classList.add('hud-active');sl.style.setProperty('--hud-h',HUD_H+'px');}
   startViz(); startScroll();
 }
 function hudHide(){
   if(hud)hud.classList.remove('up');
   var dots=document.getElementById('dots');if(dots)dots.style.bottom='';
   var sl=document.getElementById('slides');if(sl)sl.classList.remove('hud-active');
-  // pause playback
-  stopAll(); playing=false; setIco(false); hudSetIco(false);
-  var ar=document.getElementById('artRing');if(ar)ar.classList.remove('on');
-  var har=document.getElementById('mhud-art-ring');if(har)har.classList.remove('on');
-  var idle=document.getElementById('mhud-idle');if(idle)idle.classList.remove('hidden');
-  if(vizRaf){cancelAnimationFrame(vizRaf);vizRaf=null;}
+  pauseT();
 }
 function hudUpdInfo(){
   var t=TRACKS[pcur];
   var si=document.getElementById('mhud-scroll-inner');if(si)si.textContent=t.name;
   var al=document.getElementById('mhud-album-line');if(al)al.textContent=t.album;
   var tn=document.getElementById('mhud-tnum');if(tn)tn.textContent=(pcur+1<10?'0'+(pcur+1):pcur+1)+' / '+(TRACKS.length<10?'0'+TRACKS.length:TRACKS.length);
+  // now-playing bar
+  var npb=document.getElementById('now-playing-bar');if(npb)npb.classList.toggle('on',playing);
+  var npt=document.getElementById('np-track');if(npt)npt.textContent=t.name;
   scrollPos=0; scrollPaused=0;
 }
 function hudSetIco(pl){
@@ -810,8 +894,10 @@ function hudSetIco(pl){
 }
 function hudUpdPrg(){
   var dur=TRACKS[pcur].dur;
-  var bf=document.getElementById('mhud-bar-fill');if(bf)bf.style.width=(prg/dur*100).toFixed(2)+'%';
+  var pct=(prg/dur*100).toFixed(2)+'%';
+  var bf=document.getElementById('mhud-bar-fill');if(bf)bf.style.width=pct;
   var ti2=document.getElementById('mhud-time');if(ti2)ti2.textContent=fmt(prg)+' / '+fmt(dur);
+  var mf=document.getElementById('np-mini-fill');if(mf)mf.style.width=pct;
 }
 
 /* MARQUEE SCROLL */
@@ -820,88 +906,134 @@ function startScroll(){
   var wrap=document.getElementById('mhud-scroll-wrap');
   var inner=document.getElementById('mhud-scroll-inner');
   if(!wrap||!inner)return;
-  var SPEED=0.5, PAUSE=60; // px/frame, frames to pause at start
+  var SPEED=0.45, PAUSE=90;
   scrollPos=0; scrollPaused=0;
   function tick(){
     scrollRaf=requestAnimationFrame(tick);
     var maxScroll=inner.scrollWidth-wrap.offsetWidth;
-    if(maxScroll<=0){inner.style.transform='translateX(0)';return;}
+    if(maxScroll<=4){inner.style.transform='translateX(0)';return;}
     if(scrollPaused<PAUSE){scrollPaused++;return;}
     scrollPos+=SPEED;
-    if(scrollPos>maxScroll+32){scrollPos=-(wrap.offsetWidth*.3);scrollPaused=0;}
+    if(scrollPos>maxScroll+40){scrollPos=-(wrap.offsetWidth*.25);scrollPaused=0;}
     inner.style.transform='translateX(-'+scrollPos.toFixed(1)+'px)';
   }
   tick();
 }
-function stopScroll(){if(scrollRaf){cancelAnimationFrame(scrollRaf);scrollRaf=null;}}
 
-/* VISUALIZER */
+/* VISUALIZER — mirrored bars with peak hold */
 function resizeCanvas(){
   if(!hudCanvas)return;
   var dpr=window.devicePixelRatio||1;
   hudCanvas.width=hudCanvas.offsetWidth*dpr;
   hudCanvas.height=hudCanvas.offsetHeight*dpr;
+  if(ctx2d)ctx2d.scale(dpr,dpr);
+  resizeCanvas._dpr=dpr;
 }
-window.addEventListener('resize',resizeCanvas);
-setTimeout(resizeCanvas,200);
+resizeCanvas._dpr=1;
+window.addEventListener('resize',function(){resizeCanvas();});
+setTimeout(resizeCanvas,100);
 
 function drawViz(){
   if(!ctx2d||!hudCanvas)return;
   vizRaf=requestAnimationFrame(drawViz);
-  var w=hudCanvas.width,h=hudCanvas.height;
+  var dpr=resizeCanvas._dpr||1;
+  var w=hudCanvas.offsetWidth, h=hudCanvas.offsetHeight;
   ctx2d.clearRect(0,0,w,h);
+
+  var BINS=80; // display bins (fewer = chunkier, more musical)
+  var mid=h/2;
+
   if(aN&&vizBuf&&playing){
     aN.getByteFrequencyData(vizBuf);
-    var bins=vizBuf.length;
-    var barW=w/bins;
-    var gap=Math.max(1,barW*.15);
-    for(var i=0;i<bins;i++){
-      var v=vizBuf[i]/255;
-      var bh=Math.max(2,v*h*.9);
-      // peak marker
-      ctx2d.fillStyle='rgba(200,35,43,'+(0.08+v*.65).toFixed(2)+')';
-      ctx2d.fillRect(i*barW+gap/2,h-bh,barW-gap,bh);
-      // bright top pixel
-      if(v>0.1){
-        ctx2d.fillStyle='rgba(255,60,60,'+(v*.9).toFixed(2)+')';
-        ctx2d.fillRect(i*barW+gap/2,h-bh,barW-gap,2);
+    var step=Math.floor(vizBuf.length/BINS);
+    var bW=(w/BINS)-1;
+    for(var i=0;i<BINS;i++){
+      // average a few raw bins per display bin
+      var sum=0; for(var k=0;k<step;k++) sum+=vizBuf[i*step+k];
+      var v=sum/step/255;
+      var bh=Math.max(2,v*mid*.95);
+      var x=i*(w/BINS);
+
+      // update peak hold
+      if(!peakHold[i]||bh>peakHold[i]) peakHold[i]=bh;
+      else peakHold[i]=Math.max(0,peakHold[i]-0.6);
+
+      // gradient bar — top half
+      var grd=ctx2d.createLinearGradient(0,mid-bh,0,mid);
+      grd.addColorStop(0,'rgba(255,60,60,'+Math.min(1,v*1.4).toFixed(2)+')');
+      grd.addColorStop(1,'rgba(200,35,43,'+Math.min(1,v*0.7).toFixed(2)+')');
+      ctx2d.fillStyle=grd;
+      ctx2d.fillRect(x,mid-bh,bW,bh);
+      // reflection — bottom half, faded
+      var grd2=ctx2d.createLinearGradient(0,mid,0,mid+bh*.7);
+      grd2.addColorStop(0,'rgba(200,35,43,'+(v*.3).toFixed(2)+')');
+      grd2.addColorStop(1,'rgba(200,35,43,0)');
+      ctx2d.fillStyle=grd2;
+      ctx2d.fillRect(x,mid,bW,bh*.7);
+      // peak hold dot
+      if(peakHold[i]>4){
+        ctx2d.fillStyle='rgba(255,100,100,.7)';
+        ctx2d.fillRect(x,mid-peakHold[i]-1,bW,2);
       }
     }
+    // center line
+    ctx2d.fillStyle='rgba(200,35,43,.12)';
+    ctx2d.fillRect(0,mid-1,w,1);
   } else {
-    // idle: flat baseline with gentle pulse
-    var pulse=.5+.5*Math.sin(Date.now()*.0008);
-    ctx2d.fillStyle='rgba(200,35,43,'+(0.08+pulse*0.07).toFixed(3)+')';
-    for(var j=0;j<48;j++){
-      var bw2=w/48;
-      ctx2d.fillRect(j*bw2+1,h-2,bw2-2,2);
+    // idle: gentle breathing waveform
+    var t=Date.now()/1000;
+    ctx2d.strokeStyle='rgba(200,35,43,.18)';
+    ctx2d.lineWidth=1.5;
+    ctx2d.beginPath();
+    for(var x2=0;x2<w;x2++){
+      var y=mid+Math.sin(x2*.04+t*1.2)*6*(.5+.5*Math.sin(t*.3));
+      x2===0?ctx2d.moveTo(x2,y):ctx2d.lineTo(x2,y);
     }
+    ctx2d.stroke();
+    ctx2d.fillStyle='rgba(200,35,43,.06)';
+    ctx2d.fillRect(0,mid-1,w,1);
   }
 }
-function startViz(){if(!vizRaf&&ctx2d){resizeCanvas();drawViz();}var idle=document.getElementById('mhud-idle');if(idle)idle.classList.add('hidden');}
-function stopViz(){if(vizRaf){cancelAnimationFrame(vizRaf);vizRaf=null;}if(ctx2d&&hudCanvas)ctx2d.clearRect(0,0,hudCanvas.width,hudCanvas.height);}
+function startViz(){
+  if(!vizRaf&&ctx2d){resizeCanvas();drawViz();}
+  var idle=document.getElementById('mhud-idle');if(idle)idle.classList.add('hidden');
+}
 
 function playT(i){
   mkCtx();if(!aC||!aG)return;
   pcur=i;prg=0;updUI();hudUpdInfo();hudUpdPrg();startTi();killO();
-  var fs=[[55,82.5,110],[60,90,120],[52,78,104],[58,87,116],[65,97.5,130],[50,75,100]];
-  var f=fs[i%fs.length];aC.resume();
+  var t=TRACKS[i]; aC.resume();
   var now=aC.currentTime;
-  aG.gain.cancelScheduledValues(now);aG.gain.setValueAtTime(aG.gain.value,now);
-  aG.gain.linearRampToValueAtTime(.035,now+1.2);
-  f.forEach(function(fr,j){var o=aC.createOscillator(),g=aC.createGain();o.type=j===0?'sine':'triangle';o.frequency.value=fr;g.gain.value=j===0?.05:.016;o.connect(g);g.connect(aG);o.start();oscs.push(o);});
-  playing=true;setIco(true);hudSetIco(true);hudShow();
-  var ar=document.getElementById('artRing');if(ar)ar.classList.add('on');
+  aG.gain.cancelScheduledValues(now);
+  aG.gain.setValueAtTime(aG.gain.value,now);
+  aG.gain.linearRampToValueAtTime(volLevel*0.045,now+0.8);
+  // richer tone: 4 oscillators with slight detuning
+  t.freqs.forEach(function(fr,j){
+    var o=aC.createOscillator(), g=aC.createGain();
+    o.type=t.types[j];
+    o.frequency.value=fr+(j%2===0?0.3:-0.3); // subtle detune
+    g.gain.value=j===0?.06:j===1?.025:.012;
+    o.connect(g); g.connect(aG); o.start(); oscs.push(o);
+  });
+  playing=true; setIco(true); hudSetIco(true); hudShow();
+  var art=document.getElementById('mhud-art');if(art)art.classList.add('playing');
   var har=document.getElementById('mhud-art-ring');if(har)har.classList.add('on');
+  var npb=document.getElementById('now-playing-bar');if(npb)npb.classList.add('on');
+  document.querySelectorAll('.trow').forEach(function(r,idx){r.classList.toggle('on',idx===pcur);});
 }
 function pauseT(){
   if(!aC||!aG)return;
   var now=aC.currentTime;
-  aG.gain.cancelScheduledValues(now);aG.gain.setValueAtTime(aG.gain.value,now);
-  aG.gain.linearRampToValueAtTime(0,now+.4);
-  setTimeout(killO,450);
-  playing=false;clearInterval(ti);setIco(false);hudSetIco(false);
-  var ar=document.getElementById('artRing');if(ar)ar.classList.remove('on');
+  aG.gain.cancelScheduledValues(now);
+  aG.gain.setValueAtTime(aG.gain.value,now);
+  aG.gain.linearRampToValueAtTime(0,now+.5);
+  setTimeout(killO,550);
+  playing=false; clearInterval(ti); setIco(false); hudSetIco(false);
+  var art=document.getElementById('mhud-art');if(art)art.classList.remove('playing');
   var har=document.getElementById('mhud-art-ring');if(har)har.classList.remove('on');
+  var npb=document.getElementById('now-playing-bar');if(npb)npb.classList.remove('on');
+  if(vizRaf){cancelAnimationFrame(vizRaf);vizRaf=null;}
+  var idle=document.getElementById('mhud-idle');if(idle)idle.classList.remove('hidden');
 }
 function nextTrack(){
   var i;
@@ -915,14 +1047,10 @@ function startTi(){
   ti=setInterval(function(){
     prg++;
     if(prg>=TRACKS[pcur].dur){nextTrack();return;}
-    updPrg();hudUpdPrg();
+    hudUpdPrg();
   },1000);
 }
 function updUI(){
-  var t=TRACKS[pcur];
-  var el=document.getElementById('pTrack');if(el)el.textContent=t.name;
-  var al=document.getElementById('pAlbum');if(al)al.textContent=t.album;
-  var d=document.getElementById('tDur');if(d)d.textContent=fmt(t.dur);
   updPrg();
   document.querySelectorAll('.trow').forEach(function(r,i){r.classList.toggle('on',i===pcur);});
 }
@@ -932,10 +1060,18 @@ function updPrg(){
   var c=document.getElementById('tCur');if(c)c.textContent=fmt(prg);
 }
 function setIco(pl){var ico=document.getElementById('pIco');if(!ico)return;ico.setAttribute('d',pl?'M6 19h4V5H6v14zm8-14v14h4V5h-4z':'M8 5v14l11-7z');}
+function stopAll(){if(playing)pauseT();}
 
+/* BUILD TRACKLIST with album groups */
 (function buildList(){
   var list=document.getElementById('trackList');if(!list)return;
+  var lastAlbum='';
   TRACKS.forEach(function(t,i){
+    if(t.album!==lastAlbum){
+      lastAlbum=t.album;
+      var g=document.createElement('div');g.className='album-group';g.textContent=t.album;
+      list.appendChild(g);
+    }
     var el=document.createElement('div');el.className='trow'+(i===0?' on':'');
     el.innerHTML='<span class="tn">'+(i+1)+'</span><span class="tname">'+t.name+'</span><span class="tdur">'+fmt(t.dur)+'</span>';
     el.addEventListener('click',function(){playT(i);});
@@ -943,27 +1079,69 @@ function setIco(pl){var ico=document.getElementById('pIco');if(!ico)return;ico.s
   });
 })();
 
-
 /* HUD controls */
 document.getElementById('mhud-close').addEventListener('click', hudHide);
 document.getElementById('hplay').addEventListener('click',function(){playing?pauseT():playT(pcur);});
-document.getElementById('hprev').addEventListener('click',function(){var i=(pcur-1+TRACKS.length)%TRACKS.length;playing?playT(i):(pcur=i,prg=0,updUI(),hudUpdInfo());});
-document.getElementById('hnext').addEventListener('click',function(){var i=(pcur+1)%TRACKS.length;playing?playT(i):(pcur=i,prg=0,updUI(),hudUpdInfo());});
+document.getElementById('hprev').addEventListener('click',function(){
+  var i=(pcur-1+TRACKS.length)%TRACKS.length;
+  playing?playT(i):(pcur=i,prg=0,updUI(),hudUpdInfo(),hudUpdPrg());
+});
+document.getElementById('hnext').addEventListener('click',function(){
+  var i=(pcur+1)%TRACKS.length;
+  playing?playT(i):(pcur=i,prg=0,updUI(),hudUpdInfo(),hudUpdPrg());
+});
 document.getElementById('hshuf').addEventListener('click',function(){
   shuffled=!shuffled;
-  this.style.color=shuffled?'#C8232B':'';
+  this.classList.toggle('active',shuffled);
 });
 document.getElementById('hrep').addEventListener('click',function(){
   repeat=!repeat;
-  this.style.color=repeat?'#C8232B':'';
+  this.classList.toggle('active',repeat);
 });
-document.getElementById('mhud-bar').addEventListener('click',function(e){
-  var r=this.getBoundingClientRect();
-  prg=Math.round((e.clientX-r.left)/r.width*TRACKS[pcur].dur);
-  updPrg();hudUpdPrg();
+/* progress scrub */
+(function(){
+  var bar=document.getElementById('mhud-bar');
+  if(!bar)return;
+  function scrub(e){
+    var r=bar.getBoundingClientRect();
+    var x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+    prg=Math.round(x*TRACKS[pcur].dur);
+    hudUpdPrg();
+  }
+  var dragging=false;
+  bar.addEventListener('mousedown',function(e){dragging=true;scrub(e);});
+  document.addEventListener('mousemove',function(e){if(dragging)scrub(e);});
+  document.addEventListener('mouseup',function(){dragging=false;});
+  bar.addEventListener('touchstart',function(e){scrub({clientX:e.touches[0].clientX});},{passive:true});
+  bar.addEventListener('touchmove',function(e){scrub({clientX:e.touches[0].clientX});},{passive:true});
+})();
+/* volume */
+(function(){
+  var vol=document.getElementById('mhud-vol');if(!vol)return;
+  vol.addEventListener('input',function(){
+    volLevel=this.value/100;
+    if(aC&&aG&&playing){
+      var now=aC.currentTime;
+      aG.gain.cancelScheduledValues(now);
+      aG.gain.setValueAtTime(volLevel*0.045,now);
+    }
+  });
+})();
+/* keyboard shortcuts */
+document.addEventListener('keydown',function(e){
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(e.key===' '||e.code==='Space'){
+    e.preventDefault();
+    playing?pauseT():playT(pcur);
+  }
+  if(e.key==='s'||e.key==='S'){var sb=document.getElementById('hshuf');if(sb)sb.click();}
+  if(e.key==='r'||e.key==='R'){var rb=document.getElementById('hrep');if(rb)rb.click();}
+  if(e.key==='ArrowRight'&&e.altKey){e.preventDefault();document.getElementById('hnext').click();}
+  if(e.key==='ArrowLeft'&&e.altKey){e.preventDefault();document.getElementById('hprev').click();}
 });
 
-updUI();hudUpdInfo();
+hudUpdInfo();
+hudUpdPrg();
 
 /* CARD 3D TILT */
 (function(){
