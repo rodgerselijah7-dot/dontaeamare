@@ -217,170 +217,244 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
   color: rgba(237,234,230,.38); white-space: nowrap;
 }
 
-/* ── 03 MUSIC SLIDE ── */
-/* The slide has two states: list and player */
+/* ══════════════════════════════════════════
+   03 MUSIC SLIDE
+   Two states: list-view ↔ player-view
+   ══════════════════════════════════════════ */
 #slide-music {
-  overflow: hidden; /* parent never scrolls — children handle their own */
+  overflow: hidden;
   padding: 0;
   position: relative;
 }
 
-/* LIST VIEW */
+/* ── LIST VIEW ── */
 #music-list-view {
   position: absolute; inset: 0;
   display: flex; flex-direction: column;
-  padding: clamp(2.5rem,6vw,5rem) clamp(1.4rem,4vw,3.5rem) 4.5rem;
-  overflow-y: auto;
-  transition: opacity .4s ease, transform .4s cubic-bezier(.16,1,.3,1);
+  overflow-y: auto; overflow-x: hidden;
+  transition: opacity .38s ease, transform .38s cubic-bezier(.16,1,.3,1);
 }
 #music-list-view.hidden {
   opacity: 0; pointer-events: none;
-  transform: translateY(12px);
+  transform: scale(.97);
 }
 
-.music-eyebrow {
+/* header block — dark, tight */
+.music-hdr {
+  flex-shrink: 0;
+  padding: clamp(2rem,5vw,4rem) clamp(1.4rem,4vw,3.5rem) 1.4rem;
+  border-bottom: 1px solid #111;
+  background: #000;
+  position: sticky; top: 0; z-index: 2;
+}
+.music-hdr-eyebrow {
+  font-size: .36rem; letter-spacing: .3em; color: #C8232B;
+  margin-bottom: .6rem; font-weight: 300;
+}
+.music-hdr-title {
   font-family: 'Anton', sans-serif;
-  font-size: clamp(2rem, 6vw, 3.2rem);
-  letter-spacing: .06em; line-height: 1;
-  color: #EDEAE6; margin-bottom: .7rem;
+  font-size: clamp(2.2rem, 7vw, 4rem);
+  letter-spacing: .04em; line-height: .88;
+  color: #EDEAE6;
 }
-.music-sub {
-  font-size: clamp(1.1rem, 2.6vw, 1.5rem);
-  font-weight: 300; letter-spacing: .08em;
-  line-height: 1.8; color: #3A3A3A;
-  max-width: 420px; margin-bottom: 1.6rem;
+.music-hdr-sub {
+  font-size: clamp(.8rem, 1.8vw, 1rem);
+  font-weight: 300; letter-spacing: .1em;
+  color: #2A2A2A; margin-top: .6rem; line-height: 1.8;
 }
-.music-sub strong { color: #666; font-weight: 400; }
+.music-hdr-sub strong { color: #3A3A3A; font-weight: 400; }
 
-/* album group label */
+/* track list body */
+.music-tracklist {
+  flex: 1;
+  padding: 0 clamp(1.4rem,4vw,3.5rem) 5rem;
+}
+
+/* album group divider */
 .album-group {
-  font-size: .36rem; letter-spacing: .28em; color: #2A2A2A;
-  font-weight: 300; padding: .9rem 0 .3rem;
-  max-width: 480px; text-transform: uppercase;
+  font-size: .34rem; letter-spacing: .3em; color: #1E1E1E;
+  font-weight: 300; padding: 1.6rem 0 .4rem;
+  text-transform: uppercase; border-bottom: 1px solid #0D0D0D;
+  user-select: none;
 }
-.album-group:first-of-type { padding-top: 0; }
 
-/* track rows */
+/* track row */
 .trow {
-  display: flex; align-items: center; gap: .7rem;
-  padding: .85rem 0;
+  display: grid;
+  grid-template-columns: 28px 1fr auto auto;
+  align-items: center; gap: .6rem;
+  padding: 1rem 0;
   border-bottom: 1px solid #0D0D0D;
-  cursor: pointer; transition: background .12s;
-  position: relative; -webkit-tap-highlight-color: transparent;
-  max-width: 480px;
+  cursor: pointer;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .1s;
 }
+.trow::after {
+  content: ''; position: absolute; inset: 0;
+  background: rgba(200,35,43,.04);
+  opacity: 0; transition: opacity .12s;
+  pointer-events: none;
+}
+.trow:hover::after { opacity: 1; }
+.trow.on::after { opacity: 1; background: rgba(200,35,43,.06); }
+
+/* left accent bar */
 .trow::before {
-  content: ''; position: absolute; left: -clamp(1.4rem,4vw,3.5rem);
-  top: 0; bottom: 0; width: 2px; background: #C8232B;
-  transform: scaleY(0); transition: transform .16s cubic-bezier(.16,1,.3,1);
-  transform-origin: bottom;
+  content: ''; position: absolute;
+  left: -clamp(1.4rem,4vw,3.5rem); top: 0; bottom: 0;
+  width: 2px; background: #C8232B;
+  transform: scaleY(0); transform-origin: bottom;
+  transition: transform .2s cubic-bezier(.16,1,.3,1);
 }
 .trow:hover::before, .trow.on::before { transform: scaleY(1); }
-.trow.on { background: transparent; }
-.tn { font-size: .4rem; color: #222; width: 14px; text-align: right; flex-shrink: 0; }
+
+.tn {
+  font-size: .38rem; color: #282828;
+  text-align: center; flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .06em;
+}
 .trow.on .tn { color: #C8232B; }
-.tname { flex: 1; font-size: clamp(1.2rem,3.5vw,1.6rem); color: #EDEAE6; letter-spacing: .03em; }
+
+/* animated bars icon when playing */
+.trow.on .tn-inner {
+  display: inline-flex; align-items: flex-end;
+  gap: 1.5px; height: 10px;
+}
+.trow.on .tn-bar {
+  width: 2px; background: #C8232B; border-radius: 1px;
+  animation: bar-bounce .7s ease-in-out infinite alternate;
+}
+.trow.on .tn-bar:nth-child(2) { animation-delay: .15s; height: 60%; }
+.trow.on .tn-bar:nth-child(3) { animation-delay: .3s; }
+@keyframes bar-bounce { from { height: 25%; } to { height: 100%; } }
+
+.tname {
+  font-size: clamp(1.1rem, 3.2vw, 1.5rem);
+  color: #888; letter-spacing: .02em;
+  line-height: 1.1; transition: color .12s;
+  min-width: 0; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+.trow:hover .tname { color: #BDBAB6; }
 .trow.on .tname { color: #EDEAE6; }
-.tdur { font-size: .4rem; color: #222; font-weight: 300; }
-/* playing indicator dot */
-.trow.on .tn::after {
-  content: '';
-  display: inline-block; width: 4px; height: 4px;
-  border-radius: 50%; background: #C8232B;
-  margin-left: 4px; vertical-align: middle;
-  animation: pulse 1.4s ease-in-out infinite;
+
+.talbum-tag {
+  font-size: .32rem; letter-spacing: .16em; color: #1E1E1E;
+  font-weight: 300; white-space: nowrap; flex-shrink: 0;
+}
+.trow.on .talbum-tag { color: #333; }
+
+.tdur {
+  font-size: .36rem; color: #1E1E1E;
+  font-weight: 300; font-variant-numeric: tabular-nums;
+  flex-shrink: 0; min-width: 28px; text-align: right;
+}
+.trow:hover .tdur, .trow.on .tdur { color: #333; }
+
+/* play hint on hover */
+.trow-play-hint {
+  display: none; position: absolute; right: 0; top: 50%;
+  transform: translateY(-50%);
 }
 
-/* PLAYER VIEW — full slide takeover, canvas fills everything */
+/* ── PLAYER VIEW ── */
 #music-player-view {
   position: absolute; inset: 0;
   opacity: 0; pointer-events: none;
-  transform: translateY(16px);
-  transition: opacity .45s ease, transform .45s cubic-bezier(.16,1,.3,1);
+  transform: scale(.96);
+  transition: opacity .42s ease, transform .42s cubic-bezier(.16,1,.3,1);
 }
 #music-player-view.on {
   opacity: 1; pointer-events: all;
-  transform: translateY(0);
+  transform: scale(1);
 }
 
-/* canvas = entire slide background */
-#player-viz-wrap {
-  position: absolute; inset: 0;
-}
+/* canvas fills everything */
+#player-viz-wrap { position: absolute; inset: 0; }
 #player-canvas {
   position: absolute; inset: 0; width: 100%; height: 100%;
   display: block;
 }
 
-/* single overlay — all UI floats over canvas */
+/* overlay grid: top bar | spacer | bottom panel */
 #player-overlay {
   position: absolute; inset: 0;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  /* deep fade only at bottom where controls live */
   background: linear-gradient(
     to bottom,
-    rgba(0,0,0,.55) 0%,
-    rgba(0,0,0,.0) 18%,
-    rgba(0,0,0,.0) 50%,
-    rgba(0,0,0,.82) 78%,
-    rgba(0,0,0,.97) 100%
+    rgba(0,0,0,.7)  0%,
+    rgba(0,0,0,.0) 22%,
+    rgba(0,0,0,.0) 52%,
+    rgba(0,0,0,.88) 76%,
+    rgba(0,0,0,1)  100%
   );
 }
 
-/* TOP ROW — back + volume */
+/* TOP BAR */
 #player-top {
   display: flex; align-items: center; justify-content: space-between;
-  padding: clamp(1.2rem,3.5vw,2.2rem) clamp(1.4rem,4vw,3.5rem);
+  padding: clamp(1rem,3vw,1.8rem) clamp(1.4rem,4vw,3.5rem);
 }
-
-/* back button */
 #player-back {
-  background: none; border: none; cursor: pointer; color: #555;
-  display: flex; align-items: center; gap: .5rem;
+  background: none; border: none; cursor: pointer;
+  color: #444; display: flex; align-items: center; gap: .5rem;
   font-family: 'Barlow Condensed', sans-serif;
-  font-size: .42rem; letter-spacing: .22em; font-weight: 300;
+  font-size: .4rem; letter-spacing: .24em; font-weight: 300;
   -webkit-tap-highlight-color: transparent;
   transition: color .15s;
 }
 #player-back:hover { color: #EDEAE6; }
-#player-back svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+#player-back svg { width: 9px; height: 9px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
-/* MIDDLE — empty, viz shows through */
+#player-vol {
+  display: flex; align-items: center; gap: .55rem;
+}
+#player-vol-ico { color: #282828; flex-shrink: 0; }
+#player-vol-ico svg { width: 12px; height: 12px; fill: currentColor; display: block; }
+#pvol {
+  width: 80px; -webkit-appearance: none; appearance: none;
+  height: 1px; background: rgba(255,255,255,.1); border-radius: 1px; outline: none; cursor: pointer;
+}
+#pvol::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 9px; height: 9px; border-radius: 50%;
+  background: #444; cursor: pointer; transition: background .1s;
+}
+#pvol::-webkit-slider-thumb:hover { background: #EDEAE6; }
+#pvol::-moz-range-thumb { width: 9px; height: 9px; border-radius: 50%; border: none; background: #444; cursor: pointer; }
 
-/* BOTTOM — track info + progress + controls stacked */
+/* BOTTOM PANEL */
 #player-bottom {
   display: flex; flex-direction: column;
-  padding: 0 clamp(1.4rem,4vw,3.5rem) clamp(1.2rem,4vw,2rem);
-  gap: 0;
+  padding: 0 clamp(1.4rem,4vw,3.5rem) clamp(1rem,3vw,1.8rem);
 }
 
-/* track count */
+/* track meta */
 #player-tnum {
-  font-size: .36rem; letter-spacing: .3em; color: #C8232B;
-  margin-bottom: .3rem;
+  font-size: .34rem; letter-spacing: .3em; color: #C8232B;
+  margin-bottom: .4rem; font-weight: 300;
 }
-/* track name — big */
 #player-track-name {
   font-family: 'Anton', sans-serif;
-  font-size: clamp(2rem, 7vw, 4.5rem);
-  letter-spacing: .03em; line-height: .9;
-  color: #EDEAE6; margin-bottom: .2rem;
+  font-size: clamp(2.4rem, 8.5vw, 5.5rem);
+  letter-spacing: .02em; line-height: .88;
+  color: #EDEAE6; margin-bottom: .25rem;
 }
-/* album */
 #player-album {
-  font-size: .38rem; letter-spacing: .18em; color: #555;
-  font-weight: 300; margin-bottom: 1rem;
+  font-size: .36rem; letter-spacing: .2em; color: #3A3A3A;
+  font-weight: 300; margin-bottom: 1.2rem;
+  text-transform: uppercase;
 }
 
-/* progress bar */
+/* scrub bar */
 #player-prog {
-  display: flex; flex-direction: column; gap: .3rem;
-  margin-bottom: .4rem;
+  margin-bottom: .6rem;
 }
 #player-bar {
-  height: 2px; background: rgba(255,255,255,.1); cursor: pointer;
-  position: relative; border-radius: 1px;
+  height: 1px; background: rgba(255,255,255,.1); cursor: pointer;
+  position: relative; border-radius: 1px; margin-bottom: .4rem;
 }
 #player-bar-track { position: absolute; inset: -10px 0; }
 #player-bar-fill {
@@ -391,66 +465,50 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
 #player-bar-fill::after {
   content: ''; position: absolute; right: -5px; top: 50%;
   transform: translateY(-50%);
-  width: 10px; height: 10px; border-radius: 50%;
+  width: 9px; height: 9px; border-radius: 50%;
   background: #C8232B;
   opacity: 0; transition: opacity .15s;
 }
 #player-bar:hover #player-bar-fill::after { opacity: 1; }
 #player-time {
   display: flex; justify-content: space-between;
-  font-size: .34rem; letter-spacing: .08em; color: #333;
+  font-size: .32rem; letter-spacing: .08em; color: #282828;
   font-variant-numeric: tabular-nums;
 }
 
-/* controls strip */
+/* controls */
 #player-ctrls {
   display: flex; align-items: center;
-  margin: 0 -0.5rem;
-  gap: 0;
+  gap: 0; margin: 0 -.4rem;
 }
 .pcb {
   background: none; border: none; cursor: pointer;
-  color: #2A2A2A; display: flex; align-items: center; justify-content: center;
-  flex: 1; height: 52px;
+  color: #282828; display: flex; align-items: center; justify-content: center;
+  flex: 1; height: 56px;
   transition: color .12s;
   -webkit-tap-highlight-color: transparent;
 }
 .pcb:hover { color: #EDEAE6; }
 .pcb.active { color: #C8232B; }
 .pcb svg { fill: currentColor; }
-.pcb.pcp svg, .pcb.pcn svg { width: 20px; height: 20px; }
-.pcb.pcs svg, .pcb.pcr svg { width: 14px; height: 14px; }
-/* play/pause — prominent */
+.pcb.pcp svg, .pcb.pcn svg { width: 22px; height: 22px; }
+.pcb.pcs svg, .pcb.pcr svg { width: 15px; height: 15px; }
+/* play/pause */
 .pcb.pcplay {
-  flex: 1.6; color: #EDEAE6; position: relative;
+  flex: 1.8; color: #EDEAE6; position: relative;
 }
 .pcb.pcplay::after {
   content: ''; position: absolute;
-  width: 44px; height: 44px; border-radius: 50%;
+  width: 52px; height: 52px; border-radius: 50%;
   background: #C8232B;
   left: 50%; top: 50%; transform: translate(-50%,-50%);
-  transition: background .12s, box-shadow .12s;
+  transition: background .12s, box-shadow .15s;
 }
-.pcb.pcplay:hover::after { background: #E0353D; box-shadow: 0 0 24px rgba(200,35,43,.45); }
-.pcb.pcplay svg { width: 16px; height: 16px; position: relative; z-index: 1; }
-
-/* volume — in the top row */
-#player-vol {
-  display: flex; align-items: center; gap: .5rem;
+.pcb.pcplay:hover::after {
+  background: #D92830;
+  box-shadow: 0 0 32px rgba(200,35,43,.5), 0 0 60px rgba(200,35,43,.2);
 }
-#player-vol-ico { color: #333; flex-shrink: 0; transition: color .15s; }
-#player-vol-ico:hover { color: #888; }
-#player-vol-ico svg { width: 11px; height: 11px; fill: currentColor; display: block; }
-#pvol {
-  width: 72px; -webkit-appearance: none; appearance: none;
-  height: 2px; background: rgba(255,255,255,.12); border-radius: 1px; outline: none; cursor: pointer;
-}
-#pvol::-webkit-slider-thumb {
-  -webkit-appearance: none; width: 8px; height: 8px; border-radius: 50%;
-  background: #555; cursor: pointer; transition: background .1s;
-}
-#pvol::-webkit-slider-thumb:hover { background: #EDEAE6; }
-#pvol::-moz-range-thumb { width: 8px; height: 8px; border-radius: 50%; border: none; background: #555; cursor: pointer; }
+.pcb.pcplay svg { width: 18px; height: 18px; position: relative; z-index: 1; }
 
 /* ── 04 DROPS ── */
 .drops { display:flex;flex-direction:column;max-width:520px;width:100%; }
@@ -580,10 +638,13 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
 
       <!-- LIST VIEW -->
       <div id="music-list-view">
-        <div class="sl-n">03</div>
-        <div class="music-eyebrow">NOT ON ANY STREAM.</div>
-        <div class="music-sub">Not Spotify. Not Apple Music. Not anywhere. <strong>Here only.</strong></div>
-        <div id="trackList"></div>
+        <div class="music-hdr">
+          <div class="sl-n" style="margin-bottom:.4rem;">03</div>
+          <div class="music-hdr-eyebrow">NOT ON ANY STREAM</div>
+          <div class="music-hdr-title">EXCLUSIVE<br>MUSIC.</div>
+          <div class="music-hdr-sub">Not Spotify. Not Apple Music. Not anywhere. <strong>Here only.</strong></div>
+        </div>
+        <div class="music-tracklist" id="trackList"></div>
       </div>
 
       <!-- PLAYER VIEW — canvas fills entire slide, UI overlays -->
@@ -871,7 +932,15 @@ function setPlayIco(pl){
   ico.setAttribute('d', pl ? 'M6 19h4V5H6v14zm8-14v14h4V5h-4z' : 'M8 5v14l11-7z');
 }
 function updTrackRows(){
-  document.querySelectorAll('.trow').forEach(function(r,i){r.classList.toggle('on',i===pcur);});
+  document.querySelectorAll('.trow').forEach(function(r,i){
+    var on=i===pcur;
+    r.classList.toggle('on',on);
+    var tn=r.querySelector('.tn-inner');
+    if(tn){
+      var num=(i+1)<10?'0'+(i+1):''+(i+1);
+      tn.innerHTML=on?'<span class="tn-bar"></span><span class="tn-bar"></span><span class="tn-bar"></span>':num;
+    }
+  });
 }
 
 /* Playback */
@@ -954,57 +1023,80 @@ function drawViz(){
   var w=pCanvas.offsetWidth, h=pCanvas.offsetHeight;
   pCtx.clearRect(0,0,w,h);
 
-  var BINS=80, mid=h/2;
+  var BINS=56, mid=h*0.52; /* slightly below center so bottom has more room */
 
   if(aN&&vizBuf&&playing){
     aN.getByteFrequencyData(vizBuf);
     var step=Math.floor(vizBuf.length/BINS);
-    var bW=Math.max(1,(w/BINS)-1.2);
+    var gap=2;
+    var bW=Math.max(2,(w/BINS)-gap);
+    var maxH=mid*1.15; /* bars can grow above center */
+
     for(var i=0;i<BINS;i++){
       var sum=0; for(var k=0;k<step;k++) sum+=vizBuf[i*step+k];
       var v=sum/step/255;
-      var bh=Math.max(2,v*mid*.9);
-      var x=i*(w/BINS);
+      var bh=Math.max(3, Math.pow(v,.7)*maxH);
+      var x=i*(w/BINS)+gap*.5;
 
       if(!peakHold[i]||bh>peakHold[i]) peakHold[i]=bh;
-      else peakHold[i]=Math.max(0,peakHold[i]-0.55);
+      else peakHold[i]=Math.max(0,peakHold[i]-0.7);
 
-      /* upward bar */
+      /* upward bar — bright top, dark base */
       var grd=pCtx.createLinearGradient(0,mid-bh,0,mid);
-      grd.addColorStop(0,'rgba(255,55,55,'+Math.min(1,v*1.5).toFixed(2)+')');
-      grd.addColorStop(1,'rgba(180,20,28,'+Math.min(1,v*0.6).toFixed(2)+')');
+      grd.addColorStop(0,'rgba(255,80,80,'+Math.min(1,v*2).toFixed(2)+')');
+      grd.addColorStop(0.4,'rgba(220,40,45,'+Math.min(1,v*1.4).toFixed(2)+')');
+      grd.addColorStop(1,'rgba(100,10,14,'+Math.min(1,v*0.5).toFixed(2)+')');
       pCtx.fillStyle=grd;
       pCtx.fillRect(x,mid-bh,bW,bh);
 
-      /* downward reflection */
-      var grd2=pCtx.createLinearGradient(0,mid,0,mid+bh*.65);
-      grd2.addColorStop(0,'rgba(200,35,43,'+(v*.22).toFixed(2)+')');
+      /* downward reflection — fades quickly */
+      var refH=bh*0.4;
+      var grd2=pCtx.createLinearGradient(0,mid,0,mid+refH);
+      grd2.addColorStop(0,'rgba(200,35,43,'+(v*.3).toFixed(2)+')');
       grd2.addColorStop(1,'rgba(200,35,43,0)');
       pCtx.fillStyle=grd2;
-      pCtx.fillRect(x,mid,bW,bh*.65);
+      pCtx.fillRect(x,mid,bW,refH);
 
-      /* peak hold */
-      if(peakHold[i]>5){
-        pCtx.fillStyle='rgba(255,90,90,.6)';
-        pCtx.fillRect(x,mid-peakHold[i]-1,bW,2);
+      /* peak hold — bright line */
+      if(peakHold[i]>6){
+        var alpha=Math.min(.9, peakHold[i]/maxH*2);
+        pCtx.fillStyle='rgba(255,120,120,'+alpha.toFixed(2)+')';
+        pCtx.fillRect(x,mid-peakHold[i]-1,bW,1.5);
       }
     }
-    /* center line */
-    pCtx.fillStyle='rgba(200,35,43,.1)';
-    pCtx.fillRect(0,mid-1,w,1);
+    /* center baseline */
+    pCtx.fillStyle='rgba(200,35,43,.08)';
+    pCtx.fillRect(0,mid,w,1);
+
+    /* subtle vignette: darken left+right edges so bars pop at center */
+    var vgL=pCtx.createLinearGradient(0,0,w*.18,0);
+    vgL.addColorStop(0,'rgba(0,0,0,.35)'); vgL.addColorStop(1,'rgba(0,0,0,0)');
+    pCtx.fillStyle=vgL; pCtx.fillRect(0,0,w*.18,h);
+    var vgR=pCtx.createLinearGradient(w*.82,0,w,0);
+    vgR.addColorStop(0,'rgba(0,0,0,0)'); vgR.addColorStop(1,'rgba(0,0,0,.35)');
+    pCtx.fillStyle=vgR; pCtx.fillRect(w*.82,0,w*.18,h);
+
   } else {
-    /* idle — slow breathing sine */
+    /* idle — slow dual-sine breathing */
     var t2=Date.now()/1000;
-    pCtx.strokeStyle='rgba(200,35,43,.14)';
+    var amp=10*(.5+.5*Math.sin(t2*.22));
+    pCtx.strokeStyle='rgba(200,35,43,.18)';
     pCtx.lineWidth=1.5;
     pCtx.beginPath();
     for(var x2=0;x2<w;x2++){
-      var y=mid+Math.sin(x2*.038+t2*1.1)*8*(.5+.5*Math.sin(t2*.28));
+      var y=mid+Math.sin(x2*.03+t2*0.9)*amp+Math.sin(x2*.07+t2*1.5)*amp*.3;
       x2===0?pCtx.moveTo(x2,y):pCtx.lineTo(x2,y);
     }
     pCtx.stroke();
-    pCtx.fillStyle='rgba(200,35,43,.05)';
-    pCtx.fillRect(0,mid-.5,w,1);
+    /* second, dimmer wave */
+    pCtx.strokeStyle='rgba(200,35,43,.06)';
+    pCtx.lineWidth=1;
+    pCtx.beginPath();
+    for(var x3=0;x3<w;x3++){
+      var y2=mid-Math.sin(x3*.025+t2*0.7)*amp*.6;
+      x3===0?pCtx.moveTo(x3,y2):pCtx.lineTo(x3,y2);
+    }
+    pCtx.stroke();
   }
 }
 function startViz(){
@@ -1021,8 +1113,13 @@ function startViz(){
       var g=document.createElement('div'); g.className='album-group'; g.textContent=t.album;
       list.appendChild(g);
     }
+    var num=i+1<10?'0'+(i+1):''+(i+1);
     var el=document.createElement('div'); el.className='trow'+(i===0?' on':'');
-    el.innerHTML='<span class="tn">'+(i+1)+'</span><span class="tname">'+t.name+'</span><span class="tdur">'+fmt(t.dur)+'</span>';
+    el.innerHTML=
+      '<span class="tn"><span class="tn-inner">'+num+'</span></span>'+
+      '<span class="tname">'+t.name+'</span>'+
+      '<span class="talbum-tag">'+t.album.toUpperCase()+'</span>'+
+      '<span class="tdur">'+fmt(t.dur)+'</span>';
     el.addEventListener('click',function(){playT(i);});
     list.appendChild(el);
   });
