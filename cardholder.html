@@ -250,7 +250,8 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
 .cd-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#161616;border:1px solid #161616; }
 .cdu { background:#0A0A0A;padding:1.2rem .5rem .9rem;text-align:center; }
 .cdu-n { font-family:'Anton',sans-serif;font-size:clamp(2rem,6vw,3.5rem);letter-spacing:.04em;line-height:1;color:#EDEAE6; }
-.cdu-l { font-size:.38rem;letter-spacing:.22em;color:#2A2A2A;margin-top:.35rem; }
+.cdu-l { font-size:.38rem;letter-spacing:.22em;color:#555;margin-top:.35rem;text-transform:uppercase; }
+.cd-drop-label { font-size:.6rem;letter-spacing:.22em;color:#555;text-transform:uppercase;padding-bottom:.2rem; }
 .cd-caption { font-size:.62rem;font-weight:300;letter-spacing:.16em;color:#2A2A2A;line-height:2.2; }
 .cd-caption strong { color:#555; }
 
@@ -556,13 +557,14 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
       <div class="cd-hero">48 HRS<br><span class="r">BEFORE</span><br>THE WORLD.</div>
       <p class="pl-body">Every drop — music, merch, product — cardholders see it two days before the public. <strong>The card is the notification.</strong></p>
       <div class="cd-wrap">
-        <div class="cd-grid">
-          <div class="cdu"><div class="cdu-n">2</div><div class="cdu-l">Days Early</div></div>
-          <div class="cdu"><div class="cdu-n">5</div><div class="cdu-l">Drops</div></div>
-          <div class="cdu"><div class="cdu-n">10</div><div class="cdu-l">Members</div></div>
-          <div class="cdu"><div class="cdu-n">1</div><div class="cdu-l">Artist</div></div>
+        <div class="cd-drop-label">DROP 01 — 1454 HOODIE — YOUR ACCESS OPENS IN</div>
+        <div class="cd-grid" id="cdGrid">
+          <div class="cdu"><div class="cdu-n" id="cdD">--</div><div class="cdu-l">Days</div></div>
+          <div class="cdu"><div class="cdu-n" id="cdH">--</div><div class="cdu-l">Hours</div></div>
+          <div class="cdu"><div class="cdu-n" id="cdM">--</div><div class="cdu-l">Mins</div></div>
+          <div class="cdu"><div class="cdu-n" id="cdS">--</div><div class="cdu-l">Secs</div></div>
         </div>
-        <div class="cd-caption">10 cards. 10 people. <strong>No one else gets in.</strong></div>
+        <div class="cd-caption" id="cdCaption">10 cards. 10 people. <strong>No one else gets in.</strong></div>
       </div>
     </div>
 
@@ -918,8 +920,70 @@ document.getElementById('mhud-bar').addEventListener('click',function(e){
 updUI();hudUpdInfo();
 
 /* COUNTDOWN */
+(function(){
+  // Drop schedule: each entry is [name, earlyAccessISO]
+  // Early access = 48hrs before drop date, in CST (UTC-6)
+  var drops = [
+    { name: 'DROP 01 — 1454 HOODIE — YOUR ACCESS OPENS IN',  ts: new Date('2027-01-13T00:00:00-06:00') },
+    { name: 'DROP 02 — THE LAST DON — YOUR ACCESS OPENS IN', ts: new Date('2027-01-30T00:00:00-06:00') },
+    { name: 'DROP 03 — DARE MINI — YOUR ACCESS OPENS IN',    ts: new Date('2027-02-13T00:00:00-06:00') },
+    { name: 'DROP 04 — CUSTOM PIECE — YOUR ACCESS OPENS IN', ts: new Date('2027-02-27T00:00:00-06:00') },
+    { name: 'DROP 05 — SMILE NOW CRY LATER — YOUR ACCESS OPENS IN', ts: new Date('2027-03-13T00:00:00-06:00') }
+  ];
 
+  var labelEl   = document.getElementById('cdLabel') || (function(){
+    var el = document.querySelector('.cd-drop-label');
+    el && (el.id = 'cdLabel');
+    return el;
+  })();
+  var dEl = document.getElementById('cdD');
+  var hEl = document.getElementById('cdH');
+  var mEl = document.getElementById('cdM');
+  var sEl = document.getElementById('cdS');
+  var capEl = document.getElementById('cdCaption');
 
+  if (!dEl || !hEl || !mEl || !sEl) return;
+
+  function pad(n){ return n < 10 ? '0'+n : ''+n; }
+
+  function tick(){
+    var now = Date.now();
+    var activeDrop = null;
+    for (var i = 0; i < drops.length; i++){
+      if (drops[i].ts.getTime() > now){ activeDrop = drops[i]; break; }
+    }
+    if (!activeDrop){
+      // All drops have passed
+      if (labelEl) labelEl.textContent = 'ALL DROPS COMPLETE';
+      dEl.textContent = '--'; hEl.textContent = '--';
+      mEl.textContent = '--'; sEl.textContent = '--';
+      if (capEl) capEl.innerHTML = 'The card delivered.';
+      return;
+    }
+    var diff = activeDrop.ts.getTime() - now;
+    if (diff <= 0){
+      // This drop's window just opened — refresh immediately
+      dEl.textContent = '00'; hEl.textContent = '00';
+      mEl.textContent = '00'; sEl.textContent = '00';
+      if (labelEl) labelEl.textContent = activeDrop.name.replace('OPENS IN','IS LIVE');
+      if (capEl) capEl.innerHTML = 'Your 48-hour window is open. <strong>Go.</strong>';
+      return;
+    }
+    var totalSec = Math.floor(diff / 1000);
+    var d = Math.floor(totalSec / 86400);
+    var h = Math.floor((totalSec % 86400) / 3600);
+    var m = Math.floor((totalSec % 3600) / 60);
+    var s = totalSec % 60;
+    if (labelEl) labelEl.textContent = activeDrop.name;
+    dEl.textContent = pad(d);
+    hEl.textContent = pad(h);
+    mEl.textContent = pad(m);
+    sEl.textContent = pad(s);
+  }
+
+  tick();
+  setInterval(tick, 1000);
+})();
 
 })();
 </script>
