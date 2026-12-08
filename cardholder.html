@@ -4,344 +4,451 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DARE — Cardholder</title>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --black: #000000;
-  --surface: #0A0000;
+  --ink: #000000;
+  --paper: #0C0000;
   --red: #C8232B;
-  --red-bright: #E5353E;
-  --text: #F5F0F0;
-  --dim: #A87068;
-  --rule: #1A0808;
+  --red-dim: #6B1217;
+  --white: #F0ECEA;
+  --off: #7A6E6C;
+  --scan: #C8232B;
+  --mono: 'Share Tech Mono', monospace;
+  --con: 'Barlow Condensed', sans-serif;
+  --ant: 'Anton', sans-serif;
 }
 
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 
 body {
-  background: var(--black);
-  color: var(--text);
-  font-family: 'Barlow Condensed', Impact, sans-serif;
-  font-weight: 300;
+  background: var(--ink);
+  color: var(--white);
+  font-family: var(--con);
+  font-weight: 400;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
-body::after {
+/* ───── SCANLINE overlay ───── */
+body::before {
   content: '';
   position: fixed;
   inset: 0;
+  z-index: 9999;
   pointer-events: none;
-  z-index: 9000;
-  opacity: .035;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  background-size: 256px;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0,
+    transparent 3px,
+    rgba(0,0,0,.18) 3px,
+    rgba(0,0,0,.18) 4px
+  );
 }
 
-/* ── Entrance ── */
+/* ───── ENTRANCE ───── */
 #entrance {
   position: fixed;
   inset: 0;
   z-index: 8000;
-  background: var(--black);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  padding: clamp(2.5rem, 6vw, 5rem);
-  transition: opacity 1.2s cubic-bezier(.4,0,.2,1);
+  background: var(--ink);
+  display: grid;
+  place-items: center;
+  transition: opacity 1s ease;
 }
 #entrance.out { opacity: 0; pointer-events: none; }
 
-.ent-wordmark {
-  font-family: 'Anton', sans-serif;
-  font-size: clamp(5rem, 20vw, 14rem);
-  line-height: .92;
-  letter-spacing: .04em;
-  color: var(--text);
+.ent-frame {
+  border: 1px solid var(--red-dim);
+  padding: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 5vw, 4.5rem);
+  position: relative;
+  max-width: 540px;
+  width: 90vw;
+  text-align: left;
+}
+/* corner brackets */
+.ent-frame::before, .ent-frame::after,
+.ent-frame > .ent-corner-bl, .ent-frame > .ent-corner-br {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-color: var(--red);
+  border-style: solid;
+}
+.ent-frame::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+.ent-frame::after  { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+.ent-corner-bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+.ent-corner-br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+.ent-classification {
+  font-family: var(--mono);
+  font-size: .58rem;
+  letter-spacing: .3em;
+  color: var(--red);
+  margin-bottom: 2rem;
   opacity: 0;
-  transform: translateY(20px);
-  animation: rise 1s cubic-bezier(.16,1,.3,1) .1s forwards;
+  animation: fadein .4s ease .2s forwards;
+}
+
+.ent-id {
+  font-family: var(--ant);
+  font-size: clamp(5rem, 20vw, 9rem);
+  letter-spacing: .06em;
+  line-height: .9;
+  color: var(--white);
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: fadein .5s ease .5s forwards;
+}
+
+.ent-meta {
+  font-family: var(--mono);
+  font-size: .62rem;
+  color: var(--off);
+  line-height: 2;
   margin-bottom: 2.5rem;
-}
-
-.ent-line {
-  width: 42px;
-  height: 1px;
-  background: var(--red);
-  margin-bottom: 1.8rem;
   opacity: 0;
-  animation: fadein .5s ease .9s forwards;
+  animation: fadein .4s ease .9s forwards;
 }
+.ent-meta span { color: var(--white); }
 
-.ent-sub {
-  font-size: clamp(1rem, 2vw, 1.3rem);
-  font-style: italic;
-  font-weight: 300;
-  color: var(--dim);
-  line-height: 1.6;
-  max-width: 380px;
-  opacity: 0;
-  animation: fadein .5s ease 1.1s forwards;
-  margin-bottom: 3.5rem;
-}
-
-.ent-enter {
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 1rem;
-  font-weight: 300;
-  letter-spacing: .18em;
-  color: var(--text);
+.ent-btn {
+  font-family: var(--mono);
+  font-size: .68rem;
+  letter-spacing: .2em;
+  color: var(--ink);
   background: var(--red);
   border: none;
-  padding: 1rem 2.8rem;
-  min-height: 54px;
-  min-width: 200px;
+  padding: .9rem 2rem;
   cursor: pointer;
   opacity: 0;
-  animation: fadein .5s ease 1.4s forwards;
-  transition: background .22s;
+  animation: fadein .4s ease 1.3s forwards;
+  transition: background .18s;
   -webkit-tap-highlight-color: transparent;
 }
-.ent-enter:hover, .ent-enter:active { background: var(--red-bright); }
+.ent-btn:hover { background: #E5353E; }
 
-@keyframes rise {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
 @keyframes fadein { to { opacity: 1; } }
-
-/* ── Main ── */
-#main {
-  opacity: 0;
-  transition: opacity 1.1s ease;
+@keyframes typerow {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0% 0 0); }
 }
+
+/* ───── MAIN ───── */
+#main { opacity: 0; transition: opacity 1s ease; }
 #main.visible { opacity: 1; }
 
-/* ── Header ── */
-header {
+/* ───── TICKER + HEADER ───── */
+.ticker-bar {
   position: fixed;
   top: 0; left: 0; right: 0;
   z-index: 700;
-  height: 60px;
+  height: 36px;
+  background: var(--red);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.ticker-track {
+  display: flex;
+  gap: 0;
+  animation: ticker 28s linear infinite;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ticker-track span {
+  font-family: var(--mono);
+  font-size: .58rem;
+  letter-spacing: .2em;
+  color: var(--ink);
+  padding: 0 2.5rem;
+}
+.ticker-track span::before {
+  content: '◆';
+  margin-right: .8rem;
+  opacity: .6;
+}
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ───── HUD header ───── */
+.hud {
+  position: fixed;
+  top: 36px; left: 0; right: 0;
+  z-index: 699;
+  height: 44px;
+  background: rgba(0,0,0,.96);
+  border-bottom: 1px solid #1A0808;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 clamp(1.5rem, 5vw, 4rem);
-  transition: background .3s, border-color .3s;
-  border-bottom: 1px solid transparent;
+  padding: 0 clamp(1rem, 4vw, 3rem);
+  backdrop-filter: blur(8px);
 }
-header.pinned {
-  background: rgba(0,0,0,.92);
-  border-color: var(--rule);
-  backdrop-filter: blur(16px);
+.hud-id {
+  font-family: var(--mono);
+  font-size: .58rem;
+  letter-spacing: .18em;
+  color: var(--off);
 }
-
-.h-logo {
-  font-family: 'Anton', sans-serif;
-  font-size: 1.3rem;
+.hud-id strong { color: var(--red); }
+.hud-ts {
+  font-family: var(--mono);
+  font-size: .58rem;
   letter-spacing: .1em;
-  color: var(--text);
+  color: var(--off);
 }
-
-.h-status {
+.hud-status {
   display: flex;
   align-items: center;
-  gap: .7rem;
-  font-size: .78rem;
-  font-weight: 300;
-  font-style: italic;
-  color: var(--dim);
+  gap: .5rem;
+  font-family: var(--mono);
+  font-size: .56rem;
+  letter-spacing: .15em;
+  color: var(--off);
 }
-
-.h-dot {
-  width: 6px;
-  height: 6px;
+.hud-dot {
+  width: 5px;
+  height: 5px;
   background: var(--red);
   border-radius: 50%;
-  animation: pulse 3s ease-in-out infinite;
+  animation: blink 1.4s step-start infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ───── DOSSIER BODY ───── */
+.dossier {
+  margin-top: calc(36px + 44px);
+  padding: 0;
 }
 
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: .35; }
+/* ───── SECTION HEADER BARS ───── */
+.sec-bar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border-bottom: 1px solid #1A0808;
+  position: sticky;
+  top: calc(36px + 44px);
+  z-index: 400;
+  background: var(--ink);
+}
+.sec-bar-num {
+  font-family: var(--mono);
+  font-size: .56rem;
+  letter-spacing: .18em;
+  color: var(--ink);
+  background: var(--red);
+  padding: .55rem .9rem;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.sec-bar-title {
+  font-family: var(--mono);
+  font-size: .56rem;
+  letter-spacing: .22em;
+  color: var(--off);
+  padding: 0 1.2rem;
+  flex: 1;
+}
+.sec-bar-cls {
+  font-family: var(--mono);
+  font-size: .5rem;
+  letter-spacing: .2em;
+  color: var(--red-dim);
+  padding: 0 1rem;
 }
 
-/* ── Hero ── */
-.hero {
-  min-height: 100vh;
+/* ───── GRID LAYOUT FOR SECTIONS ───── */
+.block {
+  border-bottom: 1px solid #1A0808;
+  display: grid;
+}
+
+/* Hero block */
+.block-hero {
+  grid-template-columns: 1fr;
+  min-height: 92vh;
+  position: relative;
+  overflow: hidden;
+}
+@media (min-width: 860px) {
+  .block-hero { grid-template-columns: 1fr 1fr; }
+}
+
+.hero-left {
+  padding: clamp(3rem,6vw,6rem) clamp(1.5rem,4vw,3.5rem);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: calc(60px + clamp(3rem,8vw,8rem)) clamp(1.5rem,5vw,4rem) clamp(3rem,6vw,6rem);
+  border-right: 1px solid #1A0808;
   position: relative;
-  overflow: hidden;
-  border-bottom: 1px solid var(--rule);
 }
 
-.hero-bg-wm {
+.hero-stamp {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -48%);
-  font-family: 'Anton', sans-serif;
-  font-size: clamp(14rem, 40vw, 36rem);
-  letter-spacing: .06em;
-  line-height: 1;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(240,235,226,.04);
-  pointer-events: none;
-  user-select: none;
-  white-space: nowrap;
+  top: clamp(2rem,4vw,3rem);
+  left: clamp(1.5rem,4vw,3.5rem);
+  font-family: var(--mono);
+  font-size: .56rem;
+  letter-spacing: .2em;
+  color: var(--red-dim);
 }
 
-.hero-eyebrow {
-  font-size: .78rem;
-  font-weight: 300;
-  font-style: italic;
-  color: var(--red);
-  letter-spacing: .04em;
-  margin-bottom: 1.8rem;
+.hero-rule {
+  width: 32px;
+  height: 2px;
+  background: var(--red);
+  margin-bottom: 2rem;
 }
 
 .hero-headline {
-  font-size: clamp(2.4rem, 6vw, 5.8rem);
-  font-weight: 300;
-  line-height: 1.12;
-  letter-spacing: -.02em;
-  color: var(--text);
-  max-width: 820px;
+  font-family: var(--ant);
+  font-size: clamp(3.5rem, 10vw, 8.5rem);
+  line-height: .92;
+  letter-spacing: .03em;
+  color: var(--white);
   margin-bottom: 2.5rem;
 }
 
-.hero-headline em {
-  font-style: italic;
-  color: var(--dim);
+.hero-subhead {
+  font-family: var(--mono);
+  font-size: clamp(.62rem, 1.2vw, .78rem);
+  line-height: 2;
+  color: var(--off);
+  max-width: 400px;
+  margin-bottom: 3rem;
 }
+.hero-subhead em { color: var(--white); font-style: normal; }
 
-.hero-body {
-  font-size: clamp(1rem, 1.6vw, 1.2rem);
-  font-weight: 300;
-  line-height: 1.8;
-  color: var(--dim);
-  max-width: 480px;
-}
-
-/* ── Card section ── */
-.card-section {
-  padding: clamp(3rem,8vw,10rem) clamp(1.5rem,5vw,4rem);
+.hero-data-row {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: clamp(2.5rem,6vw,8rem);
-  align-items: center;
-  border-bottom: 1px solid var(--rule);
-}
-
-.card-wrap {
-  perspective: 1400px;
-  width: 100%;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: #1A0808;
+  border: 1px solid #1A0808;
   max-width: 400px;
 }
+.hero-datum {
+  background: var(--ink);
+  padding: 1rem 1.2rem;
+}
+.hero-datum-k {
+  font-family: var(--mono);
+  font-size: .5rem;
+  letter-spacing: .2em;
+  color: var(--off);
+  margin-bottom: .3rem;
+}
+.hero-datum-v {
+  font-family: var(--con);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--white);
+  letter-spacing: .04em;
+}
 
+.hero-right {
+  padding: clamp(3rem,6vw,6rem) clamp(1.5rem,4vw,3.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+/* Card embed in hero */
+.hero-card-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 0;
+}
+.d-card-frame {
+  width: 100%;
+  max-width: 340px;
+  perspective: 1200px;
+}
 .d-card {
   width: 100%;
   aspect-ratio: 85.6 / 54;
-  border-radius: 11px;
+  border-radius: 8px;
   position: relative;
   transform-style: preserve-3d;
   cursor: pointer;
   transition: transform .6s cubic-bezier(.16,1,.3,1);
+  box-shadow: 0 40px 100px rgba(0,0,0,.8), 0 0 0 1px rgba(200,35,43,.2);
 }
-
 .d-face {
   position: absolute;
   inset: 0;
-  border-radius: 11px;
-  background: linear-gradient(145deg, #0D0E1A, #080912, #0D0E1A);
-  border: 1px solid rgba(200,35,43,.35);
-  box-shadow:
-    0 0 0 1px rgba(200,35,43,.08) inset,
-    0 32px 80px rgba(0,0,0,.85),
-    0 0 40px rgba(200,35,43,.08);
-  padding: 1.6rem 1.8rem;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #100000, #060000, #100000);
+  border: 1px solid rgba(200,35,43,.3);
+  padding: 1.4rem 1.6rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
 }
-
-.d-face::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 11px;
-  background-image: repeating-linear-gradient(
-    0deg,
-    transparent 0,
-    transparent 2px,
-    rgba(255,255,255,.018) 2px,
-    rgba(255,255,255,.018) 3px
-  );
-  pointer-events: none;
-}
-
+/* card scan line */
 .d-face::after {
   content: '';
   position: absolute;
-  inset: 0;
-  border-radius: 11px;
-  background: linear-gradient(130deg, rgba(200,35,43,.1) 0%, transparent 50%);
+  left: 0; right: 0;
+  height: 1px;
+  background: rgba(200,35,43,.35);
+  animation: card-scan 4s ease-in-out infinite;
   pointer-events: none;
 }
-
+@keyframes card-scan {
+  0%   { top: 0; opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
 .card-sheen {
   position: absolute;
   inset: 0;
-  border-radius: 11px;
+  border-radius: 8px;
   pointer-events: none;
   z-index: 10;
   opacity: 0;
   transition: opacity .28s;
   background: radial-gradient(
     circle at var(--sx, 50%) var(--sy, 30%),
-    rgba(255,255,255,.14) 0%,
+    rgba(255,255,255,.1) 0%,
     transparent 55%
   );
 }
-
 .d-card:hover .card-sheen { opacity: 1; }
-
 .card-top { position: relative; z-index: 1; }
-
 .card-wm {
-  font-family: 'Anton', sans-serif;
-  font-size: 1.5rem;
+  font-family: var(--ant);
+  font-size: 1.3rem;
   letter-spacing: .14em;
   color: var(--red);
-  text-shadow: 0 0 24px rgba(200,35,43,.4);
 }
-
-.card-ed {
-  font-size: .56rem;
-  font-weight: 300;
-  letter-spacing: .32em;
-  color: rgba(200,35,43,.45);
+.card-serial {
+  font-family: var(--mono);
+  font-size: .42rem;
+  letter-spacing: .25em;
+  color: rgba(200,35,43,.4);
   margin-top: .2rem;
-  text-transform: uppercase;
 }
-
 .card-mid {
-  font-style: italic;
-  font-weight: 300;
-  font-size: .5rem;
+  font-family: var(--mono);
+  font-size: .38rem;
   color: rgba(200,35,43,.2);
   text-align: center;
+  letter-spacing: .08em;
   position: relative;
   z-index: 1;
-  letter-spacing: .06em;
 }
-
 .card-bot {
   display: flex;
   justify-content: space-between;
@@ -349,411 +456,286 @@ header.pinned {
   position: relative;
   z-index: 1;
 }
-
-.card-serial {
-  font-size: .5rem;
-  letter-spacing: .3em;
+.card-access {
+  font-family: var(--mono);
+  font-size: .38rem;
+  letter-spacing: .25em;
   color: rgba(200,35,43,.35);
-  text-transform: uppercase;
 }
-
 .card-nfc { display: flex; align-items: flex-end; gap: 2px; }
-.nfc-b { width: 2px; border-radius: 2px; background: rgba(200,35,43,.5); }
+.nfc-b { width: 2px; border-radius: 1px; background: rgba(200,35,43,.5); }
 .nfc-b:nth-child(1) { height: 5px; }
 .nfc-b:nth-child(2) { height: 9px; }
 .nfc-b:nth-child(3) { height: 13px; }
 
-.card-right { padding: clamp(1rem,3vw,3rem) 0; }
-
-.section-label {
-  font-size: .78rem;
-  font-weight: 300;
-  font-style: italic;
-  color: var(--red);
-  letter-spacing: .04em;
-  margin-bottom: 1.5rem;
-}
-
-.card-right h2 {
-  font-size: clamp(2rem,4vw,3.4rem);
-  font-weight: 300;
-  line-height: 1.1;
-  color: var(--text);
-  margin-bottom: 1.8rem;
-  letter-spacing: -.01em;
-}
-
-.card-right h2 em { font-style: italic; color: var(--dim); }
-
-.card-right p {
-  font-size: clamp(.95rem,1.5vw,1.1rem);
-  font-weight: 300;
-  line-height: 1.85;
-  color: var(--dim);
-  max-width: 400px;
-}
-
-/* ── Pillar bands ── */
-.pillar {
-  padding: clamp(3rem,7vw,9rem) clamp(1.5rem,5vw,4rem);
-  border-bottom: 1px solid var(--rule);
+/* hero right data panel */
+.hero-panel {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: clamp(2rem,5vw,7rem);
-  align-items: center;
-}
-
-/* On mobile, visual comes first (above text) for reversed pillars too */
-.pillar.reversed { direction: ltr; }
-.pillar.reversed .pillar-visual { order: -1; }
-
-.pillar-left h3 {
-  font-size: clamp(2rem,4.5vw,4rem);
-  font-weight: 300;
-  line-height: 1.1;
-  color: var(--text);
-  letter-spacing: -.02em;
-  margin-bottom: 1.5rem;
-}
-
-.pillar-left h3 em { font-style: italic; color: var(--dim); }
-
-.pillar-left p {
-  font-size: clamp(.95rem,1.4vw,1.1rem);
-  font-weight: 300;
-  line-height: 1.9;
-  color: var(--dim);
-  max-width: 420px;
-}
-
-.pillar-visual {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: clamp(220px,30vw,380px);
-  width: 100%;
-}
-
-/* Music visual */
-.music-visual {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
   gap: 1px;
-  background: var(--rule);
-  border: 1px solid var(--rule);
+  background: #1A0808;
+  border: 1px solid #1A0808;
 }
-
-.alb {
-  aspect-ratio: 1;
-  position: relative;
-  overflow: hidden;
-}
-
-.alb-1 { background: linear-gradient(145deg,#060818,#0D1230); }
-.alb-2 { background: linear-gradient(145deg,#080808,#121224); }
-.alb-3 { background: linear-gradient(145deg,#060C1A,#0A1228); }
-.alb-4 { background: linear-gradient(145deg,#060608,#0C0E20); }
-
-.alb-info {
-  position: absolute;
-  bottom: 0; left: 0; right: 0;
-  padding: 1rem;
-  background: linear-gradient(to top,rgba(0,0,0,.85) 0%,transparent 100%);
-}
-
-.alb-title {
-  font-size: .68rem;
-  font-weight: 400;
-  color: var(--text);
-  letter-spacing: .08em;
-}
-
-.alb-badge {
-  display: inline-block;
-  font-size: .5rem;
-  font-weight: 300;
-  letter-spacing: .18em;
-  color: var(--red);
-  border: 1px solid rgba(200,35,43,.35);
-  padding: .15rem .5rem;
-  margin-top: .3rem;
-}
-
-/* Living content visual */
-.living-visual { width: 100%; }
-
-.living-track {
-  border: 1px solid var(--rule);
-  border-bottom: none;
-  padding: 1.4rem 1.6rem;
-  background: var(--surface);
+.panel-row {
+  background: var(--paper);
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center;
+  padding: .9rem 1.2rem;
+  gap: 1rem;
 }
-.living-track:last-child { border-bottom: 1px solid var(--rule); }
-
-.lt-title {
-  font-size: .78rem;
-  font-weight: 400;
-  color: var(--text);
-  letter-spacing: .06em;
-  margin-bottom: .3rem;
-}
-.lt-date {
-  font-size: .68rem;
-  font-weight: 300;
-  font-style: italic;
-  color: var(--dim);
-}
-.lt-badge-new {
-  font-size: .5rem;
-  font-weight: 300;
-  letter-spacing: .2em;
-  color: var(--black);
-  background: var(--red);
-  padding: .2rem .55rem;
+.panel-key {
+  font-family: var(--mono);
+  font-size: .52rem;
+  letter-spacing: .18em;
+  color: var(--off);
   flex-shrink: 0;
 }
-
-/* Drop visual */
-.drop-visual {
-  width: 100%;
-  border: 1px solid var(--rule);
-  background: var(--surface);
-  padding: 2.5rem;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-}
-
-.drop-bg-num {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-family: 'Anton', sans-serif;
-  font-size: clamp(7rem,15vw,11rem);
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(200,35,43,.08);
-  line-height: 1;
-  pointer-events: none;
-  user-select: none;
-}
-
-.drop-label-top {
-  font-size: .68rem;
-  font-weight: 300;
-  font-style: italic;
-  color: var(--dim);
-  letter-spacing: .06em;
-  margin-bottom: 1rem;
-  position: relative;
-  z-index: 1;
-}
-
-.drop-hours {
-  font-family: 'Anton', sans-serif;
-  font-size: 5.5rem;
-  line-height: 1;
-  color: var(--red);
-  position: relative;
-  z-index: 1;
+.panel-val {
+  font-family: var(--con);
+  font-size: .88rem;
+  font-weight: 500;
+  color: var(--white);
   letter-spacing: .04em;
+  text-align: right;
+}
+.panel-val.red { color: var(--red); }
+
+/* ───── ENTRY / FIELD BLOCKS ───── */
+.entry-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 860px) {
+  .entry-grid { grid-template-columns: 1fr 1fr; }
 }
 
-.drop-label-bot {
-  font-size: .68rem;
-  font-weight: 300;
-  font-style: italic;
-  color: var(--dim);
-  letter-spacing: .06em;
-  margin-top: .8rem;
-  position: relative;
-  z-index: 1;
-}
-
-/* Merch visual */
-.merch-visual {
-  width: 100%;
-  border: 1px solid var(--rule);
-  background: var(--surface);
-  padding: 1.8rem 2rem;
+.entry {
+  padding: clamp(2.5rem, 5vw, 5rem) clamp(1.5rem, 4vw, 3.5rem);
+  border-right: 1px solid #1A0808;
+  border-bottom: 1px solid #1A0808;
   position: relative;
   overflow: hidden;
 }
+.entry:nth-child(even) { border-right: none; }
+@media (max-width: 859px) {
+  .entry { border-right: none; }
+}
 
-.merch-bg-word {
+/* redacted watermark */
+.entry-wm {
   position: absolute;
   top: 50%;
   right: -1rem;
   transform: translateY(-50%);
-  font-family: 'Anton', sans-serif;
-  font-size: 7rem;
+  font-family: var(--ant);
+  font-size: clamp(5rem, 12vw, 9rem);
   color: transparent;
-  -webkit-text-stroke: 1px rgba(200,35,43,.05);
+  -webkit-text-stroke: 1px rgba(200,35,43,.04);
   line-height: 1;
   pointer-events: none;
   user-select: none;
   white-space: nowrap;
 }
 
-.merch-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  padding: 1rem 0;
-  border-bottom: 1px solid var(--rule);
+.entry-num {
+  font-family: var(--mono);
+  font-size: .5rem;
+  letter-spacing: .25em;
+  color: var(--red-dim);
+  margin-bottom: 1.2rem;
+}
+
+.entry-head {
+  font-family: var(--ant);
+  font-size: clamp(2.2rem, 6vw, 4.5rem);
+  letter-spacing: .02em;
+  line-height: .95;
+  color: var(--white);
+  margin-bottom: 1.5rem;
+}
+.entry-head mark {
+  background: none;
+  color: var(--red);
+}
+
+.entry-body {
+  font-family: var(--mono);
+  font-size: clamp(.6rem, 1.1vw, .72rem);
+  line-height: 2;
+  color: var(--off);
+  max-width: 380px;
   position: relative;
   z-index: 1;
 }
-.merch-row:last-child { border-bottom: none; padding-bottom: 0; }
-.merch-row:first-child { padding-top: 0; }
 
-.merch-name {
-  font-size: .88rem;
-  font-weight: 300;
-  color: var(--text);
-  letter-spacing: .04em;
+/* ───── DATA MODULES inside entries ───── */
+.data-module {
+  margin-top: 2rem;
+  border: 1px solid #1A0808;
+  position: relative;
+  z-index: 1;
 }
-
-.merch-price-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: .15rem;
+.data-module-head {
+  font-family: var(--mono);
+  font-size: .48rem;
+  letter-spacing: .22em;
+  color: var(--off);
+  padding: .5rem .8rem;
+  border-bottom: 1px solid #1A0808;
+  background: #0A0000;
 }
-
-.merch-public {
-  font-size: .68rem;
-  font-weight: 300;
-  font-style: italic;
-  color: var(--dim);
-  text-decoration: line-through;
-}
-
-.merch-price {
-  font-size: .78rem;
-  font-weight: 300;
-  font-style: italic;
-  color: var(--red);
-  letter-spacing: .04em;
-}
-
-/* ── Statement ── */
-.statement {
-  padding: clamp(6rem,12vw,14rem) clamp(1.5rem,5vw,4rem);
-  border-bottom: 1px solid var(--rule);
-}
-
-.stmt-text {
-  font-size: clamp(1.8rem,5vw,5rem);
-  font-weight: 300;
-  font-style: italic;
-  line-height: 1.22;
-  color: var(--text);
-  max-width: 1100px;
-  letter-spacing: -.02em;
-}
-
-.stmt-attr {
-  margin-top: clamp(2rem,4vw,4rem);
-  font-size: .88rem;
-  font-weight: 300;
-  font-style: italic;
-  color: var(--dim);
-  letter-spacing: .06em;
-  display: flex;
-  align-items: center;
-  gap: 1.2rem;
-}
-
-.stmt-attr::before {
-  content: '';
-  display: block;
-  width: 24px;
-  height: 1px;
-  background: var(--red);
-  flex-shrink: 0;
-}
-
-/* ── Footer ── */
-footer {
-  padding: 2.5rem clamp(1.5rem,5vw,4rem);
+.data-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
+  padding: .75rem .8rem;
+  border-bottom: 1px solid #0F0505;
+  gap: .5rem;
 }
-
-.f-logo {
-  font-family: 'Anton', sans-serif;
-  font-size: 1.1rem;
+.data-row:last-child { border-bottom: none; }
+.data-k {
+  font-family: var(--mono);
+  font-size: .56rem;
   letter-spacing: .1em;
-  color: rgba(200,35,43,.35);
+  color: var(--off);
+  flex-shrink: 0;
 }
+.data-v {
+  font-family: var(--con);
+  font-size: .88rem;
+  font-weight: 500;
+  color: var(--white);
+  letter-spacing: .04em;
+  text-align: right;
+}
+.data-v.red { color: var(--red); }
+.data-v.dim { color: var(--off); font-weight: 300; font-size: .72rem; }
 
-.f-copy {
-  font-size: .72rem;
-  font-weight: 300;
-  font-style: italic;
-  color: var(--dim);
-}
-
-/* ── Scroll reveal ── */
-.reveal {
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1);
-}
-.reveal.revealed {
-  opacity: 1;
-  transform: none;
-}
-.reveal-delay-1 { transition-delay: .1s; }
-.reveal-delay-2 { transition-delay: .22s; }
-.reveal-delay-3 { transition-delay: .36s; }
-
-/* ── Music player ── */
-.player-section {
-  border-bottom: 1px solid var(--rule);
-  padding: clamp(3rem,7vw,8rem) clamp(1.5rem,5vw,4rem);
-}
-
-.player-wrap {
-  border: 1px solid var(--rule);
-  background: var(--surface);
+/* ───── NFC module ───── */
+.nfc-module {
+  margin-top: 2rem;
+  border: 1px solid #1A0808;
+  padding: 2rem;
+  text-align: center;
+  position: relative;
+  z-index: 1;
   overflow: hidden;
 }
-
-.player-now {
-  display: flex;
-  align-items: center;
-  gap: 1.4rem;
-  padding: 1.6rem;
-  border-bottom: 1px solid var(--rule);
-  background: rgba(200,35,43,.04);
-}
-
-.player-art {
-  width: 56px;
-  height: 56px;
-  flex-shrink: 0;
-  background: linear-gradient(145deg,#060818,#0D1230);
-  border: 1px solid var(--rule);
+.nfc-module-wm {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Anton', sans-serif;
-  font-size: .6rem;
+  font-family: var(--ant);
+  font-size: 7rem;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(200,35,43,.05);
+  pointer-events: none;
+  user-select: none;
+}
+.nfc-tap-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .6rem;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+.nfc-ripple-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+}
+.nfc-ripple-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid var(--red);
+  opacity: 0;
+  animation: nfc-idle 2.8s ease-in-out infinite;
+}
+.nfc-ripple-ring:nth-child(1) { width: 72px; height: 72px; animation-delay: 0s; }
+.nfc-ripple-ring:nth-child(2) { width: 50px; height: 50px; animation-delay: .35s; }
+.nfc-ripple-ring:nth-child(3) { width: 28px; height: 28px; animation-delay: .7s; }
+@keyframes nfc-idle {
+  0%   { opacity: 0; transform: scale(.85); }
+  50%  { opacity: .4; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+.nfc-ripple-ring.burst {
+  animation: nfc-burst .55s ease-out forwards !important;
+}
+@keyframes nfc-burst {
+  0%   { opacity: .8; transform: scale(.85); }
+  100% { opacity: 0; transform: scale(2.4); }
+}
+.nfc-center-label {
+  position: relative;
+  z-index: 1;
+  font-family: var(--mono);
+  font-size: .44rem;
+  letter-spacing: .3em;
+  color: var(--red);
+}
+.nfc-hint {
+  font-family: var(--mono);
+  font-size: .52rem;
+  letter-spacing: .15em;
+  color: var(--off);
+  transition: color .25s;
+}
+.nfc-tap-btn:hover .nfc-hint { color: var(--white); }
+
+/* ───── MUSIC PLAYER ───── */
+.player-wrap {
+  border: 1px solid #1A0808;
+  position: relative;
+  z-index: 1;
+  margin-top: 2rem;
+}
+.player-top-bar {
+  font-family: var(--mono);
+  font-size: .48rem;
+  letter-spacing: .22em;
+  color: var(--off);
+  padding: .5rem .8rem;
+  border-bottom: 1px solid #1A0808;
+  background: #0A0000;
+  display: flex;
+  justify-content: space-between;
+}
+.player-now {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.2rem 1rem;
+  border-bottom: 1px solid #1A0808;
+}
+.player-art {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  background: #0C0000;
+  border: 1px solid #1A0808;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ant);
+  font-size: .5rem;
   letter-spacing: .15em;
   color: var(--red);
   position: relative;
   overflow: hidden;
 }
-
 .player-art-spin {
   position: absolute;
   inset: 6px;
@@ -767,266 +749,313 @@ footer {
   animation: spin 8s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
-
 .player-track-info { flex: 1; min-width: 0; }
 .player-track-name {
+  font-family: var(--con);
   font-size: .88rem;
-  font-weight: 400;
-  color: var(--text);
+  font-weight: 500;
+  color: var(--white);
   letter-spacing: .04em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .player-track-sub {
-  font-size: .68rem;
-  font-weight: 300;
-  font-style: italic;
-  color: var(--dim);
+  font-family: var(--mono);
+  font-size: .5rem;
+  letter-spacing: .1em;
+  color: var(--off);
   margin-top: .2rem;
 }
-
 .player-controls {
   display: flex;
   align-items: center;
-  gap: .8rem;
+  gap: .6rem;
   flex-shrink: 0;
 }
-
 .ctrl-btn {
   background: none;
   border: none;
   cursor: pointer;
-  color: var(--dim);
-  padding: .4rem;
+  color: var(--off);
+  padding: .3rem;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: color .2s;
   -webkit-tap-highlight-color: transparent;
 }
-.ctrl-btn:hover, .ctrl-btn:active { color: var(--text); }
+.ctrl-btn:hover { color: var(--white); }
 .ctrl-btn.play-btn {
-  width: 42px;
-  height: 42px;
-  border: 1px solid var(--rule);
-  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #1A0808;
   color: var(--red);
   background: rgba(200,35,43,.08);
+  transition: background .18s, border-color .18s, color .18s;
 }
-.ctrl-btn.play-btn:hover { background: rgba(200,35,43,.18); border-color: rgba(200,35,43,.4); }
-.ctrl-btn svg { width: 16px; height: 16px; fill: currentColor; }
-.ctrl-btn.play-btn svg { width: 14px; height: 14px; }
+.ctrl-btn.play-btn:hover { background: rgba(200,35,43,.2); border-color: rgba(200,35,43,.4); }
+.ctrl-btn svg { width: 14px; height: 14px; fill: currentColor; }
+.ctrl-btn.play-btn svg { width: 12px; height: 12px; }
 
 .player-progress {
-  padding: 0 1.6rem;
-  padding-top: 1rem;
-  padding-bottom: .6rem;
+  padding: .8rem 1rem .5rem;
+  border-bottom: 1px solid #1A0808;
 }
 .progress-bar-wrap {
   height: 2px;
-  background: var(--rule);
+  background: #1A0808;
   cursor: pointer;
   position: relative;
-  touch-action: none;
 }
 .progress-bar-fill {
   height: 100%;
   background: var(--red);
   width: 0%;
   transition: width .2s linear;
-  pointer-events: none;
 }
 .progress-times {
   display: flex;
   justify-content: space-between;
-  margin-top: .5rem;
-  font-size: .58rem;
-  font-weight: 300;
-  color: var(--dim);
-  letter-spacing: .04em;
-  font-style: italic;
+  margin-top: .4rem;
+  font-family: var(--mono);
+  font-size: .48rem;
+  color: var(--off);
+  letter-spacing: .08em;
 }
 
 .player-track-list { padding: 0; }
 .player-track-item {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 1rem 1.6rem;
-  border-top: 1px solid var(--rule);
+  gap: .8rem;
+  padding: .8rem 1rem;
+  border-top: 1px solid #0F0505;
   cursor: pointer;
-  transition: background .18s;
+  transition: background .15s;
   -webkit-tap-highlight-color: transparent;
-  min-height: 54px;
+  min-height: 48px;
 }
-.player-track-item:hover, .player-track-item:active { background: rgba(200,35,43,.06); }
-.player-track-item.active { background: rgba(200,35,43,.1); }
+.player-track-item:hover { background: rgba(200,35,43,.05); }
+.player-track-item.active { background: rgba(200,35,43,.09); }
 .track-num {
-  font-size: .58rem;
-  font-weight: 300;
-  color: var(--dim);
-  width: 18px;
+  font-family: var(--mono);
+  font-size: .48rem;
+  color: var(--off);
+  width: 16px;
   text-align: right;
   flex-shrink: 0;
 }
 .player-track-item.active .track-num { color: var(--red); }
 .track-name {
   flex: 1;
+  font-family: var(--con);
   font-size: .82rem;
-  font-weight: 300;
-  color: var(--text);
+  font-weight: 400;
+  color: var(--white);
   letter-spacing: .04em;
 }
 .player-track-item.active .track-name { color: var(--red); }
 .track-dur {
-  font-size: .62rem;
-  font-weight: 300;
-  font-style: italic;
-  color: var(--dim);
+  font-family: var(--mono);
+  font-size: .48rem;
+  color: var(--off);
 }
 
-/* ── Drop countdown ── */
-.countdown-wrap {
+/* ───── COUNTDOWN ───── */
+.countdown-block {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 1px;
-  background: var(--rule);
-  border: 1px solid var(--rule);
-  margin-top: 1.5rem;
+  background: #1A0808;
+  border: 1px solid #1A0808;
+  margin-top: 2rem;
+  position: relative;
+  z-index: 1;
 }
 .cd-unit {
-  background: var(--surface);
-  padding: 1.2rem .8rem;
+  background: var(--paper);
+  padding: 1.5rem .8rem 1rem;
   text-align: center;
 }
 .cd-num {
-  font-family: 'Anton', sans-serif;
-  font-size: clamp(2rem,8vw,3.5rem);
+  font-family: var(--ant);
+  font-size: clamp(2.2rem, 8vw, 3.8rem);
   line-height: 1;
-  color: var(--red);
+  color: var(--white);
   letter-spacing: .04em;
 }
 .cd-label {
-  font-size: .5rem;
-  font-weight: 300;
-  font-style: italic;
-  color: var(--dim);
-  letter-spacing: .12em;
-  margin-top: .4rem;
+  font-family: var(--mono);
+  font-size: .42rem;
+  letter-spacing: .2em;
+  color: var(--off);
+  margin-top: .5rem;
 }
-.cd-next-drop {
-  font-size: .68rem;
-  font-weight: 300;
-  font-style: italic;
-  color: var(--dim);
+.cd-status {
+  font-family: var(--mono);
+  font-size: .52rem;
+  letter-spacing: .15em;
+  color: var(--off);
   margin-top: 1rem;
-  letter-spacing: .04em;
-}
-
-/* ── NFC tap ripple ── */
-.nfc-tap-btn {
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  display: block;
-  width: 100%;
-}
-
-.nfc-ripple-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 80px;
-  height: 80px;
-  margin: 1.5rem auto;
-}
-.nfc-ripple-ring {
-  position: absolute;
-  border-radius: 50%;
-  border: 1.5px solid var(--red);
-  opacity: 0;
-  animation: nfc-idle 3s ease-in-out infinite;
-}
-.nfc-ripple-ring:nth-child(1) { width: 80px; height: 80px; animation-delay: 0s; }
-.nfc-ripple-ring:nth-child(2) { width: 56px; height: 56px; animation-delay: .4s; }
-.nfc-ripple-ring:nth-child(3) { width: 32px; height: 32px; animation-delay: .8s; }
-
-@keyframes nfc-idle {
-  0%   { opacity: 0; transform: scale(.8); }
-  50%  { opacity: .35; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.15); }
-}
-
-.nfc-icon-center {
   position: relative;
   z-index: 1;
-  font-size: .5rem;
-  font-weight: 300;
+}
+.cd-status strong { color: var(--red); }
+
+/* ───── MERCH TABLE ───── */
+.merch-table {
+  border: 1px solid #1A0808;
+  margin-top: 2rem;
+  position: relative;
+  z-index: 1;
+}
+.merch-head {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 1px;
+  background: #1A0808;
+  border-bottom: 1px solid #1A0808;
+  font-family: var(--mono);
+  font-size: .44rem;
   letter-spacing: .2em;
+  color: var(--off);
+}
+.merch-head div { background: #0A0000; padding: .5rem .8rem; }
+.merch-line {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 1px;
+  background: #1A0808;
+  border-bottom: 1px solid #0F0505;
+}
+.merch-line:last-child { border-bottom: none; }
+.merch-line div {
+  background: var(--paper);
+  padding: .9rem .8rem;
+  display: flex;
+  align-items: center;
+}
+.merch-name-cell {
+  font-family: var(--con);
+  font-size: .88rem;
+  font-weight: 400;
+  color: var(--white);
+  letter-spacing: .04em;
+}
+.merch-pub-cell {
+  font-family: var(--mono);
+  font-size: .58rem;
+  color: var(--off);
+  text-decoration: line-through;
+  justify-content: flex-end;
+}
+.merch-card-cell {
+  font-family: var(--con);
+  font-size: .88rem;
+  font-weight: 600;
   color: var(--red);
-  font-family: 'Barlow Condensed', sans-serif;
+  letter-spacing: .04em;
+  justify-content: flex-end;
 }
 
-.nfc-ripple-ring.burst {
-  animation: nfc-burst .6s ease-out forwards !important;
+/* ───── STATEMENT ───── */
+.statement-block {
+  padding: clamp(5rem, 10vw, 12rem) clamp(1.5rem, 4vw, 3.5rem);
+  border-bottom: 1px solid #1A0808;
+  position: relative;
+  overflow: hidden;
 }
-@keyframes nfc-burst {
-  0%   { opacity: .7; transform: scale(.8); }
-  100% { opacity: 0; transform: scale(2.2); }
+.stmt-bg {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--red);
+}
+.stmt-num {
+  font-family: var(--mono);
+  font-size: .56rem;
+  letter-spacing: .25em;
+  color: var(--red-dim);
+  margin-bottom: 2rem;
+}
+.stmt-quote {
+  font-family: var(--ant);
+  font-size: clamp(2.5rem, 7vw, 7rem);
+  line-height: .95;
+  letter-spacing: .02em;
+  color: var(--white);
+  max-width: 1200px;
+  margin-bottom: 3rem;
+}
+.stmt-sig {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.stmt-sig-line { width: 36px; height: 1px; background: var(--red); flex-shrink: 0; }
+.stmt-sig-name {
+  font-family: var(--mono);
+  font-size: .58rem;
+  letter-spacing: .2em;
+  color: var(--off);
 }
 
-.nfc-tap-hint {
-  font-size: .62rem;
-  font-weight: 300;
-  font-style: italic;
-  color: var(--dim);
-  letter-spacing: .08em;
-  transition: color .3s;
+/* ───── FOOTER ───── */
+footer {
+  padding: 1.5rem clamp(1rem, 4vw, 3rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .8rem;
+  border-top: 1px solid #1A0808;
+  background: var(--paper);
 }
-.nfc-tap-btn:hover .nfc-tap-hint,
-.nfc-tap-btn:active .nfc-tap-hint { color: var(--text); }
+.f-id {
+  font-family: var(--mono);
+  font-size: .5rem;
+  letter-spacing: .18em;
+  color: var(--off);
+}
+.f-id strong { color: var(--red); }
+.f-cls {
+  font-family: var(--mono);
+  font-size: .5rem;
+  letter-spacing: .2em;
+  color: var(--red-dim);
+}
 
-/* ── Audio ── */
+/* ───── SCROLL REVEAL ───── */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.reveal.revealed { opacity: 1; transform: none; }
+
+/* ───── AMBIENT BUTTON ───── */
 .audio-btn {
   position: fixed;
-  bottom: 1.8rem;
-  right: 1.8rem;
+  bottom: 1.5rem;
+  right: 1.5rem;
   z-index: 600;
-  width: 36px;
-  height: 36px;
-  background: rgba(0,0,0,.7);
-  border: 1px solid var(--rule);
-  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  background: rgba(0,0,0,.85);
+  border: 1px solid #1A0808;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: border-color .22s;
   opacity: 0;
-  animation: fadein .5s ease 2.5s forwards;
+  animation: fadein .4s ease 2.5s forwards;
+  transition: border-color .2s;
+  -webkit-tap-highlight-color: transparent;
 }
 .audio-btn:hover { border-color: rgba(200,35,43,.4); }
-.audio-btn svg { width: 13px; height: 13px; stroke: var(--dim); fill: none; stroke-width: 1.5; stroke-linecap: round; }
+.audio-btn svg { width: 12px; height: 12px; stroke: var(--off); fill: none; stroke-width: 1.5; stroke-linecap: round; }
 .audio-btn.muted .bar2, .audio-btn.muted .bar3 { opacity: .15; }
-
-/* ── Desktop upgrade (min-width: mobile-first) ── */
-@media (min-width: 860px) {
-  .card-section {
-    grid-template-columns: 1fr 1fr;
-  }
-  .card-wrap { max-width: 400px; }
-  .pillar {
-    grid-template-columns: 1fr 1fr;
-  }
-  /* Restored alternating layout on desktop */
-  .pillar.reversed { direction: rtl; }
-  .pillar.reversed > * { direction: ltr; }
-  .pillar.reversed .pillar-visual { order: 0; }
-}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -1038,295 +1067,416 @@ footer {
 </head>
 <body>
 
+<!-- ══ ENTRANCE ══ -->
 <div id="entrance">
-  <div class="ent-wordmark">DARE</div>
-  <div class="ent-line"></div>
-  <div class="ent-sub">Your card opened this. That's the only way in.</div>
-  <button class="ent-enter" id="enterBtn">Enter</button>
+  <div class="ent-frame">
+    <div class="ent-corner-bl"></div>
+    <div class="ent-corner-br"></div>
+    <div class="ent-classification">CLASSIFICATION: CARDHOLDER ONLY — FILE REF: DARE-NFC-001</div>
+    <div class="ent-id">DARE</div>
+    <div class="ent-meta">
+      DOCUMENT TYPE:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span>Cardholder Briefing</span><br>
+      ACCESS METHOD:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span>NFC Chip Tap</span><br>
+      ISSUED BY:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span>Dontae Amare</span><br>
+      DISTRIBUTION:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span>Cardholders only. No exceptions.</span>
+    </div>
+    <button class="ent-btn" id="enterBtn">[ ACCESS GRANTED — ENTER ]</button>
+  </div>
 </div>
 
+<!-- ══ MAIN ══ -->
 <div id="main">
 
-  <header id="hdr">
-    <div class="h-logo">DARE</div>
-    <div class="h-status">
-      <div class="h-dot"></div>
-      Cardholder access
+  <!-- TICKER -->
+  <div class="ticker-bar" aria-hidden="true">
+    <div class="ticker-track" id="tickerA">
+      <span>CARDHOLDER ACCESS ACTIVE</span>
+      <span>DARE — DONTAE AMARE RARE EXPERIENCE</span>
+      <span>EXCLUSIVE CONTENT — NOT FOR PUBLIC DISTRIBUTION</span>
+      <span>NFC AUTHENTICATED</span>
+      <span>STATUS: ACTIVE CARDHOLDER</span>
+      <span>FILE REF: DARE-NFC-001</span>
+      <span>CARDHOLDER ACCESS ACTIVE</span>
+      <span>DARE — DONTAE AMARE RARE EXPERIENCE</span>
+      <span>EXCLUSIVE CONTENT — NOT FOR PUBLIC DISTRIBUTION</span>
+      <span>NFC AUTHENTICATED</span>
+      <span>STATUS: ACTIVE CARDHOLDER</span>
+      <span>FILE REF: DARE-NFC-001</span>
     </div>
-  </header>
+  </div>
 
-  <section class="hero">
-    <div class="hero-bg-wm" aria-hidden="true">DARE</div>
-    <div class="hero-eyebrow">Private cardholder portal</div>
-    <h1 class="hero-headline">
-      This page doesn't exist<br>to anyone without<br><em>the card in their hand.</em>
-    </h1>
-    <p class="hero-body">
-      You tapped in. What you're looking at was built exclusively for the people who hold a DARE card — music, drops, and access that never reach the public.
-    </p>
-  </section>
+  <!-- HUD -->
+  <div class="hud">
+    <div class="hud-id">DOC: <strong>DARE-NFC-001</strong></div>
+    <div class="hud-ts" id="hudTs">--:--:-- CT</div>
+    <div class="hud-status">
+      <div class="hud-dot"></div>
+      AUTHENTICATED
+    </div>
+  </div>
 
-  <div class="card-section">
-    <div>
-      <div class="card-wrap">
-        <div class="d-card" id="dCard">
-          <div class="d-face">
-            <div class="card-sheen" id="cardSheen"></div>
-            <div class="card-top">
-              <div class="card-wm">DARE</div>
-              <div class="card-ed">Dontae Amare Rare Experience</div>
-            </div>
-            <div class="card-mid">"The Experience Chooses You."</div>
-            <div class="card-bot">
-              <div class="card-serial">Cardholder</div>
-              <div class="card-nfc">
-                <div class="nfc-b"></div>
-                <div class="nfc-b"></div>
-                <div class="nfc-b"></div>
+  <div class="dossier">
+
+    <!-- ── SEC 00: IDENTITY ── -->
+    <div class="sec-bar">
+      <div class="sec-bar-num">00</div>
+      <div class="sec-bar-title">SUBJECT IDENTIFICATION</div>
+      <div class="sec-bar-cls">EYES ONLY</div>
+    </div>
+
+    <div class="block block-hero">
+      <div class="hero-left">
+        <div class="hero-stamp">DARE // CARDHOLDER BRIEFING // DEC 2026</div>
+        <div class="hero-rule"></div>
+        <h1 class="hero-headline">THIS<br>PAGE<br>DOESN'T<br>EXIST.</h1>
+        <p class="hero-subhead">
+          No URL. No search result. No shared link that works.<br>
+          This document lives on <em>one object</em> — the card in your hand.<br>
+          You are the only person who can open this.
+        </p>
+        <div class="hero-data-row">
+          <div class="hero-datum">
+            <div class="hero-datum-k">ACCESS TYPE</div>
+            <div class="hero-datum-v">NFC ONLY</div>
+          </div>
+          <div class="hero-datum">
+            <div class="hero-datum-k">DISTRIBUTION</div>
+            <div class="hero-datum-v">CARDHOLDER</div>
+          </div>
+          <div class="hero-datum">
+            <div class="hero-datum-k">STATUS</div>
+            <div class="hero-datum-v">ACTIVE</div>
+          </div>
+          <div class="hero-datum">
+            <div class="hero-datum-k">ISSUED BY</div>
+            <div class="hero-datum-v">D. AMARE</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="hero-card-wrap">
+          <div class="d-card-frame">
+            <div class="d-card" id="dCard">
+              <div class="d-face">
+                <div class="card-sheen" id="cardSheen"></div>
+                <div class="card-top">
+                  <div class="card-wm">DARE</div>
+                  <div class="card-serial">DONTAE AMARE RARE EXPERIENCE</div>
+                </div>
+                <div class="card-mid">"The Experience Chooses You."</div>
+                <div class="card-bot">
+                  <div class="card-access">CARDHOLDER</div>
+                  <div class="card-nfc">
+                    <div class="nfc-b"></div>
+                    <div class="nfc-b"></div>
+                    <div class="nfc-b"></div>
+                  </div>
+                </div>
               </div>
             </div>
+          </div>
+        </div>
+        <div class="hero-panel">
+          <div class="panel-row">
+            <div class="panel-key">CARD TYPE</div>
+            <div class="panel-val">Black Metal / NFC</div>
+          </div>
+          <div class="panel-row">
+            <div class="panel-key">ACCESS LEVEL</div>
+            <div class="panel-val red">FULL CARDHOLDER</div>
+          </div>
+          <div class="panel-row">
+            <div class="panel-key">CONTENT UNLOCK</div>
+            <div class="panel-val">5 Exclusive Tiers</div>
+          </div>
+          <div class="panel-row">
+            <div class="panel-key">EXPIRES</div>
+            <div class="panel-val">Never</div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="card-right">
-      <div class="section-label">The physical key</div>
-      <h2>One card.<br><em>Five things it opens.</em></h2>
-      <p>
-        Black metal. NFC chip. No login, no password, no link that works without the card. What follows is what your card unlocks — and what it keeps unlocking, every time you tap.
-      </p>
+    <!-- ── SEC 01: ACCESS ── -->
+    <div class="sec-bar">
+      <div class="sec-bar-num">01</div>
+      <div class="sec-bar-title">ACCESS PROTOCOL</div>
+      <div class="sec-bar-cls">CLASSIFIED</div>
     </div>
-  </div>
 
-  <!-- Pillar 1: Private access -->
-  <div class="pillar">
-    <div class="pillar-left reveal">
-      <h3>No public link.<br><em>No password.</em><br>Just the card.</h3>
-      <p>
-        This page has no URL anyone can share, search for, or stumble across. It doesn't exist on the internet. It exists on your card. The chip encodes the only path in — which means every time you tap, you're the only person who can open what you're looking at.
-      </p>
-    </div>
-    <div class="pillar-visual">
-      <div style="width:100%;border:1px solid var(--rule);background:var(--surface);padding:2.5rem;text-align:center;position:relative;overflow:hidden;">
-        <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Anton',sans-serif;font-size:9rem;color:transparent;-webkit-text-stroke:1px rgba(200,35,43,.06);line-height:1;pointer-events:none;user-select:none;" aria-hidden="true">NFC</div>
-        <div style="position:relative;z-index:1;">
-          <div style="font-size:.7rem;font-weight:300;font-style:italic;color:var(--dim);letter-spacing:.06em;margin-bottom:.3rem;">Access method</div>
+    <div class="entry-grid">
+      <div class="entry reveal">
+        <div class="entry-wm" aria-hidden="true">NFC</div>
+        <div class="entry-num">FIELD 01-A — ACCESS METHOD</div>
+        <h2 class="entry-head">NO LINK.<br>NO PASSWORD.<br><mark>THE CARD.</mark></h2>
+        <p class="entry-body">
+          This page has no URL that functions without the chip tap.
+          There is no login form. There is no password to guess.
+          The NFC chip on your card is the only key that exists.
+          It encoded the route. Without the card, there is no route.
+        </p>
+        <div class="nfc-module">
+          <div class="nfc-module-wm" aria-hidden="true">NFC</div>
           <button class="nfc-tap-btn" id="nfcTapBtn" aria-label="Simulate NFC tap">
             <div class="nfc-ripple-wrap" id="nfcRippleWrap">
               <div class="nfc-ripple-ring" id="ring1"></div>
               <div class="nfc-ripple-ring" id="ring2"></div>
               <div class="nfc-ripple-ring" id="ring3"></div>
-              <div class="nfc-icon-center">NFC</div>
+              <div class="nfc-center-label">NFC</div>
             </div>
-            <div class="nfc-tap-hint">Tap to feel it</div>
-          </button>
-          <div style="width:40px;height:1px;background:var(--red);margin:1rem auto;"></div>
-          <div style="font-size:.8rem;font-weight:300;font-style:italic;color:var(--dim);letter-spacing:.04em;">Nothing else works</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Music player section -->
-  <section class="player-section">
-    <div class="section-label reveal">Exclusive music</div>
-    <h2 style="font-size:clamp(2rem,5vw,3.5rem);font-weight:300;margin:.6rem 0 2rem;line-height:1.1;" class="reveal reveal-delay-1">Music that never<br><em style="color:var(--dim);">touched a stream.</em></h2>
-    <div class="player-wrap reveal reveal-delay-2">
-      <div class="player-now">
-        <div class="player-art" id="playerArt">
-          <div class="player-art-spin" id="artSpin"></div>
-          <span style="position:relative;z-index:1;">DARE</span>
-        </div>
-        <div class="player-track-info">
-          <div class="player-track-name" id="nowTrackName">Cardholder Vol. 1 — Intro</div>
-          <div class="player-track-sub">Card only · Dontae Amare</div>
-        </div>
-        <div class="player-controls">
-          <button class="ctrl-btn" id="prevBtn" aria-label="Previous">
-            <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
-          </button>
-          <button class="ctrl-btn play-btn" id="playBtn" aria-label="Play / Pause">
-            <svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg>
-          </button>
-          <button class="ctrl-btn" id="nextBtn" aria-label="Next">
-            <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zm2-8.14 5.5 3.86L8 15.14V9.86zM16 6h2v12h-2z"/></svg>
+            <div class="nfc-hint">[ TAP TO FEEL IT ]</div>
           </button>
         </div>
       </div>
-      <div class="player-progress">
-        <div class="progress-bar-wrap" id="progressWrap" role="slider" aria-label="Seek">
-          <div class="progress-bar-fill" id="progressFill"></div>
-        </div>
-        <div class="progress-times">
-          <span id="timeCurrent">0:00</span>
-          <span id="timeDuration">—</span>
+
+      <div class="entry reveal">
+        <div class="entry-wm" aria-hidden="true">ACCESS</div>
+        <div class="entry-num">FIELD 01-B — AUTHENTICATION LOG</div>
+        <h2 class="entry-head">YOU<br>TAPPED IN.<br><mark>IT LOGGED.</mark></h2>
+        <p class="entry-body">
+          Every time the card makes contact, the timestamp records.
+          This is not a webpage. It is a live cardholder briefing —
+          issued at tap time, updated continuously, and readable
+          only by whoever holds the physical object.
+        </p>
+        <div class="data-module">
+          <div class="data-module-head">ACCESS LOG — CURRENT SESSION</div>
+          <div class="data-row">
+            <div class="data-k">METHOD</div>
+            <div class="data-v red">NFC Chip Tap</div>
+          </div>
+          <div class="data-row">
+            <div class="data-k">STATUS</div>
+            <div class="data-v red">AUTHENTICATED</div>
+          </div>
+          <div class="data-row">
+            <div class="data-k">DEVICE</div>
+            <div class="data-v">DARE Card — Black Metal</div>
+          </div>
+          <div class="data-row">
+            <div class="data-k">PUBLIC ACCESS</div>
+            <div class="data-v dim">DENIED</div>
+          </div>
+          <div class="data-row">
+            <div class="data-k">EXPIRES</div>
+            <div class="data-v dim">Never</div>
+          </div>
         </div>
       </div>
-      <div class="player-track-list" id="trackList"></div>
     </div>
-  </section>
 
-  <!-- Pillar 2: Exclusive music (now condensed, player above handles the detail) -->
-  <div class="pillar reversed">
-    <div class="pillar-left reveal">
-      <h3>Records made<br><em>for one audience.</em></h3>
-      <p>
-        Not on Spotify, Apple Music, or anywhere else — and they're not going there. These exist exclusively in this portal. Tap in, listen. That's the only way they're available.
+    <!-- ── SEC 02: MUSIC ── -->
+    <div class="sec-bar">
+      <div class="sec-bar-num">02</div>
+      <div class="sec-bar-title">EXCLUSIVE MUSIC ARCHIVE</div>
+      <div class="sec-bar-cls">CARD ONLY</div>
+    </div>
+
+    <div class="entry-grid">
+      <div class="entry reveal">
+        <div class="entry-wm" aria-hidden="true">MUSIC</div>
+        <div class="entry-num">FIELD 02-A — MUSIC PLAYER</div>
+        <h2 class="entry-head">RECORDS<br>THAT NEVER<br><mark>TOUCHED A STREAM.</mark></h2>
+        <p class="entry-body">
+          Not on Spotify. Not on Apple Music. Not anywhere the public
+          has ever looked. These sessions exist in one place —
+          this portal. Tap in. Listen. That is the full distribution.
+        </p>
+        <div class="player-wrap">
+          <div class="player-top-bar">
+            <span>MUSIC ARCHIVE — DARE</span>
+            <span>CARD ONLY</span>
+          </div>
+          <div class="player-now">
+            <div class="player-art" id="playerArt">
+              <div class="player-art-spin" id="artSpin"></div>
+              <span style="position:relative;z-index:1;font-size:.44rem;letter-spacing:.12em;">DARE</span>
+            </div>
+            <div class="player-track-info">
+              <div class="player-track-name" id="nowTrackName">Cardholder Vol. 1 — Intro</div>
+              <div class="player-track-sub">CARD ONLY · DONTAE AMARE</div>
+            </div>
+            <div class="player-controls">
+              <button class="ctrl-btn" id="prevBtn" aria-label="Previous">
+                <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+              </button>
+              <button class="ctrl-btn play-btn" id="playBtn" aria-label="Play / Pause">
+                <svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+              <button class="ctrl-btn" id="nextBtn" aria-label="Next">
+                <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zm2-8.14 5.5 3.86L8 15.14V9.86zM16 6h2v12h-2z"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="player-progress">
+            <div class="progress-bar-wrap" id="progressWrap">
+              <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-times">
+              <span id="timeCurrent">0:00</span>
+              <span id="timeDuration">—</span>
+            </div>
+          </div>
+          <div class="player-track-list" id="trackList"></div>
+        </div>
+      </div>
+
+      <div class="entry reveal">
+        <div class="entry-wm" aria-hidden="true">ARCHIVE</div>
+        <div class="entry-num">FIELD 02-B — CONTENT LEDGER</div>
+        <h2 class="entry-head">TAP IN<br>JANUARY.<br><mark>MARCH IS<br>DIFFERENT.</mark></h2>
+        <p class="entry-body">
+          This portal does not sit still. New drops, new sessions,
+          new messages from Dontae — the briefing updates. Your card
+          always opens something that wasn't here before.
+        </p>
+        <div class="data-module">
+          <div class="data-module-head">CONTENT LEDGER — RECENT ADDITIONS</div>
+          <div class="data-row">
+            <div class="data-k">DEC 2026</div>
+            <div class="data-v red">Cardholder Drop 03 ↑ NEW</div>
+          </div>
+          <div class="data-row">
+            <div class="data-k">NOV 2026</div>
+            <div class="data-v">Message from Dontae</div>
+          </div>
+          <div class="data-row">
+            <div class="data-k">OCT 2026</div>
+            <div class="data-v">Sessions Vol. 2</div>
+          </div>
+          <div class="data-row">
+            <div class="data-k">SEP 2026</div>
+            <div class="data-v">Cardholder Drop 02</div>
+          </div>
+          <div class="data-row">
+            <div class="data-k">AUG 2026</div>
+            <div class="data-v">Cardholder Drop 01</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SEC 03: DROPS ── -->
+    <div class="sec-bar">
+      <div class="sec-bar-num">03</div>
+      <div class="sec-bar-title">DROP INTELLIGENCE</div>
+      <div class="sec-bar-cls">PRIORITY</div>
+    </div>
+
+    <div class="entry-grid">
+      <div class="entry reveal">
+        <div class="entry-wm" aria-hidden="true">DROP</div>
+        <div class="entry-num">FIELD 03-A — ADVANCE WINDOW</div>
+        <h2 class="entry-head">CARDHOLDERS<br>MOVE FIRST.<br><mark>ALWAYS.</mark></h2>
+        <p class="entry-body">
+          Every DARE release — music, merch, product — cardholders
+          see it 48 hours before the public knows it exists. Not a
+          newsletter. Not an alert. The card opens it. The world
+          waits 48 hours behind you.
+        </p>
+        <div class="data-module">
+          <div class="data-module-head">YOUR ADVANCE WINDOW</div>
+          <div class="data-row">
+            <div class="data-k">WINDOW</div>
+            <div class="data-v red">48 HOURS</div>
+          </div>
+          <div class="data-row">
+            <div class="data-k">APPLIES TO</div>
+            <div class="data-v">All DARE releases, forever</div>
+          </div>
+          <div class="data-row">
+            <div class="data-k">PUBLIC SEES</div>
+            <div class="data-v dim">48 hrs after you</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="entry reveal">
+        <div class="entry-wm" aria-hidden="true">TIMER</div>
+        <div class="entry-num">FIELD 03-B — NEXT DROP COUNTDOWN</div>
+        <h2 class="entry-head">NEXT<br>CARDHOLDER<br><mark>DROP.</mark></h2>
+        <p class="entry-body">
+          Drops hit every Friday. The clock below counts to your
+          48-hour window — when it reaches zero, the drop is live
+          here before the public ever sees it announced.
+        </p>
+        <div class="countdown-block" id="cdWrap">
+          <div class="cd-unit"><div class="cd-num" id="cdDays">00</div><div class="cd-label">DAYS</div></div>
+          <div class="cd-unit"><div class="cd-num" id="cdHours">00</div><div class="cd-label">HRS</div></div>
+          <div class="cd-unit"><div class="cd-num" id="cdMins">00</div><div class="cd-label">MIN</div></div>
+          <div class="cd-unit"><div class="cd-num" id="cdSecs">00</div><div class="cd-label">SEC</div></div>
+        </div>
+        <div class="cd-status">NEXT DROP TARGET: <strong>FRIDAY MIDNIGHT CT</strong></div>
+      </div>
+    </div>
+
+    <!-- ── SEC 04: PRICING ── -->
+    <div class="sec-bar">
+      <div class="sec-bar-num">04</div>
+      <div class="sec-bar-title">CARDHOLDER PRICING — LIFETIME</div>
+      <div class="sec-bar-cls">INTERNAL ONLY</div>
+    </div>
+
+    <div class="entry reveal" style="border-bottom:1px solid #1A0808;">
+      <div class="entry-wm" aria-hidden="true">PRICE</div>
+      <div class="entry-num">FIELD 04-A — LIFETIME DISCOUNT SCHEDULE</div>
+      <h2 class="entry-head" style="margin-bottom:1rem;">CARDHOLDER<br>PRICING.<br><mark>EVERY DROP.<br>FOREVER.</mark></h2>
+      <p class="entry-body" style="margin-bottom:0;">
+        Not a one-time code. Not a seasonal sale. For every DARE release — every piece, every drop —
+        cardholders pay less. As long as DARE releases product, your card discounts it.
       </p>
-    </div>
-    <div class="pillar-visual">
-      <div class="music-visual">
-        <div class="alb alb-1">
-          <div class="alb-info">
-            <div class="alb-title">Cardholder Vol. 1</div>
-            <div class="alb-badge">Card only</div>
-          </div>
+      <div class="merch-table">
+        <div class="merch-head">
+          <div>ITEM</div>
+          <div>PUBLIC</div>
+          <div>CARDHOLDER</div>
         </div>
-        <div class="alb alb-2">
-          <div class="alb-info">
-            <div class="alb-title">Cardholder Vol. 2</div>
-            <div class="alb-badge">Card only</div>
-          </div>
+        <div class="merch-line">
+          <div class="merch-name-cell">DARE Hoodie</div>
+          <div class="merch-pub-cell">$95</div>
+          <div class="merch-card-cell">Cardholder</div>
         </div>
-        <div class="alb alb-3">
-          <div class="alb-info">
-            <div class="alb-title">Sessions</div>
-            <div class="alb-badge">Card only</div>
-          </div>
+        <div class="merch-line">
+          <div class="merch-name-cell">Golden Child Tee</div>
+          <div class="merch-pub-cell">$55</div>
+          <div class="merch-card-cell">Cardholder</div>
         </div>
-        <div class="alb alb-4">
-          <div class="alb-info">
-            <div class="alb-title">Unreleased</div>
-            <div class="alb-badge">Card only</div>
-          </div>
+        <div class="merch-line">
+          <div class="merch-name-cell">DARE Cap</div>
+          <div class="merch-pub-cell">$42</div>
+          <div class="merch-card-cell">Cardholder</div>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Pillar 3: Living content -->
-  <div class="pillar">
-    <div class="pillar-left reveal">
-      <h3>Tap in January.<br><em>Tap in March.</em><br>March is different.</h3>
-      <p>
-        This page doesn't sit still. New music, new messages, new drops — the portal updates continuously. Your card always opens something worth opening.
-      </p>
-    </div>
-    <div class="pillar-visual">
-      <div class="living-visual">
-        <div class="living-track">
-          <div>
-            <div class="lt-title">Cardholder Drop 03</div>
-            <div class="lt-date">Added December 2026</div>
-          </div>
-          <div class="lt-badge-new">New</div>
-        </div>
-        <div class="living-track">
-          <div>
-            <div class="lt-title">Message from Dontae</div>
-            <div class="lt-date">Added November 2026</div>
-          </div>
-        </div>
-        <div class="living-track">
-          <div>
-            <div class="lt-title">Sessions Vol. 2</div>
-            <div class="lt-date">Added October 2026</div>
-          </div>
-        </div>
-        <div class="living-track">
-          <div>
-            <div class="lt-title">Cardholder Drop 02</div>
-            <div class="lt-date">Added September 2026</div>
-          </div>
+        <div class="merch-line">
+          <div class="merch-name-cell">Every future drop</div>
+          <div class="merch-pub-cell">Standard</div>
+          <div class="merch-card-cell">Always</div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Pillar 4: First on every drop -->
-  <div class="pillar reversed">
-    <div class="pillar-left reveal">
-      <h3>Every drop.<br><em>Cardholders first.</em></h3>
-      <p>
-        Every future DARE release — music, merch, product — cardholders find out first and get a 48-hour window to move before anyone else sees it. Not a newsletter. Not a notification. The card opens it before the world knows it exists.
-      </p>
-    </div>
-    <div class="pillar-visual">
-      <div class="drop-visual">
-        <div class="drop-bg-num" aria-hidden="true">48</div>
-        <div class="drop-label-top">Your window</div>
-        <div class="drop-hours">48</div>
-        <div class="drop-label-bot">hours before the public</div>
-        <div style="width:40px;height:1px;background:rgba(200,35,43,.3);margin:1.5rem auto 0;"></div>
-        <div class="cd-next-drop">Next cardholder drop</div>
-        <div class="countdown-wrap" id="cdWrap">
-          <div class="cd-unit"><div class="cd-num" id="cdDays">00</div><div class="cd-label">days</div></div>
-          <div class="cd-unit"><div class="cd-num" id="cdHours">00</div><div class="cd-label">hrs</div></div>
-          <div class="cd-unit"><div class="cd-num" id="cdMins">00</div><div class="cd-label">min</div></div>
-          <div class="cd-unit"><div class="cd-num" id="cdSecs">00</div><div class="cd-label">sec</div></div>
-        </div>
+    <!-- ── STATEMENT ── -->
+    <div class="statement-block">
+      <div class="stmt-bg"></div>
+      <div class="stmt-num">OFFICIAL STATEMENT — DONTAE AMARE — DARE-NFC-001</div>
+      <div class="stmt-quote">
+        "THE CARD IS NOT A PRODUCT. IT'S A PERMANENT RECORD THAT YOU WERE HERE BEFORE THE WORLD CAUGHT UP."
+      </div>
+      <div class="stmt-sig">
+        <div class="stmt-sig-line"></div>
+        <div class="stmt-sig-name">DONTAE AMARE — DARE</div>
       </div>
     </div>
-  </div>
 
-  <!-- Pillar 5: Lifetime merch -->
-  <div class="pillar">
-    <div class="pillar-left reveal">
-      <h3>Cardholder pricing.<br><em>Every drop.<br>Forever.</em></h3>
-      <p>
-        Not a one-time code. Not a seasonal sale. Every DARE release, every piece — cardholders pay less. For as long as DARE puts product out, your card discounts it.
-      </p>
-    </div>
-    <div class="pillar-visual">
-      <div class="merch-visual">
-        <div class="merch-bg-word" aria-hidden="true">LIFETIME</div>
-        <div class="merch-row">
-          <div class="merch-name">DARE Hoodie</div>
-          <div class="merch-price-wrap">
-            <div class="merch-public">$95 public</div>
-            <div class="merch-price">Cardholder price</div>
-          </div>
-        </div>
-        <div class="merch-row">
-          <div class="merch-name">Golden Child Tee</div>
-          <div class="merch-price-wrap">
-            <div class="merch-public">$55 public</div>
-            <div class="merch-price">Cardholder price</div>
-          </div>
-        </div>
-        <div class="merch-row">
-          <div class="merch-name">DARE Cap</div>
-          <div class="merch-price-wrap">
-            <div class="merch-public">$42 public</div>
-            <div class="merch-price">Cardholder price</div>
-          </div>
-        </div>
-        <div class="merch-row">
-          <div class="merch-name">Every future drop</div>
-          <div class="merch-price-wrap">
-            <div class="merch-price">Always</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+    <footer>
+      <div class="f-id">FILE: <strong>DARE-NFC-001</strong> — CARDHOLDER BRIEFING — DONTAE AMARE</div>
+      <div class="f-cls">CLASSIFICATION: CARDHOLDER ONLY</div>
+    </footer>
 
-  <div class="statement">
-    <div class="stmt-text">
-      "The card is not a product. It's a permanent record that you were here before the world caught up."
-    </div>
-    <div class="stmt-attr">Dontae Amare</div>
-  </div>
+  </div><!-- /dossier -->
+</div><!-- /main -->
 
-  <footer>
-    <div class="f-logo">DARE</div>
-    <div class="f-copy">Private cardholder access — Dontae Amare</div>
-  </footer>
-
-</div>
-
-<button class="audio-btn muted" id="audioToggle" onclick="toggleAudio()" title="Toggle ambient sound" aria-label="Toggle ambient sound">
+<button class="audio-btn muted" id="audioToggle" onclick="toggleAudio()" title="Ambient audio" aria-label="Toggle ambient sound">
   <svg viewBox="0 0 24 24">
     <path d="M11 5L6 9H2v6h4l5 4V5z"/>
     <path class="bar1" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
@@ -1339,31 +1489,38 @@ footer {
 (function(){
 'use strict';
 
-/* ── Entrance ── */
+/* ── ENTRANCE ── */
 var enterBtn = document.getElementById('enterBtn');
-if (enterBtn) {
-  enterBtn.addEventListener('click', enter);
-  enterBtn.addEventListener('touchend', function(e){ e.preventDefault(); enter(); });
-}
 function enter() {
   var ent = document.getElementById('entrance');
   var main = document.getElementById('main');
   if (!ent || !main) return;
   ent.classList.add('out');
-  setTimeout(function(){ ent.style.display = 'none'; }, 1200);
+  setTimeout(function(){ ent.style.display = 'none'; }, 1000);
   main.classList.add('visible');
+  setTimeout(initReveal, 600);
+}
+if (enterBtn) {
+  enterBtn.addEventListener('click', enter);
+  enterBtn.addEventListener('touchend', function(e){ e.preventDefault(); enter(); });
 }
 
-/* ── Header pin ── */
-window.addEventListener('scroll', function(){
-  var hdr = document.getElementById('hdr');
-  if (hdr) hdr.classList.toggle('pinned', window.scrollY > 50);
-}, { passive: true });
+/* ── HUD CLOCK ── */
+function tickHUD() {
+  var now = new Date();
+  var hh = ('0' + now.getHours()).slice(-2);
+  var mm = ('0' + now.getMinutes()).slice(-2);
+  var ss = ('0' + now.getSeconds()).slice(-2);
+  var el = document.getElementById('hudTs');
+  if (el) el.textContent = hh + ':' + mm + ':' + ss + ' CT';
+}
+tickHUD();
+setInterval(tickHUD, 1000);
 
-/* ── Card tilt + sheen ── */
+/* ── CARD TILT ── */
 var card = document.getElementById('dCard');
 var sheen = document.getElementById('cardSheen');
-var cRect = null, raf = null, lx = 0, ly = 0;
+var cRect = null, raf = null;
 function applyTilt(x, y) {
   if (!cRect || !card) return;
   var dx = (x - cRect.left - cRect.width / 2) / (cRect.width / 2);
@@ -1377,8 +1534,8 @@ function applyTilt(x, y) {
 if (card) {
   card.addEventListener('mouseenter', function(){ cRect = card.getBoundingClientRect(); });
   card.addEventListener('mousemove', function(e){
-    lx = e.clientX; ly = e.clientY;
     if (raf) cancelAnimationFrame(raf);
+    var lx = e.clientX, ly = e.clientY;
     raf = requestAnimationFrame(function(){ cRect = card.getBoundingClientRect(); applyTilt(lx, ly); });
   });
   card.addEventListener('mouseleave', function(){
@@ -1387,8 +1544,7 @@ if (card) {
     card.style.transform = '';
     setTimeout(function(){ if(card) card.style.transition = ''; }, 500);
   });
-  card.addEventListener('click', function() {
-    // NFC-style tap pulse on card click
+  card.addEventListener('click', function(){
     card.style.transition = 'transform .12s ease';
     card.style.transform = 'scale(0.97)';
     setTimeout(function(){
@@ -1413,28 +1569,27 @@ if (card) {
   });
 }
 
-/* ── NFC tap ripple ── */
+/* ── NFC TAP ── */
 var nfcBtn = document.getElementById('nfcTapBtn');
-if (nfcBtn) {
-  nfcBtn.addEventListener('click', triggerNFC);
-  nfcBtn.addEventListener('touchend', function(e){ e.preventDefault(); triggerNFC(); });
-}
 var nfcCooldown = false;
 function triggerNFC() {
   if (nfcCooldown) return;
   nfcCooldown = true;
-  var rings = [document.getElementById('ring1'), document.getElementById('ring2'), document.getElementById('ring3')];
-  rings.forEach(function(r, i) {
+  ['ring1','ring2','ring3'].forEach(function(id){
+    var r = document.getElementById(id);
     if (!r) return;
     r.classList.add('burst');
-    setTimeout(function(){ r.classList.remove('burst'); }, 700);
+    setTimeout(function(){ r.classList.remove('burst'); }, 650);
   });
-  // Haptic if available
   try { if (navigator.vibrate) navigator.vibrate([40, 30, 20]); } catch(e){}
   setTimeout(function(){ nfcCooldown = false; }, 800);
 }
+if (nfcBtn) {
+  nfcBtn.addEventListener('click', triggerNFC);
+  nfcBtn.addEventListener('touchend', function(e){ e.preventDefault(); triggerNFC(); });
+}
 
-/* ── Scroll reveal ── */
+/* ── SCROLL REVEAL ── */
 var revealEls = [];
 function initReveal() {
   revealEls = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
@@ -1444,15 +1599,13 @@ function checkReveal() {
   var wh = window.innerHeight;
   revealEls.forEach(function(el) {
     if (el.classList.contains('revealed')) return;
-    var rect = el.getBoundingClientRect();
-    if (rect.top < wh * 0.9) el.classList.add('revealed');
+    var r = el.getBoundingClientRect();
+    if (r.top < wh * 0.92) el.classList.add('revealed');
   });
 }
 window.addEventListener('scroll', checkReveal, { passive: true });
-// Init after entrance (delay so they don't all fire at load)
-setTimeout(initReveal, 2000);
 
-/* ── Music player (Web Audio synth — simulates cardholder tracks) ── */
+/* ── MUSIC PLAYER ── */
 var TRACKS = [
   { name: 'Intro', album: 'Cardholder Vol. 1', dur: 142 },
   { name: 'Still Here', album: 'Cardholder Vol. 1', dur: 198 },
@@ -1461,7 +1614,6 @@ var TRACKS = [
   { name: 'Before the World Knew', album: 'Sessions', dur: 254 },
   { name: 'Lifetime (For Cardholders)', album: 'Unreleased', dur: 176 },
 ];
-
 var pCtx = null, pGain = null, pOscs = [], playerOn = false;
 var currentTrack = 0, trackProgress = 0, trackInterval = null;
 
@@ -1475,6 +1627,11 @@ function buildPlayer() {
   } catch(e) { pCtx = null; }
 }
 
+function stopOscs() {
+  pOscs.forEach(function(o){ try{ o.stop(); }catch(e){} });
+  pOscs = [];
+}
+
 function playTrack(idx) {
   buildPlayer();
   if (!pCtx || !pGain) return;
@@ -1482,7 +1639,6 @@ function playTrack(idx) {
   trackProgress = 0;
   updateTrackUI();
   startProgressTick();
-  // Build a minimal synth tone per track (pitch varies by idx)
   stopOscs();
   var freqs = [[55,82.5,110],[60,90,120],[52,78,104],[58,87,116],[65,97.5,130],[50,75,100]];
   var f = freqs[idx % freqs.length];
@@ -1503,12 +1659,8 @@ function playTrack(idx) {
   });
   playerOn = true;
   updatePlayBtn(true);
-  document.getElementById('artSpin') && document.getElementById('artSpin').classList.add('spinning');
-}
-
-function stopOscs() {
-  pOscs.forEach(function(o){ try{ o.stop(); }catch(e){} });
-  pOscs = [];
+  var artSpin = document.getElementById('artSpin');
+  if (artSpin) artSpin.classList.add('spinning');
 }
 
 function pausePlayer() {
@@ -1517,45 +1669,44 @@ function pausePlayer() {
   pGain.gain.cancelScheduledValues(now);
   pGain.gain.setValueAtTime(pGain.gain.value, now);
   pGain.gain.linearRampToValueAtTime(0, now + .4);
-  setTimeout(function(){ stopOscs(); }, 450);
+  setTimeout(stopOscs, 450);
   playerOn = false;
   clearInterval(trackInterval);
   updatePlayBtn(false);
-  document.getElementById('artSpin') && document.getElementById('artSpin').classList.remove('spinning');
+  var artSpin = document.getElementById('artSpin');
+  if (artSpin) artSpin.classList.remove('spinning');
 }
 
 function startProgressTick() {
   clearInterval(trackInterval);
   trackInterval = setInterval(function(){
-    var dur = TRACKS[currentTrack].dur;
-    trackProgress += 1;
-    if (trackProgress >= dur) {
-      // Auto-advance
-      var next = (currentTrack + 1) % TRACKS.length;
-      playTrack(next);
+    trackProgress++;
+    if (trackProgress >= TRACKS[currentTrack].dur) {
+      playTrack((currentTrack + 1) % TRACKS.length);
       return;
     }
     updateProgressUI();
   }, 1000);
 }
 
+function fmtTime(s) { return Math.floor(s/60) + ':' + ('0'+(s%60)).slice(-2); }
+
 function updateTrackUI() {
   var t = TRACKS[currentTrack];
-  var nameEl = document.getElementById('nowTrackName');
-  if (nameEl) nameEl.textContent = t.album + ' — ' + t.name;
-  var durEl = document.getElementById('timeDuration');
-  if (durEl) durEl.textContent = fmtTime(t.dur);
+  var el = document.getElementById('nowTrackName');
+  if (el) el.textContent = t.album + ' — ' + t.name;
+  var d = document.getElementById('timeDuration');
+  if (d) d.textContent = fmtTime(t.dur);
   updateProgressUI();
-  // Highlight active track in list
-  var items = document.querySelectorAll('.player-track-item');
-  items.forEach(function(el, i){ el.classList.toggle('active', i === currentTrack); });
+  document.querySelectorAll('.player-track-item').forEach(function(el, i){
+    el.classList.toggle('active', i === currentTrack);
+  });
 }
 
 function updateProgressUI() {
   var dur = TRACKS[currentTrack].dur;
-  var pct = (trackProgress / dur * 100).toFixed(2);
   var fill = document.getElementById('progressFill');
-  if (fill) fill.style.width = pct + '%';
+  if (fill) fill.style.width = (trackProgress / dur * 100).toFixed(2) + '%';
   var cur = document.getElementById('timeCurrent');
   if (cur) cur.textContent = fmtTime(trackProgress);
 }
@@ -1563,23 +1714,16 @@ function updateProgressUI() {
 function updatePlayBtn(playing) {
   var icon = document.getElementById('playIcon');
   if (!icon) return;
-  icon.setAttribute('d', playing
-    ? 'M6 19h4V5H6v14zm8-14v14h4V5h-4z'  // pause
-    : 'M8 5v14l11-7z');                   // play
+  icon.setAttribute('d', playing ? 'M6 19h4V5H6v14zm8-14v14h4V5h-4z' : 'M8 5v14l11-7z');
 }
 
-function fmtTime(s) {
-  return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
-}
-
-// Build track list
 (function buildTrackList(){
   var list = document.getElementById('trackList');
   if (!list) return;
   TRACKS.forEach(function(t, i) {
     var item = document.createElement('div');
     item.className = 'player-track-item' + (i === 0 ? ' active' : '');
-    item.innerHTML = '<span class="track-num">' + (i + 1) + '</span>' +
+    item.innerHTML = '<span class="track-num">' + (i+1) + '</span>' +
       '<span class="track-name">' + t.name + '</span>' +
       '<span class="track-dur">' + fmtTime(t.dur) + '</span>';
     item.addEventListener('click', function(){ playTrack(i); });
@@ -1588,114 +1732,82 @@ function fmtTime(s) {
   });
 })();
 
-// Play / pause button
 var playBtn = document.getElementById('playBtn');
-if (playBtn) {
-  playBtn.addEventListener('click', function(){
-    if (playerOn) { pausePlayer(); } else { playTrack(currentTrack); }
-  });
-}
-
-// Prev / next
+if (playBtn) playBtn.addEventListener('click', function(){
+  if (playerOn) pausePlayer(); else playTrack(currentTrack);
+});
 var prevBtn = document.getElementById('prevBtn');
 if (prevBtn) prevBtn.addEventListener('click', function(){
   var idx = (currentTrack - 1 + TRACKS.length) % TRACKS.length;
-  if (playerOn) { playTrack(idx); } else { currentTrack = idx; trackProgress = 0; updateTrackUI(); }
+  if (playerOn) playTrack(idx); else { currentTrack = idx; trackProgress = 0; updateTrackUI(); }
 });
 var nextBtn = document.getElementById('nextBtn');
 if (nextBtn) nextBtn.addEventListener('click', function(){
   var idx = (currentTrack + 1) % TRACKS.length;
-  if (playerOn) { playTrack(idx); } else { currentTrack = idx; trackProgress = 0; updateTrackUI(); }
+  if (playerOn) playTrack(idx); else { currentTrack = idx; trackProgress = 0; updateTrackUI(); }
 });
-
-// Progress bar seek
 var progressWrap = document.getElementById('progressWrap');
-if (progressWrap) {
-  progressWrap.addEventListener('click', function(e){
-    var rect = progressWrap.getBoundingClientRect();
-    var pct = (e.clientX - rect.left) / rect.width;
-    trackProgress = Math.round(pct * TRACKS[currentTrack].dur);
-    updateProgressUI();
-  });
-}
-
-// Init track UI
+if (progressWrap) progressWrap.addEventListener('click', function(e){
+  var rect = progressWrap.getBoundingClientRect();
+  trackProgress = Math.round((e.clientX - rect.left) / rect.width * TRACKS[currentTrack].dur);
+  updateProgressUI();
+});
 updateTrackUI();
 
-/* ── Drop countdown ── */
-// Target: next Wednesday midnight CT (simulates a weekly drop schedule)
+/* ── DROP COUNTDOWN ── */
 function getNextDropTarget() {
   var now = new Date();
-  // Find next Friday at midnight CT (UTC-6)
   var target = new Date(now);
   target.setHours(0, 0, 0, 0);
-  var day = target.getDay(); // 0=Sun
-  var daysUntilFri = (5 - day + 7) % 7 || 7;
+  var daysUntilFri = (5 - target.getDay() + 7) % 7 || 7;
   target.setDate(target.getDate() + daysUntilFri);
-  // Add CT offset: midnight local = 6am UTC
-  target = new Date(target.getTime() + 6 * 3600 * 1000);
-  return target;
+  return new Date(target.getTime() + 6 * 3600000);
 }
-
 var dropTarget = getNextDropTarget();
-
 function tickCountdown() {
-  var now = Date.now();
-  var diff = Math.max(0, dropTarget.getTime() - now);
-  var days  = Math.floor(diff / 86400000);
-  var hours = Math.floor((diff % 86400000) / 3600000);
-  var mins  = Math.floor((diff % 3600000) / 60000);
-  var secs  = Math.floor((diff % 60000) / 1000);
-  function pad(n){ return ('0' + n).slice(-2); }
-  var dEl = document.getElementById('cdDays');
-  var hEl = document.getElementById('cdHours');
-  var mEl = document.getElementById('cdMins');
-  var sEl = document.getElementById('cdSecs');
-  if (dEl) dEl.textContent = pad(days);
-  if (hEl) hEl.textContent = pad(hours);
-  if (mEl) mEl.textContent = pad(mins);
-  if (sEl) sEl.textContent = pad(secs);
-  if (diff <= 0) { dropTarget = getNextDropTarget(); }
+  var diff = Math.max(0, dropTarget.getTime() - Date.now());
+  function pad(n){ return ('0'+n).slice(-2); }
+  var dEl=document.getElementById('cdDays'),hEl=document.getElementById('cdHours'),mEl=document.getElementById('cdMins'),sEl=document.getElementById('cdSecs');
+  if(dEl) dEl.textContent = pad(Math.floor(diff/86400000));
+  if(hEl) hEl.textContent = pad(Math.floor((diff%86400000)/3600000));
+  if(mEl) mEl.textContent = pad(Math.floor((diff%3600000)/60000));
+  if(sEl) sEl.textContent = pad(Math.floor((diff%60000)/1000));
+  if(diff<=0) dropTarget = getNextDropTarget();
 }
 tickCountdown();
 setInterval(tickCountdown, 1000);
 
-/* ── Ambient drone (unchanged) ── */
-var aCtx = null, gainNode = null, audioOn = false;
+/* ── AMBIENT AUDIO ── */
+var aCtx=null, gainNode=null, audioOn=false;
 function buildAudio() {
   if (aCtx) return;
   try {
-    aCtx = new (window.AudioContext || window.webkitAudioContext)();
+    aCtx = new (window.AudioContext||window.webkitAudioContext)();
     gainNode = aCtx.createGain();
     gainNode.gain.setValueAtTime(0, aCtx.currentTime);
     gainNode.connect(aCtx.destination);
     [[55,.06],[55.05,.03],[82.5,.015]].forEach(function(c){
-      var o = aCtx.createOscillator();
-      var g = aCtx.createGain();
-      o.type = 'sine';
-      o.frequency.value = c[0];
-      g.gain.value = c[1];
-      o.connect(g);
-      g.connect(gainNode);
-      o.start();
+      var o=aCtx.createOscillator(), g=aCtx.createGain();
+      o.type='sine'; o.frequency.value=c[0]; g.gain.value=c[1];
+      o.connect(g); g.connect(gainNode); o.start();
     });
-  } catch(e) { aCtx = null; }
+  } catch(e){ aCtx=null; }
 }
 function toggleAudio() {
   buildAudio();
-  if (!aCtx || !gainNode) return;
-  var btn = document.getElementById('audioToggle');
-  audioOn = !audioOn;
-  var now = aCtx.currentTime;
+  if (!aCtx||!gainNode) return;
+  var btn=document.getElementById('audioToggle');
+  audioOn=!audioOn;
+  var now=aCtx.currentTime;
   gainNode.gain.cancelScheduledValues(now);
   gainNode.gain.setValueAtTime(gainNode.gain.value, now);
   if (audioOn) {
     aCtx.resume();
-    gainNode.gain.linearRampToValueAtTime(.04, now + 2);
-    if (btn) btn.classList.remove('muted');
+    gainNode.gain.linearRampToValueAtTime(.04, now+2);
+    if(btn) btn.classList.remove('muted');
   } else {
-    gainNode.gain.linearRampToValueAtTime(0, now + 1.5);
-    if (btn) btn.classList.add('muted');
+    gainNode.gain.linearRampToValueAtTime(0, now+1.5);
+    if(btn) btn.classList.add('muted');
   }
 }
 window.toggleAudio = toggleAudio;
