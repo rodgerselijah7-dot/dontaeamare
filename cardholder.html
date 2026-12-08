@@ -425,25 +425,27 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
 .pcb.pcplay:hover::after { background: #E0353D; box-shadow: 0 0 24px rgba(200,35,43,.45); }
 .pcb.pcplay svg { width: 16px; height: 16px; position: relative; z-index: 1; }
 
-/* volume row — below controls */
+/* volume — top-right corner of the overlay */
 #player-vol {
-  background: #000;
-  display: flex; align-items: center; gap: .7rem;
-  padding: 0 clamp(1.4rem,4vw,3.5rem);
-  padding-bottom: 1rem;
+  position: absolute;
+  top: clamp(1.4rem,4vw,3.5rem);
+  right: clamp(1.4rem,4vw,3.5rem);
+  display: flex; align-items: center; gap: .5rem;
+  z-index: 10;
 }
-#player-vol-ico { color: #282828; flex-shrink: 0; }
-#player-vol-ico svg { width: 12px; height: 12px; fill: currentColor; display: block; }
+#player-vol-ico { color: #333; flex-shrink: 0; transition: color .15s; }
+#player-vol-ico:hover { color: #888; }
+#player-vol-ico svg { width: 11px; height: 11px; fill: currentColor; display: block; }
 #pvol {
-  flex: 1; -webkit-appearance: none; appearance: none;
-  height: 2px; background: #161616; border-radius: 1px; outline: none; cursor: pointer;
+  width: 72px; -webkit-appearance: none; appearance: none;
+  height: 2px; background: rgba(255,255,255,.12); border-radius: 1px; outline: none; cursor: pointer;
 }
 #pvol::-webkit-slider-thumb {
-  -webkit-appearance: none; width: 10px; height: 10px; border-radius: 50%;
-  background: #333; cursor: pointer; transition: background .1s;
+  -webkit-appearance: none; width: 8px; height: 8px; border-radius: 50%;
+  background: #555; cursor: pointer; transition: background .1s;
 }
-#pvol::-webkit-slider-thumb:hover { background: #C8232B; }
-#pvol::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; border: none; background: #333; cursor: pointer; }
+#pvol::-webkit-slider-thumb:hover { background: #EDEAE6; }
+#pvol::-moz-range-thumb { width: 8px; height: 8px; border-radius: 50%; border: none; background: #555; cursor: pointer; }
 
 /* ── 04 DROPS ── */
 .drops { display:flex;flex-direction:column;max-width:520px;width:100%; }
@@ -589,6 +591,10 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
               <svg viewBox="0 0 10 10"><polyline points="6,2 2,5 6,8"/></svg>
               TRACKS
             </button>
+            <div id="player-vol">
+              <span id="player-vol-ico"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg></span>
+              <input type="range" id="pvol" min="0" max="100" value="80">
+            </div>
             <div id="player-tnum">01 / 06</div>
             <div id="player-track-name">—</div>
             <div id="player-album">—</div>
@@ -622,11 +628,6 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
           <button class="pcb pcr" id="prep" title="Repeat (R)">
             <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
           </button>
-        </div>
-        <!-- volume -->
-        <div id="player-vol">
-          <span id="player-vol-ico"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg></span>
-          <input type="range" id="pvol" min="0" max="100" value="80">
         </div>
       </div>
 
