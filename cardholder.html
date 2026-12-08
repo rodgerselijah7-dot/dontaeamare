@@ -60,6 +60,17 @@ body {
   to { opacity: 1; transform: none; }
 }
 
+.e-sub {
+  font-size: clamp(.55rem, 1vw, .7rem);
+  font-weight: 300;
+  letter-spacing: .35em;
+  color: #333;
+  margin-top: .9rem;
+  opacity: 0;
+  animation: fadeIn .7s ease .9s forwards;
+  text-transform: uppercase;
+}
+
 /* Thin red line under the name — draws right */
 .e-rule {
   width: 0;
@@ -348,9 +359,7 @@ body {
 <div id="enter">
   <div class="e-center">
     <div class="e-name">DARE</div>
-
-  </div>
-  <div class="e-bottom" style="justify-content:center;">  
+    <div class="e-sub">Dontae Amare Rare Experience</div>
     <button class="e-btn" id="enterBtn">Enter</button>
   </div>
 </div>
