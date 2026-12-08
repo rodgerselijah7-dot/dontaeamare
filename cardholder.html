@@ -113,6 +113,10 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
   max-width: 400px; line-height: 2.2; margin-bottom: .5rem;
 }
 .hero-sub strong { color: #EDEAE6; font-weight: 400; }
+.hero-card-name {
+  font-size: .42rem; letter-spacing: .28em; color: #2A2A2A;
+  font-weight: 300; margin-top: 1.4rem; text-transform: uppercase;
+}
 
 /* ── 02 ACCESS ── */
 .nfc-stage {
@@ -244,7 +248,7 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
   background: #060606;
   border-top: 2px solid #1A1A1A;
   display: grid;
-  grid-template-columns: 220px 1fr;
+  grid-template-columns: 180px 1fr;
   grid-template-rows: 1fr 36px 52px;
   grid-template-areas:
     "left  right"
@@ -301,11 +305,20 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
 }
 
 /* RIGHT — visualizer */
-#mhud-viz {
+#mhud-viz-wrap {
   grid-area: right;
-  display: block; width: 100%; height: 100%; min-height: 0;
-  border-bottom: 1px solid #111;
+  position: relative; display: flex; align-items: center; justify-content: center;
+  min-height: 0; border-bottom: 1px solid #111; overflow: hidden;
 }
+#mhud-viz {
+  display: block; width: 100%; height: 100%; min-height: 0;
+}
+#mhud-idle {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: .38rem; letter-spacing: .22em; color: #242424; pointer-events: none;
+  transition: opacity .3s;
+}
+#mhud-idle.hidden { opacity: 0; }
 
 /* PROG row */
 #mhud-prog-row {
@@ -391,13 +404,14 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
       <div class="red-rule"></div>
       <h1 class="hero-h">THIS PAGE<br>DOESN'T<br><span class="r">EXIST.</span></h1>
       <p class="hero-sub"><strong>Your card is the only key that was ever made.</strong> No link. No search result. No one finds this by looking.</p>
+      <p class="hero-card-name">DARE Card — Dontae Amare Rare Experience</p>
     </div>
 
     <!-- 02 ACCESS -->
     <div class="slide">
       <div class="sl-n">02</div>
       <div class="pl-h">NO LINK.<br>NO LOGIN.<br><span class="r">THE CARD.</span></div>
-      <p class="pl-body">The NFC chip encoded the route. Tap the card — the door opens. <strong>No other path exists.</strong></p>
+      <p class="pl-body">The DARE Card carries the only route that was ever encoded. Tap it — the door opens. <strong>No other path exists.</strong></p>
       <div class="nfc-stage">
         <button class="nfc-tap-area" id="nfcBtn" aria-label="Simulate NFC tap">
           <div class="rings" id="rings">
@@ -512,7 +526,10 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
     </div>
   </div>
   <!-- RIGHT: visualizer -->
-  <canvas id="mhud-viz"></canvas>
+  <div id="mhud-viz-wrap">
+    <canvas id="mhud-viz"></canvas>
+    <div id="mhud-idle">TAP A TRACK TO PLAY</div>
+  </div>
   <!-- PROGRESS -->
   <div id="mhud-prog-row">
     <div id="mhud-bar"><div id="mhud-bar-fill"></div></div>
@@ -721,15 +738,16 @@ function drawViz(){
       }
     }
   } else {
-    // idle: low flat line
-    ctx2d.fillStyle='rgba(200,35,43,.06)';
-    for(var j=0;j<32;j++){
-      var bw2=w/32;
-      ctx2d.fillRect(j*bw2+1,h-3,bw2-2,3);
+    // idle: flat baseline with gentle pulse
+    var pulse=.5+.5*Math.sin(Date.now()*.0008);
+    ctx2d.fillStyle='rgba(200,35,43,'+(0.08+pulse*0.07).toFixed(3)+')';
+    for(var j=0;j<48;j++){
+      var bw2=w/48;
+      ctx2d.fillRect(j*bw2+1,h-2,bw2-2,2);
     }
   }
 }
-function startViz(){if(!vizRaf&&ctx2d){resizeCanvas();drawViz();}}
+function startViz(){if(!vizRaf&&ctx2d){resizeCanvas();drawViz();}var idle=document.getElementById('mhud-idle');if(idle)idle.classList.add('hidden');}
 function stopViz(){if(vizRaf){cancelAnimationFrame(vizRaf);vizRaf=null;}if(ctx2d&&hudCanvas)ctx2d.clearRect(0,0,hudCanvas.width,hudCanvas.height);}
 
 function playT(i){
