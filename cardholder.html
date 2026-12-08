@@ -127,17 +127,57 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
 .nfc-stage {
   flex: 1; display: flex; flex-direction: column;
   align-items: center; justify-content: center;
-  gap: 2.5rem; min-height: 0; width: 100%;
+  min-height: 0; width: 100%;
 }
-.rings { position: relative; width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; }
-.ring { position: absolute; border-radius: 50%; border: 1px solid #C8232B; opacity: 0; animation: ring 3s ease-in-out infinite; }
-.ring:nth-child(1){width:100px;height:100px;animation-delay:0s;}
-.ring:nth-child(2){width:64px;height:64px;animation-delay:.4s;}
-.ring:nth-child(3){width:30px;height:30px;animation-delay:.8s;}
-@keyframes ring{0%{opacity:0;transform:scale(.7);}50%{opacity:.35;}100%{opacity:0;transform:scale(1.4);}}
-.ring.b{animation:ringBurst .5s ease-out forwards!important;}
-@keyframes ringBurst{0%{opacity:.9;transform:scale(.7);}100%{opacity:0;transform:scale(2.5);}}
-.ring-label{font-family:'Anton',sans-serif;font-size:.5rem;letter-spacing:.2em;color:#C8232B;position:relative;z-index:1;}
+.dare-card {
+  width: min(320px, 88vw);
+  aspect-ratio: 85.6 / 54;
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 2px,
+      rgba(255,255,255,.018) 2px,
+      rgba(255,255,255,.018) 3px
+    ),
+    linear-gradient(160deg, #2a2a2a 0%, #111 40%, #1c1c1c 60%, #0d0d0d 100%);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.07),
+    0 24px 60px rgba(0,0,0,.8),
+    0 4px 12px rgba(0,0,0,.6);
+  position: relative; overflow: hidden;
+  flex-shrink: 0;
+}
+/* specular highlight */
+.dare-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 80% at 62% 38%, rgba(255,255,255,.09) 0%, transparent 70%);
+  pointer-events: none;
+}
+/* edge sheen */
+.dare-card::after {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255,255,255,.08) 0%, transparent 40%, transparent 60%, rgba(255,255,255,.04) 100%);
+  pointer-events: none;
+}
+.card-da {
+  position: absolute; top: 11%; left: 8%;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic; font-size: clamp(1.4rem, 5vw, 2rem);
+  font-weight: 400; letter-spacing: .04em;
+  color: rgba(237,234,230,.82);
+}
+.card-name {
+  position: absolute; bottom: 12%; left: 50%; transform: translateX(-50%);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(.32rem, 1.1vw, .46rem);
+  letter-spacing: .32em; font-weight: 300;
+  color: rgba(237,234,230,.38); white-space: nowrap;
+}
 
 /* ── 03 MUSIC ── */
 .music-eyebrow {
@@ -441,11 +481,9 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
       <div class="pl-h">NO LINK.<br>NO LOGIN.<br><span class="r">THE CARD.</span></div>
       <p class="pl-body">The DARE Card carries the only route that was ever encoded. Tap it — the door opens. <strong>No other path exists.</strong></p>
       <div class="nfc-stage">
-        <div class="rings" id="rings">
-          <div class="ring" id="r1"></div>
-          <div class="ring" id="r2"></div>
-          <div class="ring" id="r3"></div>
-          <div class="ring-label">NFC</div>
+        <div class="dare-card">
+          <div class="card-da">DA</div>
+          <div class="card-name">DONTAE AMARE RARE EXPERIENCE</div>
         </div>
       </div>
     </div>
