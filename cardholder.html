@@ -137,6 +137,19 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
 .nfc-hint { font-size: .5rem; letter-spacing: .22em; color: #2A2A2A; font-weight: 300; }
 
 /* ── 03 MUSIC ── */
+.music-eyebrow {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(1.1rem, 3vw, 1.6rem);
+  letter-spacing: .06em; line-height: 1;
+  color: #EDEAE6; margin-bottom: .7rem;
+}
+.music-sub {
+  font-size: clamp(.8rem, 1.4vw, .95rem);
+  font-weight: 300; letter-spacing: .08em;
+  line-height: 1.8; color: #3A3A3A;
+  max-width: 420px; margin-bottom: 1.6rem;
+}
+.music-sub strong { color: #666; font-weight: 400; }
 .tracklist-label { font-size:.38rem; letter-spacing:.28em; color:#222; margin-bottom:.6rem; font-weight:300; }
 .player { border: 1px solid #161616; max-width: 480px; }
 .pl-now { display:flex; align-items:center; gap:.85rem; padding:.85rem; border-bottom:1px solid #161616; }
@@ -430,8 +443,8 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
     <!-- 03 MUSIC -->
     <div class="slide" style="padding-bottom:calc(220px + 2rem); overflow-y:auto;">
       <div class="sl-n">03</div>
-      <div class="pl-h">NOT ON<br>ANY<br><span class="r">STREAM.</span></div>
-      <p class="pl-body">Not Spotify. Not Apple Music. Not anywhere. These sessions exist in one place. <strong>Here.</strong></p>
+      <div class="music-eyebrow">NOT ON ANY STREAM.</div>
+      <div class="music-sub">Not Spotify. Not Apple Music. Not anywhere. <strong>Here only.</strong></div>
       <div class="tracklist-label">TAP A TRACK</div>
       <div id="trackList"></div>
     </div>
