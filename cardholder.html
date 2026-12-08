@@ -480,12 +480,12 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
       <p class="pl-body">Every drop — music, merch, product — cardholders see it two days before the public. <strong>The card is the notification.</strong></p>
       <div class="cd-wrap">
         <div class="cd-grid">
-          <div class="cdu"><div class="cdu-n" id="cdD">00</div><div class="cdu-l">Days</div></div>
-          <div class="cdu"><div class="cdu-n" id="cdH">00</div><div class="cdu-l">Hrs</div></div>
-          <div class="cdu"><div class="cdu-n" id="cdM">00</div><div class="cdu-l">Min</div></div>
-          <div class="cdu"><div class="cdu-n" id="cdS">00</div><div class="cdu-l">Sec</div></div>
+          <div class="cdu"><div class="cdu-n">2</div><div class="cdu-l">Days Early</div></div>
+          <div class="cdu"><div class="cdu-n">5</div><div class="cdu-l">Drops</div></div>
+          <div class="cdu"><div class="cdu-n">10</div><div class="cdu-l">Members</div></div>
+          <div class="cdu"><div class="cdu-n">1</div><div class="cdu-l">Artist</div></div>
         </div>
-        <div class="cd-caption">Next drop — <strong>every Friday, midnight CT</strong></div>
+        <div class="cd-caption">10 cards. 10 people. <strong>No one else gets in.</strong></div>
       </div>
     </div>
 
@@ -841,16 +841,7 @@ document.getElementById('mhud-bar').addEventListener('click',function(e){
 updUI();hudUpdInfo();
 
 /* COUNTDOWN */
-function getTarget(){var now=new Date(),t=new Date(now);t.setHours(0,0,0,0);var d=(5-t.getDay()+7)%7||7;t.setDate(t.getDate()+d);return new Date(t.getTime()+6*3600000);}
-var dropT=getTarget();
-function tickCD(){
-  var diff=Math.max(0,dropT.getTime()-Date.now());
-  function p(n){return('0'+n).slice(-2);}
-  var v=[Math.floor(diff/86400000),Math.floor((diff%86400000)/3600000),Math.floor((diff%3600000)/60000),Math.floor((diff%60000)/1000)];
-  ['cdD','cdH','cdM','cdS'].forEach(function(id,i){var el=document.getElementById(id);if(el)el.textContent=p(v[i]);});
-  if(diff<=0)dropT=getTarget();
-}
-tickCD();setInterval(tickCD,1000);
+
 
 
 })();
