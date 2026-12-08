@@ -1051,13 +1051,13 @@ function drawViz(){
   var w=pCanvas.offsetWidth, h=pCanvas.offsetHeight;
   pCtx.clearRect(0,0,w,h);
 
-  var BINS=56, mid=h*0.5;
+  var BINS=90, mid=h*0.5;
 
   if(aN&&vizBuf&&playing){
     aN.getByteFrequencyData(vizBuf);
     var step=Math.floor(vizBuf.length/BINS);
-    var gap=2;
-    var bW=Math.max(2,(w/BINS)-gap);
+    var gap=1.5;
+    var bW=Math.max(1.5,(w/BINS)-gap);
     var maxH=mid*1.15; /* bars can grow above center */
 
     for(var i=0;i<BINS;i++){
@@ -1096,13 +1096,7 @@ function drawViz(){
     pCtx.fillStyle='rgba(200,35,43,.08)';
     pCtx.fillRect(0,mid,w,1);
 
-    /* subtle vignette: darken left+right edges so bars pop at center */
-    var vgL=pCtx.createLinearGradient(0,0,w*.18,0);
-    vgL.addColorStop(0,'rgba(0,0,0,.35)'); vgL.addColorStop(1,'rgba(0,0,0,0)');
-    pCtx.fillStyle=vgL; pCtx.fillRect(0,0,w*.18,h);
-    var vgR=pCtx.createLinearGradient(w*.82,0,w,0);
-    vgR.addColorStop(0,'rgba(0,0,0,0)'); vgR.addColorStop(1,'rgba(0,0,0,.35)');
-    pCtx.fillStyle=vgR; pCtx.fillRect(w*.82,0,w*.18,h);
+    /* full spread — no edge vignette */
 
   } else {
     /* idle — slow dual-sine breathing */
