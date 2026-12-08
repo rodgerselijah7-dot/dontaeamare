@@ -26,15 +26,7 @@ body {
 }
 #enter.gone { opacity: 0; pointer-events: none; }
 
-/* Background: slow red bleed from bottom */
-#enter::before {
-  content: '';
-  position: absolute; inset: 0;
-  background: radial-gradient(ellipse 80% 50% at 50% 110%, rgba(200,35,43,.18) 0%, transparent 70%);
-  animation: bleedIn 2.4s ease forwards;
-  opacity: 0;
-}
-@keyframes bleedIn { to { opacity: 1; } }
+
 
 .e-center {
   display: flex;
@@ -43,6 +35,7 @@ body {
   justify-content: center;
   gap: 0;
   position: relative;
+  padding-bottom: 3rem;
 }
 
 /* The name — comes in as a whole, weight of arrival */
@@ -65,7 +58,7 @@ body {
   font-weight: 300;
   letter-spacing: .35em;
   color: #333;
-  margin-top: .9rem;
+  margin-top: 1.4rem;
   opacity: 0;
   animation: fadeIn .7s ease .9s forwards;
   text-transform: uppercase;
@@ -360,7 +353,7 @@ body {
   <div class="e-center">
     <div class="e-name">DARE</div>
     <div class="e-sub">Dontae Amare Rare Experience</div>
-    <button class="e-btn" id="enterBtn">Enter</button>
+    <button class="e-btn" id="enterBtn" style="margin-top:2.5rem;">Enter</button>
   </div>
 </div>
 
