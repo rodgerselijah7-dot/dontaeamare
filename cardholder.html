@@ -20,86 +20,130 @@ body {
 /* ── ENTER SCREEN ── */
 #enter {
   position: fixed; inset: 0;
-  display: flex; flex-direction: column;
-  transition: opacity 1.4s cubic-bezier(.4,0,.2,1);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  transition: opacity 1.6s cubic-bezier(.4,0,.2,1);
 }
 #enter.gone { opacity: 0; pointer-events: none; }
 
-.e-top {
-  flex: 1;
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
+/* Background: slow red bleed from bottom */
+#enter::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 50% at 50% 110%, rgba(200,35,43,.18) 0%, transparent 70%);
+  animation: bleedIn 2.4s ease forwards;
+  opacity: 0;
+}
+@keyframes bleedIn { to { opacity: 1; } }
+
+.e-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 0;
-  padding: 2rem;
+  position: relative;
 }
 
-/* Red line slides in from center */
-.e-line {
-  width: 1px;
-  height: 0;
-  background: #C8232B;
-  animation: lineIn 1s cubic-bezier(.16,1,.3,1) .2s forwards;
-}
-@keyframes lineIn { to { height: clamp(60px, 12vh, 120px); } }
-
-.e-word {
+/* The name — comes in as a whole, weight of arrival */
+.e-name {
   font-family: 'Anton', sans-serif;
-  font-size: clamp(5rem, 20vw, 15rem);
-  letter-spacing: .06em;
+  font-size: clamp(6rem, 26vw, 20rem);
+  letter-spacing: .08em;
   line-height: 1;
   color: #EDEAE6;
   opacity: 0;
-  animation: wordIn .8s cubic-bezier(.16,1,.3,1) .7s forwards;
+  transform: translateY(12px);
+  animation: nameIn 1s cubic-bezier(.16,1,.3,1) .4s forwards;
 }
-@keyframes wordIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: none; }
+@keyframes nameIn {
+  to { opacity: 1; transform: none; }
 }
 
-.e-line2 {
-  width: 1px;
-  height: 0;
+/* Thin red line under the name — draws right */
+.e-rule {
+  width: 0;
+  height: 1px;
   background: #C8232B;
-  animation: lineIn 1s cubic-bezier(.16,1,.3,1) 1.1s forwards;
+  animation: ruleIn .9s cubic-bezier(.16,1,.3,1) 1.1s forwards;
+  align-self: stretch;
+  margin: 0 auto;
+  max-width: clamp(6rem, 26vw, 20rem);
 }
+/* account for letter-spacing: rule should match visual width */
+@keyframes ruleIn { to { width: 100%; } }
 
+/* Welcome line — fades in after name */
+.e-welcome {
+  font-size: clamp(.6rem, 1.1vw, .78rem);
+  font-weight: 300;
+  letter-spacing: .5em;
+  color: #333;
+  margin-top: 1.4rem;
+  opacity: 0;
+  animation: fadeIn .8s ease 1.6s forwards;
+  text-transform: uppercase;
+}
+@keyframes fadeIn { to { opacity: 1; } }
+
+/* Bottom bar */
 .e-bottom {
   padding: clamp(1.5rem, 4vw, 3rem);
-  display: flex; align-items: flex-end; justify-content: space-between;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
   gap: 2rem;
   opacity: 0;
-  animation: fadeUp .6s ease 1.5s forwards;
+  animation: slideUp .7s cubic-bezier(.16,1,.3,1) 2s forwards;
+  position: relative;
 }
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(8px); }
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: none; }
 }
 
-.e-meta {
-  font-size: .56rem;
-  font-weight: 300;
-  letter-spacing: .3em;
-  color: #444;
-  line-height: 2.2;
+.e-id {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
 }
-.e-meta strong { color: #C8232B; font-weight: 400; }
+.e-id-line {
+  font-size: .5rem;
+  font-weight: 300;
+  letter-spacing: .28em;
+  color: #2A2A2A;
+  line-height: 1;
+}
+.e-id-line.lit { color: #C8232B; }
 
 .e-btn {
   font-family: 'Barlow Condensed', sans-serif;
   font-size: .68rem;
   font-weight: 600;
-  letter-spacing: .35em;
-  color: #000;
-  background: #C8232B;
-  border: none;
+  letter-spacing: .4em;
+  color: #EDEAE6;
+  background: none;
+  border: 1px solid #222;
   padding: 1rem 2.8rem;
   cursor: pointer;
-  transition: background .15s, transform .1s;
+  transition: border-color .2s, color .2s;
   -webkit-tap-highlight-color: transparent;
   white-space: nowrap;
+  position: relative;
 }
-.e-btn:hover { background: #E0353D; }
-.e-btn:active { transform: scale(.97); }
+.e-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #C8232B;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .35s cubic-bezier(.16,1,.3,1);
+  z-index: -1;
+}
+.e-btn:hover { border-color: #C8232B; color: #fff; }
+.e-btn:hover::after { transform: scaleX(1); }
+.e-btn:active { opacity: .85; }
 
 /* ── PORTAL ── */
 #portal {
@@ -209,6 +253,7 @@ body {
 .ring.b { animation: ringBurst .5s ease-out forwards !important; }
 @keyframes ringBurst { 0%{opacity:.9;transform:scale(.7);}100%{opacity:0;transform:scale(2.5);} }
 .ring-label { font-family:'Anton',sans-serif; font-size:.38rem; letter-spacing:.18em; color:#C8232B; position:relative;z-index:1; }
+
 /* player */
 .player { border: 1px solid #161616; }
 .pl-now { display:flex;align-items:center;gap:.85rem;padding:.85rem;border-bottom:1px solid #161616; }
@@ -301,15 +346,16 @@ body {
 
 <!-- ENTER -->
 <div id="enter">
-  <div class="e-top">
-    <div class="e-line"></div>
-    <div class="e-word">DARE</div>
-    <div class="e-line2"></div>
+  <div class="e-center">
+    <div class="e-name">DARE</div>
+    <div class="e-rule"></div>
+    <div class="e-welcome">You're in</div>
   </div>
   <div class="e-bottom">
-    <div class="e-meta">
-      Dontae Amare Rare Experience<br>
-      <strong>NFC Authenticated</strong> &nbsp;·&nbsp; Cardholder Access
+    <div class="e-id">
+      <div class="e-id-line lit">NFC Authenticated</div>
+      <div class="e-id-line">Dontae Amare Rare Experience</div>
+      <div class="e-id-line">Cardholder Access</div>
     </div>
     <button class="e-btn" id="enterBtn">Enter</button>
   </div>
@@ -336,16 +382,14 @@ body {
       <p class="pl-body">The NFC chip encoded the route. Tap the card — the door opens here. <strong>No other path exists.</strong></p>
     </div>
     <div class="pl-right rl">
-      <div class="nfc-wrap">
-        <button class="nfc-tap-area" id="nfcBtn" aria-label="Simulate NFC tap">
-          <div class="rings" id="rings">
-            <div class="ring" id="r1"></div>
-            <div class="ring" id="r2"></div>
-            <div class="ring" id="r3"></div>
-            <div class="ring-label">NFC</div>
-          </div>
-        </button>
-      </div>
+      <button class="nfc-tap-area" id="nfcBtn" aria-label="Simulate NFC tap">
+        <div class="rings" id="rings">
+          <div class="ring" id="r1"></div>
+          <div class="ring" id="r2"></div>
+          <div class="ring" id="r3"></div>
+          <div class="ring-label">NFC</div>
+        </div>
+      </button>
     </div>
   </div>
 
@@ -353,7 +397,7 @@ body {
   <div class="pillar">
     <div class="pl-right rr" style="order:-1">
       <div class="player">
-<div class="pl-now">
+        <div class="pl-now">
           <div class="pl-art">
             <div class="art-ring" id="artRing"></div>
             <span style="position:relative;z-index:1;font-size:.36rem;letter-spacing:.1em;">DARE</span>
@@ -421,7 +465,7 @@ body {
   <div class="pillar">
     <div class="pl-left rv">
       <div class="pl-h">4 MONTHS<br><span class="r">DISCOUNT.</span><br>EVERY DROP.</div>
-      <p class="pl-body">Every DARE release for 4 months — music, merch, product. <strong>Cardholders pay less on every drop.</strong></p>
+      <p class="pl-body">Every DARE drop, every release, every piece — cardholders pay less for 4 months. Not a one-time code. Every drop in that window, your card discounts it.</p>
     </div>
     <div class="pl-right rl">
       <div class="price-tbl">
@@ -490,7 +534,7 @@ function initReveal(){
 }
 function checkReveal(){
   var portal = document.getElementById('portal');
-  var st = portal.scrollTop, wh = portal.clientHeight;
+  var wh = portal.clientHeight;
   revEls.forEach(function(el){
     if (el.classList.contains('in')) return;
     var top = el.getBoundingClientRect().top;
