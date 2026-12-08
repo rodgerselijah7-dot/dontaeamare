@@ -237,8 +237,33 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
 }
 .pl-body strong { color: #666; font-weight: 400; }
 
-/* ambient */
-.amb{position:fixed;bottom:1.4rem;right:1.4rem;z-index:900;width:30px;height:30px;background:rgba(0,0,0,.9);border:1px solid #1C1C1C;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s;-webkit-tap-highlight-color:transparent;}
+/* ── MINI PLAYER HUD ── */
+#mhud {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 500;
+  height: 56px; background: rgba(0,0,0,.96); border-top: 1px solid #161616;
+  display: flex; align-items: center; gap: 0;
+  transform: translateY(100%); transition: transform .4s cubic-bezier(.16,1,.3,1);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+}
+#mhud.up { transform: translateY(0); }
+#mhud-viz { flex: 1; height: 100%; display: block; min-width: 0; }
+#mhud-info {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 0 .9rem; min-width: 0; flex-shrink: 0; max-width: 160px;
+}
+#mhud-track { font-size: .62rem; font-weight: 600; letter-spacing: .04em; color: #EDEAE6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mhud-album { font-size: .36rem; letter-spacing: .12em; color: #2A2A2A; margin-top: .18rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mhud-ctrls { display: flex; align-items: center; gap: .2rem; padding: 0 .7rem; flex-shrink: 0; }
+.hcb { background: none; border: none; cursor: pointer; color: #2A2A2A; padding: .4rem; display: flex; align-items: center; transition: color .15s; -webkit-tap-highlight-color: transparent; }
+.hcb:hover { color: #EDEAE6; }
+.hcb svg { width: 11px; height: 11px; fill: currentColor; }
+.hcb.hplay { width: 28px; height: 28px; background: #C8232B; color: #000; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; border-radius: 0; transition: background .15s; -webkit-tap-highlight-color: transparent; }
+.hcb.hplay:hover { background: #E0353D; }
+.hcb.hplay svg { width: 9px; height: 9px; }
+
+/* ambient — shift up when HUD visible */
+.amb{position:fixed;bottom:1.4rem;right:1.4rem;z-index:600;width:30px;height:30px;background:rgba(0,0,0,.9);border:1px solid #1C1C1C;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s, bottom .4s cubic-bezier(.16,1,.3,1);-webkit-tap-highlight-color:transparent;}
+.amb.hud-up{bottom:calc(56px + 1rem);}
 .amb:hover{border-color:rgba(200,35,43,.3);}
 .amb svg{width:10px;height:10px;stroke:#2A2A2A;fill:none;stroke-width:1.5;stroke-linecap:round;}
 .amb.m .w2,.amb.m .w3{opacity:.06;}
@@ -377,6 +402,20 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
 
 </div>
 
+<!-- MINI PLAYER HUD -->
+<div id="mhud">
+  <canvas id="mhud-viz"></canvas>
+  <div id="mhud-info">
+    <div id="mhud-track">—</div>
+    <div id="mhud-album">—</div>
+  </div>
+  <div id="mhud-ctrls">
+    <button class="hcb" id="hprev"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+    <button class="hcb hplay" id="hplay"><svg viewBox="0 0 24 24" id="hIco"><path d="M8 5v14l11-7z"/></svg></button>
+    <button class="hcb" id="hnext"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zm2-8.14 5.5 3.86L8 15.14V9.86zM16 6h2v12h-2z"/></svg></button>
+  </div>
+</div>
+
 <button class="amb m" id="ambBtn" onclick="toggleAmb()" aria-label="Ambient audio">
   <svg viewBox="0 0 24 24">
     <path d="M11 5L6 9H2v6h4l5 4V5z"/>
@@ -461,28 +500,102 @@ var TRACKS=[
   {name:'Before the World Knew',album:'Sessions',dur:254},
   {name:'Lifetime (For Cardholders)',album:'Unreleased',dur:176},
 ];
-var aC=null,aG=null,oscs=[],playing=false,pcur=0,prg=0,ti=null;
-function mkCtx(){if(aC)return;try{aC=new(window.AudioContext||window.webkitAudioContext)();aG=aC.createGain();aG.gain.setValueAtTime(0,aC.currentTime);aG.connect(aC.destination);}catch(e){aC=null;}}
+var aC=null,aG=null,aN=null,oscs=[],playing=false,pcur=0,prg=0,ti=null;
+var vizRaf=null,vizBuf=null;
+
+function mkCtx(){
+  if(aC)return;
+  try{
+    aC=new(window.AudioContext||window.webkitAudioContext)();
+    aG=aC.createGain();aG.gain.setValueAtTime(0,aC.currentTime);
+    aN=aC.createAnalyser();aN.fftSize=128;aN.smoothingTimeConstant=.8;
+    aG.connect(aN);aN.connect(aC.destination);
+    vizBuf=new Uint8Array(aN.frequencyBinCount);
+  }catch(e){aC=null;}
+}
+
 function killO(){oscs.forEach(function(o){try{o.stop();}catch(e){}});oscs=[];}
 function fmt(s){return Math.floor(s/60)+':'+(('0'+(s%60)).slice(-2));}
+
+/* HUD */
+var hud=document.getElementById('mhud');
+var hudCanvas=document.getElementById('mhud-viz');
+var ctx2d=hudCanvas?hudCanvas.getContext('2d'):null;
+
+function hudShow(){
+  if(hud)hud.classList.add('up');
+  var ab=document.getElementById('ambBtn');if(ab)ab.classList.add('hud-up');
+  var dots=document.getElementById('dots');if(dots)dots.style.bottom='calc(56px + 1.6rem)';
+  startViz();
+}
+function hudHide(){
+  if(hud)hud.classList.remove('up');
+  var ab=document.getElementById('ambBtn');if(ab)ab.classList.remove('hud-up');
+  var dots=document.getElementById('dots');if(dots)dots.style.bottom='1.6rem';
+  stopViz();
+}
+function hudUpdInfo(){
+  var t=TRACKS[pcur];
+  var ht=document.getElementById('mhud-track');if(ht)ht.textContent=t.name;
+  var ha=document.getElementById('mhud-album');if(ha)ha.textContent=t.album;
+}
+function hudSetIco(pl){
+  var ico=document.getElementById('hIco');if(!ico)return;
+  ico.setAttribute('d',pl?'M6 19h4V5H6v14zm8-14v14h4V5h-4z':'M8 5v14l11-7z');
+}
+
+/* VISUALIZER */
+function resizeCanvas(){
+  if(!hudCanvas)return;
+  hudCanvas.width=hudCanvas.offsetWidth*window.devicePixelRatio||1;
+  hudCanvas.height=hudCanvas.offsetHeight*window.devicePixelRatio||1;
+}
+window.addEventListener('resize',resizeCanvas);
+setTimeout(resizeCanvas,100);
+
+function drawViz(){
+  if(!ctx2d||!aN||!vizBuf)return;
+  vizRaf=requestAnimationFrame(drawViz);
+  aN.getByteFrequencyData(vizBuf);
+  var w=hudCanvas.width,h=hudCanvas.height;
+  ctx2d.clearRect(0,0,w,h);
+  var bins=vizBuf.length;
+  var barW=Math.floor(w/bins);
+  var gap=Math.max(1,Math.floor(barW*.18));
+  for(var i=0;i<bins;i++){
+    var v=vizBuf[i]/255;
+    var bh=Math.max(2,v*h*.82);
+    var x=i*barW;
+    // gradient: red at top, dim red at bottom
+    var alpha=playing?(0.15+v*.7):0.06;
+    ctx2d.fillStyle='rgba(200,35,43,'+alpha.toFixed(2)+')';
+    ctx2d.fillRect(x+gap/2,h-bh,barW-gap,bh);
+  }
+}
+function startViz(){if(!vizRaf&&ctx2d)drawViz();}
+function stopViz(){if(vizRaf){cancelAnimationFrame(vizRaf);vizRaf=null;}if(ctx2d&&hudCanvas)ctx2d.clearRect(0,0,hudCanvas.width,hudCanvas.height);}
+
 function playT(i){
   mkCtx();if(!aC||!aG)return;
-  pcur=i;prg=0;updUI();startTi();killO();
+  pcur=i;prg=0;updUI();hudUpdInfo();startTi();killO();
   var fs=[[55,82.5,110],[60,90,120],[52,78,104],[58,87,116],[65,97.5,130],[50,75,100]];
   var f=fs[i%fs.length];aC.resume();
   var now=aC.currentTime;
   aG.gain.cancelScheduledValues(now);aG.gain.setValueAtTime(aG.gain.value,now);
   aG.gain.linearRampToValueAtTime(.03,now+1.5);
   f.forEach(function(fr,j){var o=aC.createOscillator(),g=aC.createGain();o.type=j===0?'sine':'triangle';o.frequency.value=fr;g.gain.value=j===0?.05:.016;o.connect(g);g.connect(aG);o.start();oscs.push(o);});
-  playing=true;setIco(true);
+  playing=true;setIco(true);hudSetIco(true);hudShow();
   var ar=document.getElementById('artRing');if(ar)ar.classList.add('on');
 }
 function pauseT(){
   if(!aC||!aG)return;var now=aC.currentTime;
   aG.gain.cancelScheduledValues(now);aG.gain.setValueAtTime(aG.gain.value,now);
   aG.gain.linearRampToValueAtTime(0,now+.4);
-  setTimeout(killO,450);playing=false;clearInterval(ti);setIco(false);
+  setTimeout(killO,450);playing=false;clearInterval(ti);setIco(false);hudSetIco(false);
   var ar=document.getElementById('artRing');if(ar)ar.classList.remove('on');
+  // keep HUD visible but stop viz animation
+  if(vizRaf){cancelAnimationFrame(vizRaf);vizRaf=null;}
+  if(ctx2d&&hudCanvas)ctx2d.clearRect(0,0,hudCanvas.width,hudCanvas.height);
 }
 function startTi(){clearInterval(ti);ti=setInterval(function(){prg++;if(prg>=TRACKS[pcur].dur){playT((pcur+1)%TRACKS.length);return;}updPrg();},1000);}
 function updUI(){
@@ -514,7 +627,13 @@ document.getElementById('playBtn').addEventListener('click',function(){playing?p
 document.getElementById('prevBtn').addEventListener('click',function(){var i=(pcur-1+TRACKS.length)%TRACKS.length;playing?playT(i):(pcur=i,prg=0,updUI());});
 document.getElementById('nextBtn').addEventListener('click',function(){var i=(pcur+1)%TRACKS.length;playing?playT(i):(pcur=i,prg=0,updUI());});
 document.getElementById('progBar').addEventListener('click',function(e){var r=this.getBoundingClientRect();prg=Math.round((e.clientX-r.left)/r.width*TRACKS[pcur].dur);updPrg();});
-updUI();
+
+/* HUD controls */
+document.getElementById('hplay').addEventListener('click',function(){playing?pauseT():playT(pcur);});
+document.getElementById('hprev').addEventListener('click',function(){var i=(pcur-1+TRACKS.length)%TRACKS.length;playing?playT(i):(pcur=i,prg=0,updUI(),hudUpdInfo());});
+document.getElementById('hnext').addEventListener('click',function(){var i=(pcur+1)%TRACKS.length;playing?playT(i):(pcur=i,prg=0,updUI(),hudUpdInfo());});
+
+updUI();hudUpdInfo();
 
 /* COUNTDOWN */
 function getTarget(){var now=new Date(),t=new Date(now);t.setHours(0,0,0,0);var d=(5-t.getDay()+7)%7||7;t.setDate(t.getDate()+d);return new Date(t.getTime()+6*3600000);}
