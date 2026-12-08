@@ -201,7 +201,7 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
 .art-ring.on { opacity:1;animation:spin 8s linear infinite; }
 @keyframes spin{to{transform:rotate(360deg);}}
 .pl-info{flex:1;min-width:0;}
-.pl-track{font-size:1rem;font-weight:600;color:#EDEAE6;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pl-track{font-size:clamp(1.1rem, 3.2vw, 1.8rem);font-weight:600;color:#EDEAE6;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .pl-album{font-size:.42rem;letter-spacing:.14em;color:#2A2A2A;margin-top:.18rem;font-weight:300;}
 .pl-ctrls{display:flex;align-items:center;gap:.3rem;flex-shrink:0;}
 .cb{background:none;border:none;cursor:pointer;color:#2A2A2A;padding:.28rem;display:flex;align-items:center;transition:color .15s;-webkit-tap-highlight-color:transparent;}
@@ -231,7 +231,7 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
 .fi { background:#0A0A0A;padding:1rem 1.1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;transition:background .12s; }
 .fi:hover{background:#0E0E0E;}
 .fi-d{font-size:.52rem;letter-spacing:.2em;color:#2A2A2A;margin-bottom:.28rem;}
-.fi-t{font-size:1.3rem;font-weight:400;color:#EDEAE6;letter-spacing:.03em;}
+.fi-t{font-size:clamp(1.1rem, 3.2vw, 1.8rem);font-weight:400;color:#EDEAE6;letter-spacing:.03em;}
 .fi-new{font-size:.36rem;letter-spacing:.18em;font-weight:600;color:#000;background:#C8232B;padding:.18rem .42rem;flex-shrink:0;}
 
 /* ── 05 ADVANCE ── */
