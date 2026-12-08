@@ -390,6 +390,20 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
 .hcb + .hcb { border-left: 1px solid #0E0E0E; }
 .hcb.hplay + .hcb { border-left: 1px solid #0A0A0A; }
 
+/* HUD close tab */
+#mhud-close {
+  position: absolute; top: -22px; right: 1.4rem;
+  height: 22px; padding: 0 .9rem;
+  background: #060606; border: 1px solid #1A1A1A; border-bottom: none;
+  color: #2A2A2A; font-family: 'Barlow Condensed', sans-serif;
+  font-size: .38rem; letter-spacing: .22em; font-weight: 300;
+  cursor: pointer; display: flex; align-items: center; gap: .4rem;
+  transition: color .15s, border-color .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+#mhud-close:hover { color: #666; border-color: #2A2A2A; }
+#mhud-close svg { width: 7px; height: 7px; fill: currentColor; flex-shrink: 0; }
+
 /* ambient — shift up */
 .amb {
   position: fixed; bottom: 1.4rem; right: 1.4rem; z-index: 600;
@@ -520,6 +534,10 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
 
 <!-- MP3 PLAYER HUD -->
 <div id="mhud">
+  <button id="mhud-close" aria-label="Close player">
+    <svg viewBox="0 0 10 10"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg>
+    CLOSE
+  </button>
   <!-- LEFT: art + info -->
   <div id="mhud-left">
     <div id="mhud-art">
@@ -675,6 +693,18 @@ function hudShow(){
   var sl=document.getElementById('slides');if(sl)sl.classList.add('hud-active');
   startViz(); startScroll();
 }
+function hudHide(){
+  if(hud)hud.classList.remove('up');
+  var ab=document.getElementById('ambBtn');if(ab)ab.classList.remove('hud-up');
+  var dots=document.getElementById('dots');if(dots)dots.style.bottom='';
+  var sl=document.getElementById('slides');if(sl)sl.classList.remove('hud-active');
+  // pause playback
+  stopAll(); playing=false; setIco(false); hudSetIco(false);
+  var ar=document.getElementById('artRing');if(ar)ar.classList.remove('on');
+  var har=document.getElementById('mhud-art-ring');if(har)har.classList.remove('on');
+  var idle=document.getElementById('mhud-idle');if(idle)idle.classList.remove('hidden');
+  if(vizRaf){cancelAnimationFrame(vizRaf);vizRaf=null;}
+}
 function hudUpdInfo(){
   var t=TRACKS[pcur];
   var si=document.getElementById('mhud-scroll-inner');if(si)si.textContent=t.name;
@@ -823,6 +853,7 @@ function setIco(pl){var ico=document.getElementById('pIco');if(!ico)return;ico.s
 
 
 /* HUD controls */
+document.getElementById('mhud-close').addEventListener('click', hudHide);
 document.getElementById('hplay').addEventListener('click',function(){playing?pauseT():playT(pcur);});
 document.getElementById('hprev').addEventListener('click',function(){var i=(pcur-1+TRACKS.length)%TRACKS.length;playing?playT(i):(pcur=i,prg=0,updUI(),hudUpdInfo());});
 document.getElementById('hnext').addEventListener('click',function(){var i=(pcur+1)%TRACKS.length;playing?playT(i):(pcur=i,prg=0,updUI(),hudUpdInfo());});
