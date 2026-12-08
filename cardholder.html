@@ -70,7 +70,7 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
 @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.2;} }
 
 /* dots */
-.dots { position: fixed; bottom: 1.6rem; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; gap: .6rem; align-items: center; }
+.dots { position: fixed; bottom: 1.6rem; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; gap: .6rem; align-items: center; transition: bottom .45s cubic-bezier(.16,1,.3,1); }
 .dot { width: 5px; height: 5px; border-radius: 50%; background: #1C1C1C; border: 1px solid #2A2A2A; transition: background .25s, transform .25s, border-color .25s; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .dot.on { background: #C8232B; border-color: #C8232B; transform: scale(1.3); }
 
@@ -237,36 +237,105 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
 }
 .pl-body strong { color: #666; font-weight: 400; }
 
-/* ── MINI PLAYER HUD ── */
+/* ── MP3 PLAYER HUD ── */
 #mhud {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 500;
-  height: 56px; background: rgba(0,0,0,.96); border-top: 1px solid #161616;
-  display: flex; align-items: center; gap: 0;
-  transform: translateY(100%); transition: transform .4s cubic-bezier(.16,1,.3,1);
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  height: 180px;
+  background: #080808;
+  border-top: 1px solid #1A1A1A;
+  display: flex; flex-direction: column;
+  transform: translateY(100%);
+  transition: transform .45s cubic-bezier(.16,1,.3,1);
 }
 #mhud.up { transform: translateY(0); }
-#mhud-viz { flex: 1; height: 100%; display: block; min-width: 0; }
-#mhud-info {
-  display: flex; flex-direction: column; justify-content: center;
-  padding: 0 .9rem; min-width: 0; flex-shrink: 0; max-width: 160px;
-}
-#mhud-track { font-size: .62rem; font-weight: 600; letter-spacing: .04em; color: #EDEAE6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#mhud-album { font-size: .36rem; letter-spacing: .12em; color: #2A2A2A; margin-top: .18rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#mhud-ctrls { display: flex; align-items: center; gap: .2rem; padding: 0 .7rem; flex-shrink: 0; }
-.hcb { background: none; border: none; cursor: pointer; color: #2A2A2A; padding: .4rem; display: flex; align-items: center; transition: color .15s; -webkit-tap-highlight-color: transparent; }
-.hcb:hover { color: #EDEAE6; }
-.hcb svg { width: 11px; height: 11px; fill: currentColor; }
-.hcb.hplay { width: 28px; height: 28px; background: #C8232B; color: #000; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; border-radius: 0; transition: background .15s; -webkit-tap-highlight-color: transparent; }
-.hcb.hplay:hover { background: #E0353D; }
-.hcb.hplay svg { width: 9px; height: 9px; }
 
-/* ambient — shift up when HUD visible */
-.amb{position:fixed;bottom:1.4rem;right:1.4rem;z-index:600;width:30px;height:30px;background:rgba(0,0,0,.9);border:1px solid #1C1C1C;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s, bottom .4s cubic-bezier(.16,1,.3,1);-webkit-tap-highlight-color:transparent;}
-.amb.hud-up{bottom:calc(56px + 1rem);}
-.amb:hover{border-color:rgba(200,35,43,.3);}
-.amb svg{width:10px;height:10px;stroke:#2A2A2A;fill:none;stroke-width:1.5;stroke-linecap:round;}
-.amb.m .w2,.amb.m .w3{opacity:.06;}
+/* LCD screen row */
+#mhud-screen {
+  background: #050505;
+  border-bottom: 1px solid #141414;
+  padding: 0 1rem;
+  height: 72px; flex-shrink: 0;
+  display: flex; flex-direction: column; justify-content: center; gap: .28rem;
+  position: relative; overflow: hidden;
+}
+/* LCD scanline texture */
+#mhud-screen::before {
+  content:''; position:absolute; inset:0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,.18) 2px, rgba(0,0,0,.18) 3px);
+  pointer-events:none; z-index:2;
+}
+/* track number badge */
+#mhud-tnum {
+  font-family:'Anton',sans-serif; font-size:.5rem; letter-spacing:.18em;
+  color:#C8232B; position:absolute; top:.55rem; right:1rem; z-index:3;
+}
+/* scrolling track name */
+#mhud-scroll-wrap {
+  overflow: hidden; width: 100%; position: relative; z-index:3;
+}
+#mhud-scroll-inner {
+  display: inline-block; white-space: nowrap;
+  font-family:'Anton',sans-serif; font-size:1.15rem; letter-spacing:.06em;
+  color:#EDEAE6; will-change:transform;
+}
+#mhud-album-line {
+  font-size:.4rem; letter-spacing:.2em; color:#333; font-weight:300;
+  position:relative; z-index:3;
+}
+
+/* visualizer */
+#mhud-viz {
+  display: block; width: 100%; flex: 1; min-height: 0;
+}
+
+/* progress row */
+#mhud-prog-row {
+  display: flex; align-items: center; gap: .7rem;
+  padding: 0 1rem; height: 28px; flex-shrink: 0;
+  border-top: 1px solid #111;
+}
+#mhud-bar { flex:1; height:3px; background:#111; cursor:pointer; border-radius:0; position:relative; }
+#mhud-bar-fill { height:100%; background:#C8232B; width:0%; transition:width .18s linear; }
+#mhud-time { font-size:.38rem; letter-spacing:.1em; color:#2A2A2A; white-space:nowrap; flex-shrink:0; }
+
+/* controls row */
+#mhud-ctrls {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0; height: 48px; flex-shrink: 0;
+  border-top: 1px solid #111;
+}
+.hcb {
+  background: none; border: none; cursor: pointer;
+  color: #2A2A2A; display: flex; align-items: center; justify-content: center;
+  transition: color .15s, background .15s;
+  -webkit-tap-highlight-color: transparent;
+  height: 100%; padding: 0 1.4rem; flex: 1;
+}
+.hcb:hover { color: #EDEAE6; background: rgba(255,255,255,.025); }
+.hcb svg { fill: currentColor; }
+.hcb.hprev svg, .hcb.hnext svg { width: 14px; height: 14px; }
+.hcb.hplay {
+  background: #C8232B; color: #000; flex: 1.4;
+  border-left: 1px solid #0A0A0A; border-right: 1px solid #0A0A0A;
+  transition: background .15s;
+}
+.hcb.hplay:hover { background: #E0353D; color: #000; }
+.hcb.hplay svg { width: 13px; height: 13px; }
+.hcb.hshuf, .hcb.hrep { flex: .8; }
+.hcb.hshuf svg, .hcb.hrep svg { width: 11px; height: 11px; }
+
+/* ambient — shift up */
+.amb {
+  position:fixed; bottom:1.4rem; right:1.4rem; z-index:600;
+  width:30px; height:30px; background:rgba(0,0,0,.9); border:1px solid #1C1C1C;
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  transition:border-color .2s, bottom .45s cubic-bezier(.16,1,.3,1);
+  -webkit-tap-highlight-color:transparent;
+}
+.amb.hud-up { bottom: calc(180px + 1rem); }
+.amb:hover { border-color:rgba(200,35,43,.3); }
+.amb svg { width:10px; height:10px; stroke:#2A2A2A; fill:none; stroke-width:1.5; stroke-linecap:round; }
+.amb.m .w2,.amb.m .w3 { opacity:.06; }
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
 </style>
@@ -317,7 +386,7 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
     </div>
 
     <!-- 03 MUSIC -->
-    <div class="slide">
+    <div class="slide" style="padding-bottom:calc(180px + 3rem);">
       <div class="sl-n">03</div>
       <div class="pl-h">NOT ON<br>ANY<br><span class="r">STREAM.</span></div>
       <p class="pl-body">Not Spotify. Not Apple Music. Not anywhere. These sessions exist in one place. <strong>Here.</strong></p>
@@ -402,17 +471,38 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
 
 </div>
 
-<!-- MINI PLAYER HUD -->
+<!-- MP3 PLAYER HUD -->
 <div id="mhud">
-  <canvas id="mhud-viz"></canvas>
-  <div id="mhud-info">
-    <div id="mhud-track">—</div>
-    <div id="mhud-album">—</div>
+  <!-- LCD screen -->
+  <div id="mhud-screen">
+    <div id="mhud-tnum">01 / 06</div>
+    <div id="mhud-scroll-wrap"><span id="mhud-scroll-inner">—</span></div>
+    <div id="mhud-album-line">—</div>
   </div>
+  <!-- visualizer -->
+  <canvas id="mhud-viz"></canvas>
+  <!-- progress -->
+  <div id="mhud-prog-row">
+    <div id="mhud-bar"><div id="mhud-bar-fill"></div></div>
+    <div id="mhud-time">0:00 / 0:00</div>
+  </div>
+  <!-- controls -->
   <div id="mhud-ctrls">
-    <button class="hcb" id="hprev"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
-    <button class="hcb hplay" id="hplay"><svg viewBox="0 0 24 24" id="hIco"><path d="M8 5v14l11-7z"/></svg></button>
-    <button class="hcb" id="hnext"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zm2-8.14 5.5 3.86L8 15.14V9.86zM16 6h2v12h-2z"/></svg></button>
+    <button class="hcb hshuf" id="hshuf" title="Shuffle">
+      <svg viewBox="0 0 24 24"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+    </button>
+    <button class="hcb hprev" id="hprev">
+      <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+    </button>
+    <button class="hcb hplay" id="hplay">
+      <svg viewBox="0 0 24 24" id="hIco"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <button class="hcb hnext" id="hnext">
+      <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zm2-8.14 5.5 3.86L8 15.14V9.86zM16 6h2v12h-2z"/></svg>
+    </button>
+    <button class="hcb hrep" id="hrep" title="Repeat">
+      <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+    </button>
   </div>
 </div>
 
@@ -500,104 +590,152 @@ var TRACKS=[
   {name:'Before the World Knew',album:'Sessions',dur:254},
   {name:'Lifetime (For Cardholders)',album:'Unreleased',dur:176},
 ];
-var aC=null,aG=null,aN=null,oscs=[],playing=false,pcur=0,prg=0,ti=null;
-var vizRaf=null,vizBuf=null;
+var aC=null,aG=null,aN=null,oscs=[],playing=false,shuffled=false,repeat=false,pcur=0,prg=0,ti=null;
+var vizRaf=null,vizBuf=null,scrollRaf=null,scrollPos=0,scrollPaused=0;
 
 function mkCtx(){
   if(aC)return;
   try{
     aC=new(window.AudioContext||window.webkitAudioContext)();
     aG=aC.createGain();aG.gain.setValueAtTime(0,aC.currentTime);
-    aN=aC.createAnalyser();aN.fftSize=128;aN.smoothingTimeConstant=.8;
+    aN=aC.createAnalyser();aN.fftSize=256;aN.smoothingTimeConstant=.75;
     aG.connect(aN);aN.connect(aC.destination);
     vizBuf=new Uint8Array(aN.frequencyBinCount);
   }catch(e){aC=null;}
 }
-
 function killO(){oscs.forEach(function(o){try{o.stop();}catch(e){}});oscs=[];}
-function fmt(s){return Math.floor(s/60)+':'+(('0'+(s%60)).slice(-2));}
+function fmt(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+(('0'+(s%60)).slice(-2));}
 
 /* HUD */
 var hud=document.getElementById('mhud');
 var hudCanvas=document.getElementById('mhud-viz');
 var ctx2d=hudCanvas?hudCanvas.getContext('2d'):null;
+var HUD_H=180;
 
 function hudShow(){
   if(hud)hud.classList.add('up');
   var ab=document.getElementById('ambBtn');if(ab)ab.classList.add('hud-up');
-  var dots=document.getElementById('dots');if(dots)dots.style.bottom='calc(56px + 1.6rem)';
-  startViz();
-}
-function hudHide(){
-  if(hud)hud.classList.remove('up');
-  var ab=document.getElementById('ambBtn');if(ab)ab.classList.remove('hud-up');
-  var dots=document.getElementById('dots');if(dots)dots.style.bottom='1.6rem';
-  stopViz();
+  var dots=document.getElementById('dots');if(dots)dots.style.bottom='calc('+HUD_H+'px + 1.6rem)';
+  startViz(); startScroll();
 }
 function hudUpdInfo(){
   var t=TRACKS[pcur];
-  var ht=document.getElementById('mhud-track');if(ht)ht.textContent=t.name;
-  var ha=document.getElementById('mhud-album');if(ha)ha.textContent=t.album;
+  var si=document.getElementById('mhud-scroll-inner');if(si)si.textContent=t.name;
+  var al=document.getElementById('mhud-album-line');if(al)al.textContent=t.album;
+  var tn=document.getElementById('mhud-tnum');if(tn)tn.textContent=(pcur+1<10?'0'+(pcur+1):pcur+1)+' / '+(TRACKS.length<10?'0'+TRACKS.length:TRACKS.length);
+  scrollPos=0; scrollPaused=0;
 }
 function hudSetIco(pl){
   var ico=document.getElementById('hIco');if(!ico)return;
   ico.setAttribute('d',pl?'M6 19h4V5H6v14zm8-14v14h4V5h-4z':'M8 5v14l11-7z');
 }
+function hudUpdPrg(){
+  var dur=TRACKS[pcur].dur;
+  var bf=document.getElementById('mhud-bar-fill');if(bf)bf.style.width=(prg/dur*100).toFixed(2)+'%';
+  var ti2=document.getElementById('mhud-time');if(ti2)ti2.textContent=fmt(prg)+' / '+fmt(dur);
+}
+
+/* MARQUEE SCROLL */
+function startScroll(){
+  if(scrollRaf)return;
+  var wrap=document.getElementById('mhud-scroll-wrap');
+  var inner=document.getElementById('mhud-scroll-inner');
+  if(!wrap||!inner)return;
+  var SPEED=0.5, PAUSE=60; // px/frame, frames to pause at start
+  scrollPos=0; scrollPaused=0;
+  function tick(){
+    scrollRaf=requestAnimationFrame(tick);
+    var maxScroll=inner.scrollWidth-wrap.offsetWidth;
+    if(maxScroll<=0){inner.style.transform='translateX(0)';return;}
+    if(scrollPaused<PAUSE){scrollPaused++;return;}
+    scrollPos+=SPEED;
+    if(scrollPos>maxScroll+32){scrollPos=-(wrap.offsetWidth*.3);scrollPaused=0;}
+    inner.style.transform='translateX(-'+scrollPos.toFixed(1)+'px)';
+  }
+  tick();
+}
+function stopScroll(){if(scrollRaf){cancelAnimationFrame(scrollRaf);scrollRaf=null;}}
 
 /* VISUALIZER */
 function resizeCanvas(){
   if(!hudCanvas)return;
-  hudCanvas.width=hudCanvas.offsetWidth*window.devicePixelRatio||1;
-  hudCanvas.height=hudCanvas.offsetHeight*window.devicePixelRatio||1;
+  var dpr=window.devicePixelRatio||1;
+  hudCanvas.width=hudCanvas.offsetWidth*dpr;
+  hudCanvas.height=hudCanvas.offsetHeight*dpr;
 }
 window.addEventListener('resize',resizeCanvas);
-setTimeout(resizeCanvas,100);
+setTimeout(resizeCanvas,200);
 
 function drawViz(){
-  if(!ctx2d||!aN||!vizBuf)return;
+  if(!ctx2d||!hudCanvas)return;
   vizRaf=requestAnimationFrame(drawViz);
-  aN.getByteFrequencyData(vizBuf);
   var w=hudCanvas.width,h=hudCanvas.height;
   ctx2d.clearRect(0,0,w,h);
-  var bins=vizBuf.length;
-  var barW=Math.floor(w/bins);
-  var gap=Math.max(1,Math.floor(barW*.18));
-  for(var i=0;i<bins;i++){
-    var v=vizBuf[i]/255;
-    var bh=Math.max(2,v*h*.82);
-    var x=i*barW;
-    // gradient: red at top, dim red at bottom
-    var alpha=playing?(0.15+v*.7):0.06;
-    ctx2d.fillStyle='rgba(200,35,43,'+alpha.toFixed(2)+')';
-    ctx2d.fillRect(x+gap/2,h-bh,barW-gap,bh);
+  if(aN&&vizBuf&&playing){
+    aN.getByteFrequencyData(vizBuf);
+    var bins=vizBuf.length;
+    var barW=w/bins;
+    var gap=Math.max(1,barW*.15);
+    for(var i=0;i<bins;i++){
+      var v=vizBuf[i]/255;
+      var bh=Math.max(2,v*h*.9);
+      // peak marker
+      ctx2d.fillStyle='rgba(200,35,43,'+(0.08+v*.65).toFixed(2)+')';
+      ctx2d.fillRect(i*barW+gap/2,h-bh,barW-gap,bh);
+      // bright top pixel
+      if(v>0.1){
+        ctx2d.fillStyle='rgba(255,60,60,'+(v*.9).toFixed(2)+')';
+        ctx2d.fillRect(i*barW+gap/2,h-bh,barW-gap,2);
+      }
+    }
+  } else {
+    // idle: low flat line
+    ctx2d.fillStyle='rgba(200,35,43,.06)';
+    for(var j=0;j<32;j++){
+      var bw2=w/32;
+      ctx2d.fillRect(j*bw2+1,h-3,bw2-2,3);
+    }
   }
 }
-function startViz(){if(!vizRaf&&ctx2d)drawViz();}
+function startViz(){if(!vizRaf&&ctx2d){resizeCanvas();drawViz();}}
 function stopViz(){if(vizRaf){cancelAnimationFrame(vizRaf);vizRaf=null;}if(ctx2d&&hudCanvas)ctx2d.clearRect(0,0,hudCanvas.width,hudCanvas.height);}
 
 function playT(i){
   mkCtx();if(!aC||!aG)return;
-  pcur=i;prg=0;updUI();hudUpdInfo();startTi();killO();
+  pcur=i;prg=0;updUI();hudUpdInfo();hudUpdPrg();startTi();killO();
   var fs=[[55,82.5,110],[60,90,120],[52,78,104],[58,87,116],[65,97.5,130],[50,75,100]];
   var f=fs[i%fs.length];aC.resume();
   var now=aC.currentTime;
   aG.gain.cancelScheduledValues(now);aG.gain.setValueAtTime(aG.gain.value,now);
-  aG.gain.linearRampToValueAtTime(.03,now+1.5);
+  aG.gain.linearRampToValueAtTime(.035,now+1.2);
   f.forEach(function(fr,j){var o=aC.createOscillator(),g=aC.createGain();o.type=j===0?'sine':'triangle';o.frequency.value=fr;g.gain.value=j===0?.05:.016;o.connect(g);g.connect(aG);o.start();oscs.push(o);});
   playing=true;setIco(true);hudSetIco(true);hudShow();
   var ar=document.getElementById('artRing');if(ar)ar.classList.add('on');
 }
 function pauseT(){
-  if(!aC||!aG)return;var now=aC.currentTime;
+  if(!aC||!aG)return;
+  var now=aC.currentTime;
   aG.gain.cancelScheduledValues(now);aG.gain.setValueAtTime(aG.gain.value,now);
   aG.gain.linearRampToValueAtTime(0,now+.4);
-  setTimeout(killO,450);playing=false;clearInterval(ti);setIco(false);hudSetIco(false);
+  setTimeout(killO,450);
+  playing=false;clearInterval(ti);setIco(false);hudSetIco(false);
   var ar=document.getElementById('artRing');if(ar)ar.classList.remove('on');
-  // keep HUD visible but stop viz animation
-  if(vizRaf){cancelAnimationFrame(vizRaf);vizRaf=null;}
-  if(ctx2d&&hudCanvas)ctx2d.clearRect(0,0,hudCanvas.width,hudCanvas.height);
 }
-function startTi(){clearInterval(ti);ti=setInterval(function(){prg++;if(prg>=TRACKS[pcur].dur){playT((pcur+1)%TRACKS.length);return;}updPrg();},1000);}
+function nextTrack(){
+  var i;
+  if(repeat){i=pcur;}
+  else if(shuffled){i=Math.floor(Math.random()*TRACKS.length);}
+  else{i=(pcur+1)%TRACKS.length;}
+  playT(i);
+}
+function startTi(){
+  clearInterval(ti);
+  ti=setInterval(function(){
+    prg++;
+    if(prg>=TRACKS[pcur].dur){nextTrack();return;}
+    updPrg();hudUpdPrg();
+  },1000);
+}
 function updUI(){
   var t=TRACKS[pcur];
   var el=document.getElementById('pTrack');if(el)el.textContent=t.name;
@@ -626,12 +764,25 @@ function setIco(pl){var ico=document.getElementById('pIco');if(!ico)return;ico.s
 document.getElementById('playBtn').addEventListener('click',function(){playing?pauseT():playT(pcur);});
 document.getElementById('prevBtn').addEventListener('click',function(){var i=(pcur-1+TRACKS.length)%TRACKS.length;playing?playT(i):(pcur=i,prg=0,updUI());});
 document.getElementById('nextBtn').addEventListener('click',function(){var i=(pcur+1)%TRACKS.length;playing?playT(i):(pcur=i,prg=0,updUI());});
-document.getElementById('progBar').addEventListener('click',function(e){var r=this.getBoundingClientRect();prg=Math.round((e.clientX-r.left)/r.width*TRACKS[pcur].dur);updPrg();});
+document.getElementById('progBar').addEventListener('click',function(e){var r=this.getBoundingClientRect();prg=Math.round((e.clientX-r.left)/r.width*TRACKS[pcur].dur);updPrg();hudUpdPrg();});
 
 /* HUD controls */
 document.getElementById('hplay').addEventListener('click',function(){playing?pauseT():playT(pcur);});
 document.getElementById('hprev').addEventListener('click',function(){var i=(pcur-1+TRACKS.length)%TRACKS.length;playing?playT(i):(pcur=i,prg=0,updUI(),hudUpdInfo());});
 document.getElementById('hnext').addEventListener('click',function(){var i=(pcur+1)%TRACKS.length;playing?playT(i):(pcur=i,prg=0,updUI(),hudUpdInfo());});
+document.getElementById('hshuf').addEventListener('click',function(){
+  shuffled=!shuffled;
+  this.style.color=shuffled?'#C8232B':'';
+});
+document.getElementById('hrep').addEventListener('click',function(){
+  repeat=!repeat;
+  this.style.color=repeat?'#C8232B':'';
+});
+document.getElementById('mhud-bar').addEventListener('click',function(e){
+  var r=this.getBoundingClientRect();
+  prg=Math.round((e.clientX-r.left)/r.width*TRACKS[pcur].dur);
+  updPrg();hudUpdPrg();
+});
 
 updUI();hudUpdInfo();
 
