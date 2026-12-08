@@ -129,6 +129,7 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
   align-items: center; justify-content: center;
   min-height: 0; width: 100%;
 }
+.nfc-stage { perspective: 900px; }
 .dare-card {
   width: min(320px, 88vw);
   aspect-ratio: 85.6 / 54;
@@ -148,6 +149,11 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
     0 4px 12px rgba(0,0,0,.6);
   position: relative; overflow: hidden;
   flex-shrink: 0;
+  transform-style: preserve-3d;
+  transition: transform .08s ease, box-shadow .08s ease;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform;
 }
 /* specular highlight */
 .dare-card::before {
@@ -918,6 +924,52 @@ document.getElementById('mhud-bar').addEventListener('click',function(e){
 });
 
 updUI();hudUpdInfo();
+
+/* CARD 3D TILT */
+(function(){
+  var card = document.querySelector('.dare-card');
+  if (!card) return;
+  var MAX = 18; // max tilt degrees
+  function applyTilt(rx, ry, lifted){
+    card.style.transform = 'rotateX('+rx+'deg) rotateY('+ry+'deg) translateZ('+(lifted?'18px':'0px')+')';
+    card.style.boxShadow = lifted
+      ? '0 0 0 1px rgba(255,255,255,.12), 0 40px 80px rgba(0,0,0,.9), 0 8px 24px rgba(0,0,0,.7)'
+      : '0 0 0 1px rgba(255,255,255,.07), 0 24px 60px rgba(0,0,0,.8), 0 4px 12px rgba(0,0,0,.6)';
+  }
+  function reset(){
+    card.style.transition = 'transform .5s cubic-bezier(.23,1,.32,1), box-shadow .5s ease';
+    applyTilt(0, 0, false);
+    setTimeout(function(){ card.style.transition = 'transform .08s ease, box-shadow .08s ease'; }, 500);
+  }
+  // Mouse
+  card.addEventListener('mousemove', function(e){
+    var r = card.getBoundingClientRect();
+    var x = (e.clientX - r.left) / r.width  - .5;
+    var y = (e.clientY - r.top)  / r.height - .5;
+    applyTilt(-y * MAX, x * MAX, true);
+  });
+  card.addEventListener('mouseleave', reset);
+  // Touch
+  card.addEventListener('touchstart', function(e){
+    if (navigator.vibrate) navigator.vibrate(10);
+    var t = e.touches[0];
+    var r = card.getBoundingClientRect();
+    var x = (t.clientX - r.left) / r.width  - .5;
+    var y = (t.clientY - r.top)  / r.height - .5;
+    applyTilt(-y * MAX, x * MAX, true);
+  }, {passive:true});
+  card.addEventListener('touchmove', function(e){
+    var t = e.touches[0];
+    var r = card.getBoundingClientRect();
+    var x = (t.clientX - r.left) / r.width  - .5;
+    var y = (t.clientY - r.top)  / r.height - .5;
+    applyTilt(-y * MAX, x * MAX, true);
+  }, {passive:true});
+  card.addEventListener('touchend', function(){
+    if (navigator.vibrate) navigator.vibrate(6);
+    reset();
+  });
+})();
 
 /* COUNTDOWN */
 (function(){
