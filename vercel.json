@@ -2,6 +2,12 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "routes": [
+    {
+      "src": "/(.*)",
+      "has": [{ "type": "host", "value": "dontaeamare.vercel.app" }],
+      "status": 308,
+      "headers": { "Location": "https://dontaeamare.com/$1" }
+    },
     { "handle": "filesystem" },
     { "src": "/(.*)", "dest": "/404.html", "status": 404 }
   ]
