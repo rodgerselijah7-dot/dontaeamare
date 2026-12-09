@@ -452,7 +452,10 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
   #player-back:hover { color: #999; }
   .nav-arr:hover { color: #888; }
 }
-@media (max-width: 520px) { .talbum-tag { display: none; } .trow { grid-template-columns: 28px 1fr auto; } }
+.trow { grid-template-columns: 28px 1fr auto; }
+.music-tracklist { padding-top: .6rem; }
+#player-album { display: none; }
+#player-track-name { margin-bottom: 1rem; }
 </style>
 </head>
 <body>
@@ -876,10 +879,9 @@ function startViz(){ if(!vizRaf&&pCtx){resizeViz();drawViz();} }
   var list=document.getElementById('trackList'); if(!list)return;
   var lastAlbum='';
   TRACKS.forEach(function(t,i){
-    if(t.album!==lastAlbum){lastAlbum=t.album;var g=document.createElement('div');g.className='album-group';g.textContent=t.album;list.appendChild(g);}
     var num=i+1<10?'0'+(i+1):''+(i+1);
     var el=document.createElement('div');el.className='trow'+(i===0?' on':'');
-    el.innerHTML='<span class="tn"><span class="tn-inner">'+num+'</span></span><span class="tname">'+t.name+'</span><span class="talbum-tag">'+t.album.toUpperCase()+'</span><span class="tdur">'+fmt(t.dur)+'</span>';
+    el.innerHTML='<span class="tn"><span class="tn-inner">'+num+'</span></span><span class="tname">'+t.name+'</span><span class="tdur">'+fmt(t.dur)+'</span>';
     el.addEventListener('click',function(){playT(i);});
     list.appendChild(el);
   });
