@@ -400,6 +400,39 @@ body { background: #000; color: #EDEAE6; font-family: 'Barlow Condensed', sans-s
 
 @keyframes spin{to{transform:rotate(360deg);}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
+
+/* ── READABILITY PASS (Dec 2026) — minimum sizes + contrast ── */
+.denied-line { font-size: .7rem; color: #666; }
+.inst-step-label { font-size: .78rem; }
+.inst-step-desc { font-size: .68rem; color: #8a8a8a; letter-spacing: .06em; }
+.inst-skip { font-size: .72rem; color: #9a9a9a; letter-spacing: .22em; padding: .8rem 1.2rem; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #444; }
+.inst-skip:hover { color: #EDEAE6; }
+.e-sub { text-align: center; padding: 0 1.6rem; max-width: 34ch; letter-spacing: .18em; line-height: 1.7; }
+.p-hdr-status { font-size: .66rem; color: #888; }
+.nav-arr { font-size: .66rem; color: #888; }
+.sl-n { font-size: .7rem; }
+.hero-card-name { font-size: .62rem; color: #777; }
+.music-hdr-eyebrow { font-size: .66rem; }
+.album-group { font-size: .62rem; color: #777; }
+.tn { font-size: .66rem; color: #777; }
+.talbum-tag { font-size: .56rem; color: #666; }
+.tdur { font-size: .7rem; color: #777; }
+.trow:hover .tdur, .trow.on .tdur { color: #aaa; }
+#player-back { font-size: .66rem; color: #999; }
+#player-tnum { font-size: .66rem; }
+#player-album { font-size: .66rem; color: #888; }
+#player-time { font-size: .66rem; color: #888; }
+#player-bottom { padding-bottom: 4.6rem; }
+.drop-num { font-size: .62rem; }
+.drop-date { font-size: .7rem; }
+.drop-badge { font-size: .58rem; padding: .3rem .6rem; }
+.cdu-l { font-size: .6rem; }
+.cd-drop-label { font-size: .68rem; line-height: 1.6; }
+.pt-head div { font-size: .62rem; }
+.pt-pub { font-size: .78rem; }
+.cl-attr { font-size: .72rem; }
+.cd-caption { font-size: .74rem; color: #888; }
+@media (max-width: 520px) { .talbum-tag { display: none; } .trow { grid-template-columns: 28px 1fr auto; } }
 </style>
 </head>
 <body>
@@ -656,7 +689,7 @@ var TRACKS=[
   {name:'Private Frequency',album:'Cardholder Vol. 1',dur:217,freqs:[52,78,104,156],types:['sine','sine','triangle','triangle']},
   {name:'The Weight of the Card',album:'Sessions',dur:183,freqs:[44,66,88,132],types:['triangle','sine','sine','triangle']},
   {name:'Before the World Knew',album:'Sessions',dur:254,freqs:[65,97,130,195],types:['sine','triangle','triangle','sine']},
-  {name:'Lifetime (For Cardholders)',album:'Unreleased',dur:176,freqs:[50,75,100,150],types:['triangle','triangle','sine','sine']}
+  {name:'For Cardholders Only',album:'Unreleased',dur:176,freqs:[50,75,100,150],types:['triangle','triangle','sine','sine']}
 ];
 
 var aC=null,aG=null,aN=null,aFilter=null,oscs=[],playing=false,shuffled=false,repeat=false,pcur=0,prg=0,ti=null;
@@ -779,7 +812,7 @@ function drawViz(){
   vizRaf=requestAnimationFrame(drawViz);
   var w=pCanvas.offsetWidth,h=pCanvas.offsetHeight;
   pCtx.clearRect(0,0,w,h);
-  var BINS=90,mid=h*0.5,gap=1.5,bW=Math.max(1.5,(w/BINS)-gap),maxH=mid*1.15;
+  var BINS=90,mid=h*0.5,gap=1.5,bW=Math.max(1.5,(w/BINS)-gap),maxH=mid*0.78;
   var freqVals=new Array(BINS),t3=Date.now()/1000;
   if(aN&&vizBuf&&playing){
     aN.getByteFrequencyData(vizBuf);
@@ -878,11 +911,11 @@ document.getElementById('pvol').addEventListener('input',function(){
 
 (function(){
   var drops=[
-    {name:'DROP 01 &#8212; 1454 HOODIE &#8212; YOUR ACCESS OPENS IN',ts:new Date('2027-01-13T00:00:00-06:00')},
-    {name:'DROP 02 &#8212; THE LAST DON &#8212; YOUR ACCESS OPENS IN',ts:new Date('2027-01-30T00:00:00-06:00')},
-    {name:'DROP 03 &#8212; DARE MINI &#8212; YOUR ACCESS OPENS IN',ts:new Date('2027-02-13T00:00:00-06:00')},
-    {name:'DROP 04 &#8212; CUSTOM PIECE &#8212; YOUR ACCESS OPENS IN',ts:new Date('2027-02-27T00:00:00-06:00')},
-    {name:'DROP 05 &#8212; SMILE NOW CRY LATER &#8212; YOUR ACCESS OPENS IN',ts:new Date('2027-03-13T00:00:00-06:00')}
+    {name:'DROP 01 — 1454 HOODIE — YOUR ACCESS OPENS IN',ts:new Date('2027-01-13T00:00:00-06:00')},
+    {name:'DROP 02 — THE LAST DON — YOUR ACCESS OPENS IN',ts:new Date('2027-01-30T00:00:00-06:00')},
+    {name:'DROP 03 — DARE MINI — YOUR ACCESS OPENS IN',ts:new Date('2027-02-13T00:00:00-06:00')},
+    {name:'DROP 04 — CUSTOM PIECE — YOUR ACCESS OPENS IN',ts:new Date('2027-02-27T00:00:00-06:00')},
+    {name:'DROP 05 — SMILE NOW CRY LATER — YOUR ACCESS OPENS IN',ts:new Date('2027-03-13T00:00:00-06:00')}
   ];
   var labelEl=document.querySelector('.cd-drop-label');
   if(labelEl)labelEl.id='cdLabel';
