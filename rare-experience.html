@@ -360,13 +360,6 @@ footer {
   .access-grid { grid-template-columns:1fr; }
   nav .nav-links { display:none; }
 }
-
-/* ── REAL CARD PHOTO ── */
-.re-card-wrap { max-width:480px; }
-.re-card.re-card-photo { aspect-ratio:auto; border-radius:0; transform:none; filter:drop-shadow(0 34px 50px rgba(0,0,0,.85)) drop-shadow(0 8px 14px rgba(0,0,0,.6)); }
-.re-card-photo img { display:block; width:100%; height:auto; }
-.re-card-photo .re-card-sheen { border-radius:0; mix-blend-mode:soft-light; -webkit-mask:url(/img/dare-card.webp) center/100% 100% no-repeat; mask:url(/img/dare-card.webp) center/100% 100% no-repeat; }
-@media(max-width:760px){ .re-card-wrap { max-width:340px; } }
 </style>
 </head>
 <body>
@@ -404,9 +397,20 @@ footer {
     <!-- Right: Card -->
     <div>
       <div class="re-card-wrap R" data-d="2" id="cardWrap">
-        <div class="re-card re-card-photo" id="reCard">
-          <img src="/img/dare-card.webp" width="940" height="668" alt="The black metal DARE Rare Experience card, laser-engraved DA and Dontae Amare Rare Experience" decoding="async">
+        <div class="re-card" id="reCard">
+          <div class="re-card-body"></div>
+          <div class="re-card-brush"></div>
+          <div class="re-card-sweep"></div>
+          <div class="re-card-edge-top"></div>
+          <div class="re-card-edge-left"></div>
+          <div class="re-card-edge-bottom"></div>
           <div class="re-card-sheen" id="reSheen"></div>
+          <div class="re-card-inner">
+            <div class="re-card-top">
+              <div class="re-card-da">DA</div>
+            </div>
+            <div class="re-card-bottom">Dontae Amare Rare Experience</div>
+          </div>
         </div>
         <div class="re-limited R" data-d="3">
           <div class="re-limited-dot"></div>
@@ -493,13 +497,13 @@ if(cardWrap && reCard && reSheen) {
     const r = cardWrap.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width;
     const y = (e.clientY - r.top)  / r.height;
-    const rotX = (y - 0.5) * -10;
-    const rotY = (x - 0.5) *  12;
+    const rotX = (y - 0.5) * -22;
+    const rotY = (x - 0.5) *  28;
     reCard.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(0.5deg)`;
     reSheen.style.background = `radial-gradient(ellipse 65% 80% at ${x*100}% ${y*100}%,rgba(255,255,255,.13) 0%,rgba(255,255,255,.05) 35%,transparent 65%)`;
   });
   cardWrap.addEventListener('mouseleave', () => {
-    reCard.style.transform = 'none';
+    reCard.style.transform = 'rotateX(10deg) rotateY(-14deg) rotateZ(1deg)';
     reSheen.style.background = 'radial-gradient(ellipse 55% 70% at 30% 30%,rgba(255,255,255,.11) 0%,rgba(255,255,255,.04) 40%,transparent 70%)';
   });
 }
