@@ -1043,6 +1043,12 @@ body::before {
 #founders > div > div:not(.fs-pillars) > p { grid-column:2; grid-row:1; max-width:44ch; align-self:end; }
 #founders > div > div:not(.fs-pillars) > div { grid-column:2; grid-row:2; }
 @media (max-width:900px) { #founders > div > div:not(.fs-pillars) { display:block; } #founders > div > div:not(.fs-pillars) > h2 { margin-bottom:clamp(16px,2.5vw,28px) !important; } }
+
+/* ===== Mobile polish ===== */
+.footer-links a { color:rgba(240,235,225,.62); }
+.footer-copy { color:rgba(240,235,225,.5); }
+@media (hover:none), (max-width:900px) { #cursor, #cursor-dot, #cursor-ring { display:none !important; } }
+@media (max-width:900px) { .shows-head > div:last-child { justify-self:start; } }
 </style>
 </head>
 <body>
