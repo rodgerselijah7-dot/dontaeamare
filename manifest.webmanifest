@@ -1,0 +1,65 @@
+{
+  "name": "ReMINDER by DARE",
+  "short_name": "ReMINDER",
+  "description": "Check in, breathe, journal and get support.",
+  "start_url": "/#today",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b191d",
+  "theme_color": "#0b191d",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Check in",
+      "short_name": "Check in",
+      "description": "Log how you feel",
+      "url": "/#today-checkin",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Breathe",
+      "short_name": "Breathe",
+      "description": "Start a guided breathing session",
+      "url": "/#tools-breathe",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Get help now",
+      "short_name": "Get help",
+      "description": "Crisis lines and support",
+      "url": "/#help-crisis",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

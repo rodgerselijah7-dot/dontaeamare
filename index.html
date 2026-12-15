@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b191d" id="tc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ReMINDER">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>ReMINDER by DARE</title>
+<meta name="description" content="Check in, breathe, journal and get support. A private mental wellness app from DARE.">
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/youngserif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+
+<header><div class="wrap"><div class="logo" aria-label="ReMINDER by DARE"><span class="rm">Re<b>MIND</b>ER</span><small>by DARE</small></div><div class="row" style="gap:8px"><button class="sos" id="sosBtn">Need help now?</button><button class="me" id="meBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="22" height="22"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></div></header>
+
+<main class="wrap">
+
+<section class="view on" id="v-today">
+  <div class="card hero" id="hero">
+    <p class="mut sm" id="dateLine" style="margin:0 0 4px"></p><h1 id="greet">How are you, really?</h1><p class="quote" id="thought"></p>
+    <div class="wk"><div class="row sp"><span class="lbl" style="margin:0">This week</span><span class="mut sm" id="streakTxt"></span></div><div class="week" id="week"></div></div>
+  </div>
+  <div class="card" id="checkCard"></div>
+  <div id="moment"></div>
+  <div id="todayMore">
+  <div id="installCard"></div>
+  <div class="card slim" id="progToday"></div>
+  <div id="recapToday"></div>
+  <div class="row sp" style="margin:20px 4px 8px"><h3 style="margin:0">Quick tools</h3></div>
+  <div class="tools" id="tools"></div>
+  </div>
+</section>
+
+<section class="view" id="v-tools">
+  <div class="ph"><h1>Tools</h1></div>
+  <div class="subnav"><div class="seg" id="toolSeg"></div></div>
+  <div class="subv" id="s-breathe">
+    <div class="card">
+      <div class="pats" id="pats"></div>
+      <span class="lbl" style="margin-top:16px">Length</span><div class="seg" id="lens" role="group" aria-label="Length"></div>
+      <div class="opts"><div><span class="lbl">Sound</span><div class="seg" id="snd" role="group" aria-label="Background sound"></div></div><div id="vceWrap"><span class="lbl">Voice guide</span><div class="seg" id="vce" role="group" aria-label="Voice guide"></div></div></div>
+      <button class="pri full" id="breathGo" style="margin-top:18px;min-height:54px;font-size:17px">Begin session</button>
+      <p class="mut sm" id="breathLog" style="margin:10px 0 0;text-align:center"></p>
+    </div>
+  </div>
+  <div class="subv" id="s-sounds">
+    <div class="sgrid" id="sgrid"></div>
+    <div class="card" id="sNow"></div>
+  </div>
+  <div class="subv" id="s-ground"><div class="card" id="ground"></div></div>
+  <div class="subv" id="s-reframe"><div class="card" id="reframe"></div><div class="card"><h3>Past reframes</h3><div id="rfList"></div></div></div>
+  <div class="subv" id="s-programs"><div id="progs"></div></div>
+</section>
+
+<section class="view" id="v-journal">
+  <div class="ph"><h1>Journal</h1></div>
+  <div class="subnav"><div class="seg" id="jSeg"></div></div>
+  <div class="subv" id="s-write">
+    <div class="card prompt"><div class="row sp"><span class="lbl" style="margin:0" id="pLbl">Prompt</span><button class="ghost sm" id="newPrompt" style="min-height:36px;padding:4px 10px;border:0">Shuffle ↻</button></div><p class="quote" id="prompt"></p></div>
+    <div class="card"><textarea id="jText" rows="7" placeholder="Write freely. No grammar, no audience." aria-label="Journal entry"></textarea><div class="meta"><span id="wc">0 words</span><span id="draftMsg"></span></div><div class="row" style="margin-top:12px;flex-wrap:nowrap"><button class="mic hide" id="micBtn" aria-label="Voice typing" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="pri" id="saveJ" style="flex:1">Save entry</button></div><p class="mut sm hide" id="micNote" style="margin:8px 0 0">Listening. Your phone’s speech service turns your voice into text.</p></div>
+    <div class="card"><div class="row sp"><h3 style="margin:0">Entries</h3><span class="mut sm" id="jCount"></span></div><input type="search" id="jSearch" placeholder="Search your entries" aria-label="Search entries" style="margin:12px 0 6px"><div id="entries"></div></div>
+  </div>
+  <div class="subv" id="s-grat">
+    <div class="card"><h2>Three good things</h2><p class="mut sm" style="margin-top:0">Small counts. A good coffee counts.</p>
+      <div class="gi"><b>1</b><input type="text" id="g1" maxlength="160" aria-label="Good thing 1"></div><div class="gi"><b>2</b><input type="text" id="g2" maxlength="160" aria-label="Good thing 2"></div><div class="gi"><b>3</b><input type="text" id="g3" maxlength="160" aria-label="Good thing 3"></div>
+      <button class="pri full" id="saveG" style="margin-top:8px">Save</button><p class="mut sm" id="gStat" style="margin:10px 0 0;text-align:center"></p></div>
+    <div class="card"><h3>Your good things</h3><div id="gList"></div></div>
+  </div>
+</section>
+
+<section class="view" id="v-insights">
+  <div class="ph"><h1>Insights</h1><p class="mut" id="insSub">Your trends, patterns and progress.</p></div>
+  <div id="insEmpty"></div>
+  <div id="insData">
+  <div class="subnav"><div class="seg" id="range"></div></div>
+  <div class="kpis" style="margin-top:14px" id="kpis"></div>
+  <div id="recapIns"></div>
+  <div class="card"><h3 id="insHead">Mood by day</h3><div class="bars" id="bars"></div><div class="legend" id="legend"></div></div>
+  <div class="card"><div class="row sp"><h3 style="margin:0">Year in color</h3><div class="row" style="gap:2px"><button class="ghost yb" id="yPrev" aria-label="Previous year">←</button><b id="yLbl" style="min-width:4ch;text-align:center"></b><button class="ghost yb" id="yNext" aria-label="Next year">→</button></div></div><div style="height:14px"></div><div class="yic" id="yic" role="img"></div><div class="row sp" style="margin-top:14px"><span class="mut sm" id="yStat"></span><button id="ySave">Save image</button></div></div>
+  <div class="card"><h3>Patterns</h3><div id="patterns"></div></div>
+  <div class="card"><h3>What comes up most</h3><div id="tagStats"></div></div>
+  <div class="card"><h3>Mood by weekday</h3><div id="dow"></div></div>
+  <div class="card"><h3>Share with a counselor</h3><p class="mut sm" style="margin-top:0">A plain summary of the last 30 days to bring to an appointment.</p>
+    <label class="row sm" style="margin-bottom:10px"><input type="checkbox" id="sumNotes" style="width:20px;height:20px"> Include my check-in notes</label>
+    <div class="row"><button class="pri" id="sumShow">Create summary</button></div><div id="sumOut"></div></div>
+  </div>
+</section>
+
+<section class="view" id="v-help">
+  <div class="ph"><h1>Help</h1></div>
+  <div class="subnav"><div class="seg jump" id="helpNav"><button data-j="crisis">Crisis</button><button data-j="buddy">Buddy</button><button data-j="plan">Plan</button><button data-j="resources">Local</button></div></div>
+  <div class="card crisis" id="a-crisis">
+    <h2>Reach someone now</h2>
+    <p class="sm" style="margin-top:0">If you might hurt yourself or someone else, reach out right now. You don't need the right words.</p>
+    <div id="lines"></div>
+    <p class="mut sm" style="margin-bottom:0">If a button doesn't open, dial or text the number directly. Outside the U.S., call your local emergency number.</p>
+  </div>
+  <div class="card" id="a-buddy"></div>
+  <div class="card" id="a-plan"><h2>My safety plan</h2><p class="mut sm" style="margin-top:0">Fill this in on a good day so it's ready on a hard one.</p><div class="prog"><em id="planBar"></em></div><p class="mut sm" id="planTxt" style="margin:0 0 6px"></p><div id="plan"></div></div>
+  <div class="card rg" id="a-resources"></div>
+  <p class="mut sm" style="padding:0 6px">ReMINDER is a self-care tool, not therapy or medical care. If things feel heavy for more than a couple of weeks, talking to a counselor or doctor is a strong move. <a href="privacy.html" style="color:var(--acc)">Privacy</a> · <a href="terms.html" style="color:var(--acc)">Terms</a></p>
+</section>
+
+</main>
+
+<nav id="tabs" aria-label="Main"></nav>
+<div id="np" aria-hidden="true"><button id="npOpen" aria-label="Open sounds"><span class="npi" id="npIc"></span><span style="min-width:0"><b id="npName"></b><small id="npSub"></small></span></button><button id="npX" aria-label="Stop sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></button></div>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="ov" id="immerse" role="dialog" aria-label="Breathing session">
+  <div class="count" id="iTitle"></div>
+  <div class="stage"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="none" stroke="#ffffff12" stroke-width="1.2"/><circle id="ringP" cx="50" cy="50" r="48" fill="none" style="stroke:var(--o2)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/></svg><div class="halo" id="halo"></div><div class="ball" id="ball"></div></div>
+  <div><div class="phase" id="phase" aria-live="polite">Get comfortable</div><div class="count" id="pcount"></div></div>
+  <button id="iEnd">End session</button>
+</div>
+<div class="ov" id="care" role="dialog" aria-modal="true" aria-labelledby="careT"><div id="careBody"></div></div>
+<div class="ov" id="sheet"><div class="card" role="dialog" aria-label="Settings"><div class="grab" id="grab" aria-hidden="true"></div><div id="sheetBody"></div></div></div>
+<div class="ov" id="onboard"><div class="glow"></div><div id="obBody"></div></div>
+<div class="ov" id="lock" role="dialog" aria-label="Passcode"><div class="glow"></div><div id="lockBody"></div></div>
+
+<script src="sounds.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

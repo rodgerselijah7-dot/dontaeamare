@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>ReMINDER feedback</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#edf4f2,#0b191d);--card:light-dark(#fff,#11252a);--line:light-dark(#cfe0dc,#21404a);--ink:light-dark(#0f2629,#e8f3f1);--mut:light-dark(#587472,#8daeab);--acc:light-dark(#1d8573,#7fd6c4)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:720px;margin:0 auto;padding:28px 16px}
+h1{font:400 32px Georgia,serif;margin:0 0 14px}input{font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;width:100%}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}.pri{background:var(--acc);color:#062521;border:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.mut{color:var(--mut);font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}p{white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><main>
+<h1>ReMINDER feedback</h1>
+<div class="row" id="login"><input type="password" id="k" placeholder="Admin key" autocomplete="off" style="flex:1"><button class="pri" id="go">Open inbox</button></div>
+<p class="mut" id="msg"></p><div id="list"></div>
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let key='';try{key=sessionStorage.getItem('dmk')||''}catch(e){}
+async function load(){$('msg').textContent='Loading…';
+  const r=await fetch('/api/admin',{headers:{'x-admin-key':key}});
+  if(r.status===401){$('msg').textContent='Wrong key.';return}
+  const {items}=await r.json();$('login').style.display='none';try{sessionStorage.setItem('dmk',key)}catch(e){}
+  $('msg').textContent=items.length?items.length+' message'+(items.length>1?'s':''):'No feedback yet.';
+  $('list').innerHTML=items.map(i=>`<div class="card"><div class="row" style="justify-content:space-between"><b>${i.kind==='feedback'?'Feedback'+(i.rating?' \u00b7 '+esc(i.rating):''):esc(i.name)}</b><span class="mut">${esc(new Date(i.at).toLocaleString())}</span></div>
+  ${i.contact?`<div>${esc(i.contact)}${i.method?' \u00b7 prefers '+esc(i.method):''}${i.when?' \u00b7 '+esc(i.when):''}</div>`:''}${i.note?`<p>${esc(i.note)}</p>`:''}<button data-p="${esc(i.p)}">Delete</button></div>`).join('')}
+$('go').onclick=()=>{key=$('k').value.trim();load()};$('k').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+$('list').onclick=async e=>{const b=e.target.closest('[data-p]');if(!b)return;if(!b.dataset.c){b.dataset.c=1;b.textContent='Tap again to delete';return}
+  await fetch('/api/admin?p='+encodeURIComponent(b.dataset.p),{method:'DELETE',headers:{'x-admin-key':key}});load()};
+if(key)load();
+}
+</script></main></body></html>
